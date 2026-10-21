@@ -1,0 +1,525 @@
+﻿@page "/admin"
+@rendermode InteractiveServer
+@inject AppState AppState
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>لوحة الإدارة</PageTitle>
+
+@if (AppState.CurrentUser?.Role != UserRole.Admin)
+{
+    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>هذه الصفحة للمدير فقط</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+}
+else
+{
+    <div class="pg" dir="rtl">
+        <div class="pg-head">
+            <div class="pg-icon" style="background:var(--grad-accent)">⚙️</div>
+            <div>
+                <h1 class="pg-title">لوحة الإدارة</h1>
+                <p class="pg-sub">إدارة المستخدمين والمواد والتسجيل</p>
+            </div>
+        </div>
+
+        <MudTabs @bind-ActivePanelIndex="activeTab" Elevation="0" TabPanelsClass="pt-4">
+            @* ═════════════ Overview ═════════════ *@
+            <MudTabPanel Text="📊 نظرة عامة">
+                <div class="kpi-grid">
+                    <div class="kpi kpi-blue"><div class="kpi-icon">🎓</div><div><div class="kpi-val">@students.Count</div><div class="kpi-lbl">طالب</div></div></div>
+                    <div class="kpi kpi-purple"><div class="kpi-icon">👨‍🏫</div><div><div class="kpi-val">@teachers.Count</div><div class="kpi-lbl">معلم</div></div></div>
+                    <div class="kpi kpi-green"><div class="kpi-icon">📚</div><div><div class="kpi-val">@AppState.Courses.Count</div><div class="kpi-lbl">مادة</div></div></div>
+                    <div class="kpi kpi-orange"><div class="kpi-icon">🧠</div><div><div class="kpi-val">@AppState.Quizzes.Count</div><div class="kpi-lbl">اختبار</div></div></div>
+                    <div class="kpi kpi-red"><div class="kpi-icon">🔗</div><div><div class="kpi-val">@AppState.Enrollments.Count</div><div class="kpi-lbl">تسجيل</div></div></div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title mb">📚 ملخص المواد</h3>
+                    @if (!courseStats.Any())
+                    {
+                        <div class="empty"><span class="empty-icon">📭</span><span>لا توجد مواد</span></div>
+                    }
+                    else
+                    {
+                        <div class="table-wrap">
+                            <table class="tbl">
+                                <thead><tr><th>المادة</th><th>الرمز</th><th>المعلم</th><th class="center">الطلاب</th><th class="center">الملفات</th><th class="center">الاختبارات</th><th style="min-width:150px">متوسط الدرجات</th></tr></thead>
+                                <tbody>
+                                    @foreach (var s in courseStats)
+                                    {
+                                        <tr @key="s.Course.Id">
+                                            <td class="bold">@s.Course.Icon @s.Course.Title</td>
+                                            <td class="ltr">@s.Course.Code</td>
+                                            <td>@AppState.GetTeacherName(s.Course.TeacherId)</td>
+                                            <td class="center">@AppState.EnrolledCount(s.Course.Id)</td>
+                                            <td class="center">@s.Files</td>
+                                            <td class="center">@s.Quizzes</td>
+                                            <td>
+                                                <div class="row" style="flex-wrap:nowrap">
+                                                    <div class="pbar @(s.Avg >= 75 ? "green" : s.Avg >= 50 ? "orange" : "red")" style="flex:1"><span style="width:@s.Avg.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
+                                                    <span class="small bold">@(s.Avg > 0 ? $"{s.Avg}%" : "—")</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </MudTabPanel>
+
+            @* ═════════════ Users ═════════════ *@
+            <MudTabPanel Text="👥 المستخدمون">
+                <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+                    <div class="card">
+                        <h3 class="card-title mb">➕ إضافة مستخدم</h3>
+                        <div class="field"><label>الاسم الكامل</label><input class="inp" @bind="newUser.Name" /></div>
+                        <div class="field"><label>اسم المستخدم</label><input class="inp ltr" @bind="newUser.Username" /></div>
+                        <div class="field"><label>كلمة المرور</label><input class="inp ltr" type="password" @bind="newUser.Password" /></div>
+                        <div class="field">
+                            <label>الدور</label>
+                            <select class="sel" @bind="newUser.Role">
+                                <option value="@UserRole.Student">طالب</option>
+                                <option value="@UserRole.Teacher">معلم</option>
+                                <option value="@UserRole.Admin">مدير</option>
+                            </select>
+                        </div>
+                        @if (userError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @userError</div> }
+                        <button class="btn btn-primary btn-block" @onclick="AddUser">إضافة</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="row mb">
+                            <h3 class="card-title">قائمة المستخدمين (@FilteredUsers.Count())</h3>
+                            <span class="spacer"></span>
+                            <input class="inp" style="max-width:200px" placeholder="🔎 بحث" @bind="userSearch" @bind:event="oninput" />
+                            <select class="sel" style="max-width:130px" @bind="roleFilter">
+                                <option value="">الكل</option>
+                                <option value="@UserRole.Student">طلاب</option>
+                                <option value="@UserRole.Teacher">معلمون</option>
+                                <option value="@UserRole.Admin">مدراء</option>
+                            </select>
+                        </div>
+                        <div class="table-wrap virtual-scroll">
+                            <table class="tbl">
+                                <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>تاريخ الإنشاء</th><th></th></tr></thead>
+                                <tbody>
+                                    <Virtualize Items="@(FilteredUsers.ToList())" Context="u" SpacerElement="tr" ItemSize="49" OverscanCount="10">
+                                        <tr @key="u.Id">
+                                            <td class="bold">@u.Name</td>
+                                            <td class="ltr">@u.Username</td>
+                                            <td><span class="role-pill role-@u.Role">@RoleLabel(u.Role)</span></td>
+                                            <td class="small muted">@u.CreatedAt.ToString("yyyy/MM/dd")</td>
+                                            <td style="text-align:end;white-space:nowrap">
+                                                @if (u.Id == AppState.CurrentUser.Id)
+                                                {
+                                                    <span class="badge">أنت</span>
+                                                }
+                                                else if (confirmDeleteUser == u.Id)
+                                                {
+                                                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteUser(u.Id)">تأكيد</button>
+                                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteUser = null">إلغاء</button>
+                                                }
+                                                else
+                                                {
+                                                    <button class="btn btn-danger btn-sm icon-btn" title="حذف" @onclick="() => confirmDeleteUser = u.Id">🗑</button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    </Virtualize>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </MudTabPanel>
+
+            @* ═════════════ Courses ═════════════ *@
+            <MudTabPanel Text="📚 المواد">
+                <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+                    <div class="card">
+                        <h3 class="card-title mb">➕ إضافة مادة</h3>
+                        <div class="field"><label>اسم المادة</label><input class="inp" @bind="newCourse.Title" /></div>
+                        <div class="field"><label>رمز المادة</label><input class="inp ltr" @bind="newCourse.Code" placeholder="CS101" /></div>
+                        <div class="field">
+                            <label>المعلم</label>
+                            <select class="sel" @bind="newCourse.TeacherId">
+                                <option value="0">— اختر معلماً —</option>
+                                @foreach (var t in teachers) { <option @key="t.Id" value="@t.Id">@t.Name</option> }
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>الأيقونة</label>
+                            <div class="row">
+                                @foreach (var ic in Icons)
+                                {
+                                    <button class="btn btn-sm @(newCourse.Icon == ic ? "btn-primary" : "btn-ghost")" style="font-size:18px" @onclick="() => newCourse.Icon = ic">@ic</button>
+                                }
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>اللون</label>
+                            <div class="row">
+                                @foreach (var c in Colors)
+                                {
+                                    <button class="chk @(newCourse.Color == c ? "on" : "")" style="background:@c;border-color:@(newCourse.Color == c ? "var(--text)" : "transparent");width:32px;height:32px" @onclick="() => newCourse.Color = c">@(newCourse.Color == c ? "✓" : "")</button>
+                                }
+                            </div>
+                        </div>
+                        @if (courseError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @courseError</div> }
+                        <button class="btn btn-primary btn-block" @onclick="AddCourse">إضافة المادة</button>
+                    </div>
+
+                    <div>
+                        <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
+                            @foreach (var c in AppState.Courses)
+                            {
+                                <div @key="c.Id" class="card card-hover" style="padding:0;overflow:hidden">
+                                    <div style="background:@c.Color;height:70px;display:grid;place-items:center;font-size:32px">@c.Icon</div>
+                                    <div style="padding:14px">
+                                        <div class="small muted ltr" style="text-align:start">@c.Code</div>
+                                        <div class="bold">@c.Title</div>
+                                        <div class="small muted">👤 @AppState.GetTeacherName(c.TeacherId) · 👥 @AppState.EnrolledCount(c.Id)</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </MudTabPanel>
+
+            @* ═════════════ Assignments ═════════════ *@
+            <MudTabPanel Text="🔗 التسجيل">
+                <div class="card">
+                    <div class="row mb">
+                        <h3 class="card-title">مصفوفة تسجيل الطلاب في المواد</h3>
+                        <span class="spacer"></span>
+                        <input class="inp" style="max-width:220px" placeholder="🔎 بحث عن طالب" @bind="matrixSearch" @bind:event="oninput" />
+                    </div>
+                    @if (!students.Any() || !AppState.Courses.Any())
+                    {
+                        <div class="empty"><span class="empty-icon">🔗</span><span>أضف طلاباً ومواد أولاً</span></div>
+                    }
+                    else
+                    {
+                        <div class="table-wrap virtual-scroll">
+                            <table class="tbl matrix">
+                                <thead>
+                                    <tr>
+                                        <th>الطالب</th>
+                                        @foreach (var c in AppState.Courses)
+                                        {
+                                            <th @key="c.Id" class="center" title="@c.Title"><div>@c.Icon</div><div class="small ltr">@c.Code</div></th>
+                                        }
+                                        <th class="center">المجموع</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <Virtualize Items="@(students.Where(s => string.IsNullOrWhiteSpace(matrixSearch) || s.Name.Contains(matrixSearch, StringComparison.OrdinalIgnoreCase)).ToList())" Context="s" SpacerElement="tr" ItemSize="49" OverscanCount="10">
+                                        <tr @key="s.Id">
+                                            <td class="bold">@s.Name <span class="small muted ltr">@@@s.Username</span></td>
+                                            @foreach (var c in AppState.Courses)
+                                            {
+                                                var on = AppState.IsEnrolled(s.Id, c.Id);
+                                                <td @key="c.Id" class="center">
+                                                    <button class="chk @(on ? "on" : "")" title="@c.Title" @onclick="() => AppState.ToggleEnrollment(s.Id, c.Id)">@(on ? "✓" : "")</button>
+                                                </td>
+                                            }
+                                            <td class="center bold">@AppState.Enrollments.Count(e => e.StudentId == s.Id)</td>
+                                        </tr>
+                                    </Virtualize>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td class="bold">المجموع</td>
+                                        @foreach (var c in AppState.Courses) { <td @key="c.Id" class="center bold">@AppState.EnrolledCount(c.Id)</td> }
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </MudTabPanel>
+
+            @* ═════════════ Sections ═════════════ *@
+            <MudTabPanel Text="🏫 الشُّعب">
+                <div class="grid-2 mb" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+                    <div class="card">
+                        <h3 class="card-title mb">➕ إضافة شعبة</h3>
+                        <div class="field">
+                            <label>المادة</label>
+                            <select class="sel" value="@newSection.CourseId" @onchange="OnSectionCourseChanged">
+                                <option value="0">— اختر المادة —</option>
+                                @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id">@c.Icon @c.Title (@c.Code)</option> }
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>المعلم</label>
+                            <select class="sel" @bind="newSection.TeacherId">
+                                <option value="0">— اختر المعلم —</option>
+                                @foreach (var t in teachers) { <option @key="t.Id" value="@t.Id">@t.Name</option> }
+                            </select>
+                        </div>
+                        <div class="form-grid">
+                            <div class="field"><label>رقم الشعبة</label><input class="inp" type="number" min="1" @bind="newSection.SectionNumber" /></div>
+                            <div class="field"><label>العام الأكاديمي</label><input class="inp ltr" @bind="newSection.AcademicYear" placeholder="2026/2027" /></div>
+                        </div>
+                        <div class="field"><label>اسم الشعبة (اختياري)</label><input class="inp" @bind="newSection.SectionName" placeholder="مثال: شعبة الصباح" /></div>
+                        @if (sectionError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @sectionError</div> }
+                        <button class="btn btn-primary btn-block" @onclick="AddSection">إضافة الشعبة</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title mb">📋 الشُّعب الحالية (@allSections.Count)</h3>
+                        @if (!allSections.Any())
+                        {
+                            <div class="empty"><span class="empty-icon">🏫</span><span>لا توجد شُعب بعد</span></div>
+                        }
+                        else
+                        {
+                            <div class="table-wrap">
+                                <table class="tbl">
+                                    <thead><tr><th>المادة</th><th>الشعبة</th><th>العام</th><th>المعلم</th><th class="center">الطلاب</th><th></th></tr></thead>
+                                    <tbody>
+                                        @foreach (var sec in allSections)
+                                        {
+                                            var c = AppState.GetCourse(sec.CourseId);
+                                            <tr @key="sec.Id">
+                                                <td>@c?.Icon @c?.Title</td>
+                                                <td class="bold">@sec.SectionNumber @(string.IsNullOrWhiteSpace(sec.SectionName) ? "" : $"— {sec.SectionName}")</td>
+                                                <td class="ltr small">@sec.AcademicYear</td>
+                                                <td>@AppState.GetTeacherName(sec.TeacherId)</td>
+                                                <td class="center">@sectionCounts.GetValueOrDefault(sec.Id)</td>
+                                                <td style="text-align:end;white-space:nowrap">
+                                                    @if (confirmDeleteSection == sec.Id)
+                                                    {
+                                                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteSection(sec.Id)">تأكيد</button>
+                                                        <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteSection = null">إلغاء</button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button class="btn btn-danger btn-sm icon-btn" title="حذف" @onclick="() => confirmDeleteSection = sec.Id">🗑</button>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="row mb">
+                        <h3 class="card-title">👥 توزيع الطلاب على الشُّعب</h3>
+                        <span class="spacer"></span>
+                        <select class="sel" style="max-width:320px" value="@assignCourseId" @onchange="OnAssignCourseChanged">
+                            <option value="0">— اختر المادة —</option>
+                            @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id">@c.Icon @c.Title</option> }
+                        </select>
+                    </div>
+                    @if (assignCourseId == 0)
+                    {
+                        <div class="empty"><span>اختر مادة لعرض طلابها</span></div>
+                    }
+                    else if (!assignSections.Any())
+                    {
+                        <div class="empty"><span>أنشئ شعبة لهذه المادة أولاً</span></div>
+                    }
+                    else
+                    {
+                        var enrolledIds = AppState.Enrollments.Where(e => e.CourseId == assignCourseId).Select(e => e.StudentId).ToHashSet();
+                        <div class="table-wrap virtual-scroll">
+                            <table class="tbl">
+                                <thead><tr><th>الطالب</th><th>اسم المستخدم</th><th>التسجيل في المادة</th><th style="min-width:220px">الشعبة</th></tr></thead>
+                                <tbody>
+                                    <Virtualize Items="@(students.OrderByDescending(st => enrolledIds.Contains(st.Id)).ThenBy(st => st.Name).ToList())" Context="st" SpacerElement="tr" ItemSize="49" OverscanCount="10">
+                                        @{ var current = assignMap.GetValueOrDefault(st.Id); }
+                                        <tr @key="st.Id">
+                                            <td class="bold">@st.Name</td>
+                                            <td class="ltr small">@st.Username</td>
+                                            <td>@(enrolledIds.Contains(st.Id) ? "✅ مسجّل" : "—")</td>
+                                            <td>
+                                                <select class="sel" value="@(current?.Id ?? 0)" @onchange="e => AssignSection(st.Id, e)">
+                                                    <option value="0" disabled>— بدون شعبة —</option>
+                                                    @foreach (var sec in assignSections) { <option @key="sec.Id" value="@sec.Id">شعبة @sec.SectionNumber @sec.SectionName (@sec.AcademicYear)</option> }
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    </Virtualize>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="small muted mt">اختيار شعبة لطالب غير مسجّل في المادة يسجّله فيها تلقائياً. يمكن للطالب الانتماء لشعبة واحدة فقط في كل مادة.</div>
+                    }
+                </div>
+            </MudTabPanel>
+        </MudTabs>
+    </div>
+}
+
+@code {
+    private record CourseStat(CourseModel Course, int Files, int Quizzes, double Avg);
+
+    private static readonly string[] Icons = { "📘", "🧮", "🔬", "💻", "🌍", "📜", "🎨", "⚗️", "📐", "🧬" };
+    private static readonly string[] Colors =
+    {
+        "linear-gradient(135deg,#4facfe,#00c6ff)", "linear-gradient(135deg,#667eea,#764ba2)",
+        "linear-gradient(135deg,#43e97b,#38f9d7)", "linear-gradient(135deg,#fa709a,#fee140)",
+        "linear-gradient(135deg,#f093fb,#f5576c)", "linear-gradient(135deg,#30cfd0,#330867)"
+    };
+
+    private int activeTab;
+    private List<AppUser> students = new(), teachers = new();
+    private List<CourseStat> courseStats = new();
+
+    private AppUser newUser = new() { Role = UserRole.Student };
+    private string userError = "", userSearch = "", roleFilter = "", matrixSearch = "";
+    private int? confirmDeleteUser;
+
+    private CourseModel newCourse = NewCourseModel();
+
+    // sections
+    private List<Section> allSections = new();
+    private Dictionary<int, int> sectionCounts = new();
+    private Section newSection = NewSectionModel();
+    private string sectionError = "";
+    private int? confirmDeleteSection;
+    private int assignCourseId;
+    private List<Section> assignSections = new();
+    private Dictionary<int, Section> assignMap = new();
+    private string courseError = "";
+
+    private IEnumerable<AppUser> FilteredUsers => AppState.Users
+        .Where(u => roleFilter == "" || u.Role.ToString() == roleFilter)
+        .Where(u => string.IsNullOrWhiteSpace(userSearch)
+                    || u.Name.Contains(userSearch, StringComparison.OrdinalIgnoreCase)
+                    || u.Username.Contains(userSearch, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(u => u.Role).ThenBy(u => u.Name);
+
+    protected override void OnInitialized()
+    {
+        if (AppState.CurrentUser == null) { Nav.NavigateTo("/login"); return; }
+        if (AppState.CurrentUser.Role != UserRole.Admin) return;
+        Load();
+        AppState.OnChange += Refresh;
+    }
+
+    private void Load()
+    {
+        students = AppState.GetStudents();
+        teachers = AppState.GetTeachers();
+        // Fixed number of queries regardless of how many courses/sections exist.
+        var summaries = AppState.GetCourseSummaries();
+        courseStats = AppState.Courses.Select(c =>
+        {
+            var sum = summaries.GetValueOrDefault(c.Id) ?? new CourseSummary(0, 0, 0);
+            return new CourseStat(c, sum.Files, sum.Quizzes, sum.AverageScore);
+        }).ToList();
+        allSections = AppState.GetAllSections();
+        sectionCounts = AppState.GetSectionStudentCounts();
+        LoadAssignments();
+    }
+
+    private void LoadAssignments()
+    {
+        assignSections = assignCourseId == 0 ? new() : AppState.GetSectionsForCourse(assignCourseId);
+        assignMap = assignCourseId == 0 ? new() : AppState.GetStudentSectionMap(assignCourseId);
+    }
+
+    private static string CurrentAcademicYear()
+    {
+        var now = DateTime.Now;
+        int start = now.Month >= 8 ? now.Year : now.Year - 1; // academic year starts in August
+        return $"{start}/{start + 1}";
+    }
+
+    private static Section NewSectionModel() => new() { SectionNumber = 1, AcademicYear = CurrentAcademicYear() };
+
+    private void OnSectionCourseChanged(ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), out var id)) return;
+        newSection.CourseId = id;
+        var course = AppState.GetCourse(id);
+        if (course != null)
+        {
+            newSection.TeacherId = course.TeacherId;
+            newSection.SectionNumber = AppState.GetSectionsForCourse(id).Select(x => x.SectionNumber).DefaultIfEmpty(0).Max() + 1;
+        }
+    }
+
+    private void AddSection()
+    {
+        sectionError = newSection.CourseId == 0 ? "اختر المادة"
+            : newSection.TeacherId == 0 ? "اختر المعلم"
+            : newSection.SectionNumber < 1 ? "رقم الشعبة يجب أن يكون 1 أو أكثر"
+            : !System.Text.RegularExpressions.Regex.IsMatch(newSection.AcademicYear.Trim(), @"^\d{4}/\d{4}$") ? "العام الأكاديمي بالصيغة 2026/2027"
+            : "";
+        if (sectionError != "") return;
+        if (AppState.AddSection(newSection))
+        {
+            var courseId = newSection.CourseId;
+            newSection = NewSectionModel();
+            OnSectionCourseChanged(new ChangeEventArgs { Value = courseId.ToString() });
+        }
+    }
+
+    private void DeleteSection(int id)
+    {
+        AppState.DeleteSection(id);
+        confirmDeleteSection = null;
+    }
+
+    private void OnAssignCourseChanged(ChangeEventArgs e)
+    {
+        assignCourseId = int.TryParse(e.Value?.ToString(), out var id) ? id : 0;
+        LoadAssignments();
+    }
+
+    private void AssignSection(int studentId, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var sectionId) && sectionId > 0)
+            AppState.EnrollStudentInSection(studentId, sectionId);
+    }
+
+    private void Refresh() => InvokeAsync(() => { Load(); StateHasChanged(); });
+
+    private static CourseModel NewCourseModel() => new() { Icon = Icons[0], Color = Colors[0] };
+
+    private static string RoleLabel(UserRole r) => r switch
+    { UserRole.Student => "طالب", UserRole.Teacher => "معلم", _ => "مدير" };
+
+    private void AddUser()
+    {
+        userError = "";
+        if (string.IsNullOrWhiteSpace(newUser.Name) || string.IsNullOrWhiteSpace(newUser.Username) || string.IsNullOrWhiteSpace(newUser.Password))
+        { userError = "جميع الحقول مطلوبة"; return; }
+        if (newUser.Username.Trim().Contains(' ')) { userError = "اسم المستخدم لا يجب أن يحتوي على مسافات"; return; }
+        if (AppState.UsernameExists(newUser.Username)) { userError = "اسم المستخدم موجود مسبقاً"; return; }
+
+        if (AppState.AddUser(newUser)) newUser = new() { Role = newUser.Role };
+    }
+
+    private void DeleteUser(int id)
+    {
+        AppState.DeleteUser(id);
+        confirmDeleteUser = null;
+    }
+
+    private void AddCourse()
+    {
+        courseError = "";
+        if (string.IsNullOrWhiteSpace(newCourse.Title) || string.IsNullOrWhiteSpace(newCourse.Code)) { courseError = "اسم المادة ورمزها مطلوبان"; return; }
+        if (newCourse.TeacherId == 0) { courseError = "اختر معلماً للمادة"; return; }
+        if (AppState.Courses.Any(c => c.Code.Equals(newCourse.Code.Trim(), StringComparison.OrdinalIgnoreCase))) { courseError = "رمز المادة مستخدم مسبقاً"; return; }
+
+        newCourse.Title = newCourse.Title.Trim();
+        newCourse.Code = newCourse.Code.Trim().ToUpperInvariant();
+        AppState.AddCourse(newCourse);
+        newCourse = NewCourseModel();
+    }
+
+    public void Dispose() => AppState.OnChange -= Refresh;
+}

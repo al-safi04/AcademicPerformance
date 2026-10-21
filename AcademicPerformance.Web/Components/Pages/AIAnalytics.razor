@@ -1,0 +1,549 @@
+﻿@page "/ai/analytics/{courseId:int}"
+@rendermode InteractiveServer
+@inject AppState AppState
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>التحليل الذكي — @(course?.Title ?? "")</PageTitle>
+
+@if (AppState.CurrentUser == null || course == null || !allowed)
+{
+    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>التحليل الذكي متاح لمعلم المادة والمدير فقط</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+}
+else
+{
+    <div class="pg ai-page" dir="rtl">
+        <div class="no-print"><a class="back-link" href="/teacher/course/@CourseId">→ العودة لإدارة المادة</a></div>
+
+        <div class="pg-head mt">
+            <div class="pg-icon" style="background:var(--grad-accent)">🤖</div>
+            <div>
+                <h1 class="pg-title">التحليل الذكي</h1>
+                <p class="pg-sub">@course.Icon @course.Title · <span class="ltr">@course.Code</span> @if (report != null) { <span>· آخر تحليل @UiFormat.Date(report.GeneratedAt)</span> }</p>
+            </div>
+            <div class="pg-actions no-print">
+                <button class="btn btn-ghost" disabled="@loading" @onclick="Run">@(loading ? "⏳ جاري التحليل..." : "🔄 إعادة التحليل")</button>
+                <button class="btn btn-primary" disabled="@(report == null)" @onclick="Print">🖨️ طباعة التقرير</button>
+            </div>
+        </div>
+
+        @if (loading && report == null)
+        {
+            <div class="card empty" style="padding:64px">
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                <p>جاري تشغيل الخوارزميات السبع...</p>
+            </div>
+        }
+        else if (report != null && !report.HasData)
+        {
+            <div class="card empty"><span class="empty-icon">📭</span><p>@report.Sections.FirstOrDefault()?.Paragraphs.FirstOrDefault()</p></div>
+        }
+        else if (report != null)
+        {
+            var ind = report.Indicators;
+            <nav class="ai-tabbar no-print" role="tablist" aria-label="أقسام التحليل">
+                @for (int t = 0; t < Tabs.Length; t++)
+                {
+                    var idx = t;
+                    var count = TabCount(idx);
+                    <button role="tab" aria-selected="@(activeTab == idx ? "true" : "false")" class="ai-tab @(activeTab == idx ? "active" : "")" @onclick="() => activeTab = idx">
+                        <span class="ai-tab-icon">@Tabs[idx].Icon</span>
+                        <span class="ai-tab-label">@Tabs[idx].Label</span>
+                        @if (count.HasValue) { <span class="ai-tab-count">@count</span> }
+                    </button>
+                }
+            </nav>
+
+            <div class="ai-panel fade-up" role="tabpanel" @key="activeTab">
+            @switch (activeTab)
+            {
+
+                @* ═════════════ 1. Overview ═════════════ *@
+                case 0:
+                    <div class="ai-overview">
+                        <div class="card chs-card">
+                            <h3 class="card-title mb">💚 مؤشر صحة الصف</h3>
+                            <div class="score-ring chs-ring" style="--pct:@Css(ind.ClassHealthScore);--ring-color:@ChsColor(ind.ClassHealthScore)">
+                                <div><span>@Fmt(ind.ClassHealthScore)</span><small>من 100</small></div>
+                            </div>
+                            <div class="chs-label" style="color:@ChsColor(ind.ClassHealthScore)">@ChsLabel(ind.ClassHealthScore)</div>
+                            <div class="small muted chs-formula">المتوسط ×0.40 + المشاركة ×0.25 + الاستقرار ×0.20 + الثقة ×0.15</div>
+                        </div>
+                        <div class="card">
+                            @RenderSection(report.Sections[0])
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid mt">
+                        @Kpi("⚖️", "kpi-blue", $"{Fmt(ind.ParticipationWeightedAverage)}%", "المتوسط المرجّح بالمشاركة")
+                        @Kpi("📏", "kpi-purple", Fmt(ind.StandardDeviation), "الانحراف المعياري")
+                        @Kpi("🚀", ind.LearningVelocity >= 0 ? "kpi-green" : "kpi-red", Signed(ind.LearningVelocity), "سرعة التعلّم (نقطة/اختبار)")
+                        @Kpi("📈", ind.PerformanceImprovementRate >= 0 ? "kpi-green" : "kpi-red", $"{Signed(ind.PerformanceImprovementRate)}%", "معدل تحسّن الأداء")
+                        @Kpi("🚨", "kpi-red", ind.AtRiskCount.ToString(), $"في دائرة الخطر (< {AIAnalyticsEngine.AtRiskThreshold}%)")
+                        @Kpi("🏆", "kpi-green", ind.ExcellentCount.ToString(), $"متميزون (≥ {AIAnalyticsEngine.ExcellentThreshold}%)")
+                        @Kpi("🔮", "kpi-orange", $"{Fmt(ind.PredictedNextQuizAverage)}%", "متوسط الاختبار القادم المتوقع")
+                        @Kpi("🎯", "kpi-blue", ind.ModelAccuracyMAE.HasValue ? Fmt(ind.ModelAccuracyMAE.Value) : "—", ind.ModelAccuracyMAE.HasValue ? "دقة النموذج (MAE بالنقاط)" : "دقة النموذج (تحتاج محاولتين)")
+                    </div>
+                break;
+
+                @* ═════════════ 2. Clusters ═════════════ *@
+                case 1:
+                    <div class="row mb">
+                        <span class="badge badge-purple">K-Means++ · k = @report.ClusterCount</span>
+                        @if (report.ClusterCount > 1) { <span class="badge">معامل Silhouette = @report.SilhouetteScore.ToString("0.00", Inv)</span> }
+                        <span class="small muted">الخصائص: المتوسط ×1.5 · الانحراف ×0.8 · المتوسط المرجّح ×1.2 · المشاركة ×1.0 (بعد تطبيع Min-Max)</span>
+                    </div>
+                    <div class="grid-3 mb">
+                        @for (int r = 0; r < 3; r++)
+                        {
+                            var members = report.Clusters.Where(c => c.ClusterRank == r).ToList();
+                            <div class="card cluster-card cluster-@r">
+                                <div class="row"><span class="badge @ClusterBadge(r)">@ClusterName(r)</span><span class="spacer"></span><span class="kpi-val">@members.Count</span></div>
+                                <div class="small muted mt">
+                                    @if (members.Any())
+                                    {
+                                        <span>متوسط الدرجات @Fmt(members.Average(m => m.AvgScore))% · المشاركة @Fmt(members.Average(m => m.ParticipationRate))%</span>
+                                    }
+                                    else
+                                    {
+                                        <span>لا يوجد طلاب في هذه المجموعة</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="card card-flush">
+                    <div class="table-wrap">
+                        <table class="tbl">
+                            <thead>
+                                <tr>
+                                    @SortHeader("الطالب", ClusterSort.Name)
+                                    @SortHeader("المجموعة", ClusterSort.Cluster)
+                                    @SortHeader("المتوسط", ClusterSort.Avg)
+                                    @SortHeader("الانحراف", ClusterSort.Std)
+                                    @SortHeader("المشاركة", ClusterSort.Participation)
+                                    @SortHeader("المتوسط المرجّح", ClusterSort.PwAvg, "min-width:160px")
+                                    @SortHeader("المحاولات", ClusterSort.Attempts)
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var c in SortedClusters())
+                                {
+                                    <tr @key="c.StudentId">
+                                        <td class="bold">@c.StudentName</td>
+                                        <td><span class="badge @ClusterBadge(c.ClusterRank)">@c.Cluster</span></td>
+                                        <td>@Fmt(c.AvgScore)%</td>
+                                        <td>@Fmt(c.StdDev)</td>
+                                        <td>@Fmt(c.ParticipationRate)%</td>
+                                        <td>@PctBar(c.PwAvgScore)</td>
+                                        <td>@c.Attempts</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    </div>
+                break;
+
+                @* ═════════════ 3. Recommendations ═════════════ *@
+                case 2:
+                    <div class="row mb">
+                        <input class="inp" style="max-width:280px" placeholder="🔎 بحث عن طالب" @bind="recSearch" @bind:event="oninput" />
+                        <span class="small muted">مبنية على مصفوفة الأخطاء وتشابه جيب التمام (Cosine) بين الطلاب</span>
+                    </div>
+                    <div class="rec-grid">
+                        @foreach (var rec in report.Recommendations.Where(r => string.IsNullOrWhiteSpace(recSearch) || r.StudentName.Contains(recSearch, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            <div @key="rec.StudentId" class="card rec-card">
+                                <div class="row"><span class="bold">@rec.StudentName</span><span class="spacer"></span><span class="badge @(rec.Items.Any() ? "badge-orange" : "badge-green")">@rec.Items.Count أسئلة</span></div>
+                                <p class="small muted" style="margin:6px 0 10px">@rec.Summary</p>
+                                @foreach (var item in rec.Items)
+                                {
+                                    <div @key="@($"{item.QuizId}-{item.QuestionIndex}")" class="rec-item">
+                                        <div class="small bold">@item.QuestionText</div>
+                                        <div class="chips" style="margin-top:6px">
+                                            <span class="chip chip-blue">📝 @item.QuizTitle</span>
+                                            <span class="chip chip-green">✅ @item.CorrectAnswer</span>
+                                            <span class="chip @(item.ClassErrorRate >= 40 ? "chip-red" : "")">👥 خطأ الصف @Fmt(item.ClassErrorRate)%</span>
+                                            @if (item.IsPredicted) { <span class="chip chip-purple">🔮 متوقَّع ~@Fmt(item.PersonalError * 100)%</span> }
+                                        </div>
+                                    </div>
+                                }
+                                @if (rec.SimilarStudents.Any())
+                                {
+                                    <div class="small mt">👥 زملاء بنمط أخطاء مشابه: @string.Join("، ", rec.SimilarStudents)</div>
+                                }
+                            </div>
+                        }
+                    </div>
+                break;
+
+                @* ═════════════ 4. Weak topic groups ═════════════ *@
+                case 3:
+                    <p class="small muted mb">الأسئلة التي أخطأ فيها @(AIAnalyticsEngine.WeakTopicErrorRate * 100)% أو أكثر من الطلاب، مع الطلاب الذين يحتاجون مراجعتها.</p>
+                    @if (!report.WeakTopicGroups.Any())
+                    {
+                        <div class="card empty"><span class="empty-icon">🎉</span><span>لا توجد أسئلة تجاوزت نسبة الخطأ فيها الحد</span></div>
+                    }
+                    <div class="stack">
+                        @foreach (var g in report.WeakTopicGroups)
+                        {
+                            <div @key="@($"{g.QuizId}-{g.QuestionIndex}")" class="card weak-card">
+                                <div class="row">
+                                    <span class="badge badge-blue">@g.QuizTitle · س@(g.QuestionIndex + 1)</span>
+                                    <span class="spacer"></span>
+                                    <span class="badge badge-red">خطأ @Fmt(g.ClassErrorRate)%</span>
+                                </div>
+                                <div class="bold mt">@g.QuestionText</div>
+                                <div class="pbar red mt"><span style="width:@Css(g.ClassErrorRate)%"></span></div>
+                                <div class="small muted mt">✅ الإجابة الصحيحة: «@g.CorrectAnswer» · ❌ الخطأ الأكثر شيوعاً: «@g.MostCommonWrongAnswer»</div>
+                                <div class="chips mt">
+                                    @foreach (var name in g.StudentNames) { <span class="chip">@name</span> }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                break;
+
+                @* ═════════════ 5. Predictions ═════════════ *@
+                case 4:
+                    <p class="small muted mb">نموذج Holt للاتجاه الخطي: المستوى ℓ = α·الدرجة + (1−α)(ℓ + b) · الاتجاه b = β·Δℓ + (1−β)·b · التنبؤ = ℓ + φ·b (α = 0.5، β = 0.3، φ = min(1, n/5)) · هامش الثقة = σ×1.2 + (1 − المشاركة)×10</p>
+                    <div class="table-wrap">
+                        <table class="tbl">
+                            <thead><tr><th>الطالب</th><th>المحاولات</th><th>آخر درجة</th><th>المتوقع</th><th style="min-width:200px">نطاق الثقة</th><th style="min-width:140px">الثقة</th><th>الاتجاه</th></tr></thead>
+                            <tbody>
+                                @foreach (var p in report.Predictions)
+                                {
+                                    <tr @key="p.StudentId">
+                                        <td class="bold">@p.StudentName</td>
+                                        <td>@p.AttemptCount</td>
+                                        <td>@Fmt(p.LastScore)%</td>
+                                        <td style="min-width:150px">@PctBar(p.PredictedScore)</td>
+                                        <td>
+                                            <div class="range-track" title="@Fmt(p.LowerBound)% – @Fmt(p.UpperBound)%">
+                                                <span class="range-band" style="inset-inline-start:@Css(p.LowerBound)%;width:@Css(p.UpperBound - p.LowerBound)%"></span>
+                                                <span class="range-mark" style="inset-inline-start:@Css(p.PredictedScore)%"></span>
+                                            </div>
+                                            <div class="small muted ltr" style="text-align:center">@Fmt(p.LowerBound) – @Fmt(p.UpperBound)</div>
+                                        </td>
+                                        <td>@PctBar(p.ConfidencePct)</td>
+                                        <td><span class="trend trend-@TrendClass(p.Trend)"><b class="trend-arrow">@TrendArrow(p.Trend)</b> @p.Trend</span> <span class="small muted ltr">@Signed(p.TrendPerQuiz)/اختبار</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                break;
+
+                @* ═════════════ 6. Anomalies ═════════════ *@
+                case 5:
+                    <div class="row mb">
+                        <button class="btn btn-sm @(severityFilter == null ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = null">الكل (@report.Anomalies.Count)</button>
+                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.High ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.High">🔴 عالية (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.High))</button>
+                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.Medium ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.Medium">🟠 متوسطة (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.Medium))</button>
+                        <span class="spacer"></span>
+                        @foreach (var t in report.Anomalies.GroupBy(a => a.TypeLabel))
+                        {
+                            <span class="badge">@t.Key: @t.Count()</span>
+                        }
+                    </div>
+                    @if (!report.Anomalies.Any())
+                    {
+                        <div class="card empty"><span class="empty-icon">✅</span><span>لم تُرصد أي حالات شذوذ</span></div>
+                    }
+                    else
+                    {
+                        <div class="table-wrap">
+                            <table class="tbl">
+                                <thead><tr><th>الخطورة</th><th>النوع</th><th>الطالب</th><th>الاختبار</th><th>التفاصيل</th></tr></thead>
+                                <tbody>
+                                    @foreach (var a in report.Anomalies.Where(a => severityFilter == null || a.Severity == severityFilter))
+                                    {
+                                        <tr class="@(a.Severity == AnomalySeverity.High ? "sev-high" : "sev-medium")">
+                                            <td><span class="badge @(a.Severity == AnomalySeverity.High ? "badge-red" : "badge-orange")">@a.SeverityLabel</span></td>
+                                            <td class="bold" style="white-space:nowrap">@a.TypeLabel</td>
+                                            <td style="white-space:nowrap">@a.StudentName</td>
+                                            <td class="small">@a.QuizTitle</td>
+                                            <td class="small">@a.Description</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                break;
+
+                @* ═════════════ 7. IRT ability ═════════════ *@
+                case 6:
+                    <p class="small muted mb">نموذج راش (IRT 1PL): صعوبة السؤال b = logit(نسبة الخطأ) · القدرة θ = متوسط (b+1 للصحيح، b−1 للخطأ) · المئين = (θ+3)/6</p>
+                    <div class="row mb">
+                        @foreach (var tier in new[] { "متقدم", "فوق المتوسط", "متوسط", "مبتدئ" })
+                        {
+                            <span class="badge @TierBadge(tier)">@tier: @report.Abilities.Count(a => a.Tier == tier)</span>
+                        }
+                    </div>
+                    <div class="table-wrap">
+                        <table class="tbl">
+                            <thead><tr><th>الطالب</th><th>θ</th><th style="min-width:170px">المئين</th><th>المستوى</th><th>الصعوبة الموصى بها</th><th>أسئلة مُجابة</th></tr></thead>
+                            <tbody>
+                                @foreach (var ab in report.Abilities)
+                                {
+                                    <tr @key="ab.StudentId">
+                                        <td class="bold">@ab.StudentName</td>
+                                        <td class="ltr">@ab.Theta.ToString("0.00", Inv)</td>
+                                        <td>@PctBar(ab.AbilityPercentile)</td>
+                                        <td><span class="badge @TierBadge(ab.Tier)">@ab.Tier</span></td>
+                                        <td class="small">@ab.RecommendedDifficulty</td>
+                                        <td>@ab.QuestionsAnswered</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                break;
+
+                @* ═════════════ 8. Topic mastery ═════════════ *@
+                case 7:
+                    <div class="row mb small">
+                        <span><span class="legend-dot m-high"></span> متقن (≥ 80%)</span>
+                        <span><span class="legend-dot m-mid"></span> في تقدم (60–79%)</span>
+                        <span><span class="legend-dot m-low"></span> يحتاج مراجعة (&lt; 60%)</span>
+                        <span><span class="legend-dot m-none"></span> لم يُقدَّم</span>
+                    </div>
+                    @if (!report.Mastery.QuizTitles.Any())
+                    {
+                        <div class="card empty"><span>لا توجد اختبارات بها محاولات</span></div>
+                    }
+                    else
+                    {
+                        var m = report.Mastery;
+                        <div class="heatmap-scroll">
+                            <div class="heatmap-grid" role="table" aria-label="مصفوفة الإتقان"
+                                 style="grid-template-columns: minmax(170px, 1.4fr) repeat(@m.QuizTitles.Length, minmax(110px, 1fr))">
+                                <div class="hm-head hm-name" role="columnheader">الطالب</div>
+                                @foreach (var t in m.QuizTitles) { <div class="hm-head" role="columnheader" title="@t">@t</div> }
+
+                                @for (int i = 0; i < m.StudentNames.Length; i++)
+                                {
+                                    <div class="hm-name" role="rowheader" @key="m.StudentIds[i]">@m.StudentNames[i]</div>
+                                    @foreach (var cell in m.Matrix[i])
+                                    {
+                                        <div class="hm-cell @MasteryClass(cell)" role="cell" title="@(cell.HasValue ? TopicMasteryMatrix.Level(cell.Value) : "لم يُقدَّم")">@(cell.HasValue ? $"{Fmt(cell.Value)}%" : "—")</div>
+                                    }
+                                }
+
+                                <div class="hm-name hm-foot" role="rowheader">متوسط الصف</div>
+                                @foreach (var avg in m.ClassAvgPerQuiz)
+                                {
+                                    <div class="hm-cell hm-foot @MasteryClass(avg)" role="cell">@(avg.HasValue ? $"{Fmt(avg.Value)}%" : "—")</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                break;
+
+                @* ═════════════ 9. Full report ═════════════ *@
+                case 8:
+                    <article class="full-report">
+                        <header class="fr-head">
+                            <div>
+                                <h2>تقرير التحليل الذكي للأداء الأكاديمي</h2>
+                                <div>@course.Title (<span class="ltr">@course.Code</span>) · المعلم: @AppState.GetTeacherName(course.TeacherId)</div>
+                            </div>
+                            <div class="small">تاريخ التقرير: @UiFormat.Date(report.GeneratedAt)</div>
+                        </header>
+
+                        <section class="fr-kpis">
+                            <div><b>@Fmt(ind.ClassHealthScore)</b><span>مؤشر صحة الصف</span></div>
+                            <div><b>@Fmt(ind.ParticipationWeightedAverage)%</b><span>المتوسط المرجّح</span></div>
+                            <div><b>@Fmt(ind.StandardDeviation)</b><span>الانحراف المعياري</span></div>
+                            <div><b>@Signed(ind.LearningVelocity)</b><span>سرعة التعلّم</span></div>
+                            <div><b>@Signed(ind.PerformanceImprovementRate)%</b><span>معدل التحسن</span></div>
+                            <div><b>@ind.AtRiskCount</b><span>في دائرة الخطر</span></div>
+                            <div><b>@ind.ExcellentCount</b><span>متميزون</span></div>
+                            <div><b>@Fmt(ind.PredictedNextQuizAverage)%</b><span>المتوقع القادم</span></div>
+                        </section>
+
+                        @foreach (var sec in report.Sections) { @RenderSection(sec) }
+
+                        <h3 class="fr-h">🧩 توزيع المجموعات</h3>
+                        <table class="tbl">
+                            <thead><tr><th>المجموعة</th><th>العدد</th><th>الطلاب</th></tr></thead>
+                            <tbody>
+                                @for (int r = 0; r < 3; r++)
+                                {
+                                    var members = report.Clusters.Where(c => c.ClusterRank == r).ToList();
+                                    <tr><td class="bold">@ClusterName(r)</td><td>@members.Count</td><td class="small">@string.Join("، ", members.Select(x => x.StudentName))</td></tr>
+                                }
+                            </tbody>
+                        </table>
+
+                        @if (report.WeakTopicGroups.Any())
+                        {
+                            <h3 class="fr-h">🧱 الأسئلة الأضعف</h3>
+                            <table class="tbl">
+                                <thead><tr><th>السؤال</th><th>الاختبار</th><th>نسبة الخطأ</th><th>عدد الطلاب</th></tr></thead>
+                                <tbody>
+                                    @foreach (var g in report.WeakTopicGroups.Take(5))
+                                    {
+                                        <tr @key="@($"{g.QuizId}-{g.QuestionIndex}")"><td>@g.QuestionText</td><td class="small">@g.QuizTitle</td><td>@Fmt(g.ClassErrorRate)%</td><td>@g.StudentIds.Count</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+
+                        @if (report.Anomalies.Any(a => a.Severity == AnomalySeverity.High))
+                        {
+                            <h3 class="fr-h">🚨 حالات الشذوذ عالية الخطورة</h3>
+                            <table class="tbl">
+                                <thead><tr><th>الطالب</th><th>النوع</th><th>التفاصيل</th></tr></thead>
+                                <tbody>
+                                    @foreach (var a in report.Anomalies.Where(a => a.Severity == AnomalySeverity.High))
+                                    {
+                                        <tr><td>@a.StudentName</td><td>@a.TypeLabel</td><td class="small">@a.Description</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+
+                        <footer class="fr-foot">أُعدّ هذا التقرير آلياً بواسطة محرك التحليل الذكي (K-Means · Collaborative Filtering · Holt · كشف الشذوذ · IRT Rasch · تحليل الإتقان).</footer>
+                    </article>
+                break;
+            }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public int CourseId { get; set; }
+
+    private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
+
+    private static readonly (string Icon, string Label)[] Tabs =
+    {
+        ("📊", "نظرة عامة"), ("🧩", "تصنيف الطلاب"), ("💡", "التوصيات"), ("🧱", "المجموعات الضعيفة"),
+        ("🔮", "التنبؤ بالدرجات"), ("🚨", "كشف الشذوذ"), ("🎓", "مستوى القدرة"), ("🗺️", "إتقان المواضيع"), ("📄", "تقرير كامل")
+    };
+
+    /// <summary>Small count shown on some tabs.</summary>
+    private int? TabCount(int tab) => report == null ? null : tab switch
+    {
+        1 => report.Clusters.Count,
+        3 => report.WeakTopicGroups.Count,
+        5 => report.Anomalies.Count,
+        _ => null
+    };
+
+    private CourseModel? course;
+    private bool allowed;
+    private AIAnalyticsReport? report;
+    private bool loading;
+    private int activeTab;
+    private string recSearch = "";
+    private AnomalySeverity? severityFilter;
+
+    private enum ClusterSort { Name, Cluster, Avg, Std, Participation, PwAvg, Attempts }
+    private ClusterSort clusterSort = ClusterSort.Cluster;
+    private bool clusterSortDesc;
+
+    private void SortClustersBy(ClusterSort key)
+    {
+        clusterSortDesc = clusterSort == key ? !clusterSortDesc : key is not (ClusterSort.Name or ClusterSort.Cluster);
+        clusterSort = key;
+    }
+
+    private IEnumerable<StudentCluster> SortedClusters()
+    {
+        if (report == null) return Enumerable.Empty<StudentCluster>();
+        Func<StudentCluster, object> key = clusterSort switch
+        {
+            ClusterSort.Name => c => c.StudentName,
+            ClusterSort.Avg => c => c.AvgScore,
+            ClusterSort.Std => c => c.StdDev,
+            ClusterSort.Participation => c => c.ParticipationRate,
+            ClusterSort.PwAvg => c => c.PwAvgScore,
+            ClusterSort.Attempts => c => c.Attempts,
+            _ => c => c.ClusterRank
+        };
+        var ordered = clusterSortDesc ? report.Clusters.OrderByDescending(key) : report.Clusters.OrderBy(key);
+        return ordered.ThenByDescending(c => c.PwAvgScore);
+    }
+
+    private RenderFragment SortHeader(string label, ClusterSort key, string style = "") => __builder =>
+    {
+        var active = clusterSort == key;
+        <th style="@style" aria-sort="@(active ? (clusterSortDesc ? "descending" : "ascending") : "none")">
+            <button class="th-sort @(active ? "active" : "")" @onclick="() => SortClustersBy(key)">
+                @label <span class="th-arrow">@(active ? (clusterSortDesc ? "↓" : "↑") : "↕")</span>
+            </button>
+        </th>
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (AppState.CurrentUser == null) { Nav.NavigateTo("/login"); return; }
+        course = AppState.GetCourse(CourseId);
+        allowed = course != null && AppState.CanManageCourse(CourseId);
+        if (allowed && report?.CourseId != CourseId) await Run();
+    }
+
+    private async Task Run()
+    {
+        loading = true;
+        StateHasChanged();
+        // The algorithms are CPU-bound; keep the circuit responsive while they run.
+        report = await Task.Run(() => AppState.RunAIAnalytics(CourseId));
+        loading = false;
+    }
+
+    private async Task Print()
+    {
+        activeTab = 8;            // the printable full report
+        StateHasChanged();
+        await Task.Delay(150);    // let the tab render before opening the print dialog
+        try { await JS.InvokeVoidAsync("print"); } catch (JSException) { }
+    }
+
+    // ── Rendering helpers ──
+    private static string Fmt(double v) => v.ToString("0.#", Inv);
+    private static string Css(double v) => Math.Clamp(v, 0, 100).ToString("0.#", Inv);
+    private static string Signed(double v) => v.ToString("+0.0;-0.0;0", Inv);
+
+    private static string ClusterName(int rank) => rank switch { 0 => "المتميزون", 1 => "المتوسطون", _ => "يحتاجون دعم" };
+    private static string ClusterBadge(int rank) => rank switch { 0 => "badge-green", 1 => "badge-yellow", _ => "badge-red" };
+    private static string TierBadge(string tier) => tier switch
+    { "متقدم" => "badge-green", "فوق المتوسط" => "badge-blue", "متوسط" => "badge-orange", _ => "badge-red" };
+    private static string TrendArrow(string t) => t == "تحسن" ? "↑" : t == "تراجع" ? "↓" : "→";
+    private static string TrendClass(string t) => t == "تحسن" ? "up" : t == "تراجع" ? "down" : "flat";
+    private static string MasteryClass(double? v) => !v.HasValue ? "m-none" : v >= 80 ? "m-high" : v >= 60 ? "m-mid" : "m-low";
+    private static string ChsColor(double v) => v >= 80 ? "var(--success)" : v >= 65 ? "var(--primary)" : v >= 50 ? "var(--warning)" : "var(--danger)";
+    private static string ChsLabel(double v) => v >= 80 ? "صحة ممتازة" : v >= 65 ? "صحة جيدة" : v >= 50 ? "صحة مقبولة" : "يحتاج تدخلاً";
+
+    private static RenderFragment Kpi(string icon, string cls, string value, string label) => __builder =>
+    {
+        <div class="kpi @cls"><div class="kpi-icon">@icon</div><div><div class="kpi-val">@value</div><div class="kpi-lbl">@label</div></div></div>
+    };
+
+    private static RenderFragment PctBar(double pct) => __builder =>
+    {
+        <div class="row" style="flex-wrap:nowrap">
+            <div class="pbar @(pct >= 75 ? "green" : pct >= 50 ? "" : pct >= 25 ? "orange" : "red")" style="flex:1"><span style="width:@Css(pct)%"></span></div>
+            <span class="small bold">@Fmt(pct)%</span>
+        </div>
+    };
+
+    private static RenderFragment RenderSection(ReportSection s) => __builder =>
+    {
+        <section class="report-section">
+            <h3 class="fr-h">@s.Icon @s.Title</h3>
+            @foreach (var p in s.Paragraphs) { <p class="report-p">@p</p> }
+            @if (s.Bullets.Any())
+            {
+                <ul class="report-list">
+                    @foreach (var b in s.Bullets) { <li>@b</li> }
+                </ul>
+            }
+        </section>
+    };
+}

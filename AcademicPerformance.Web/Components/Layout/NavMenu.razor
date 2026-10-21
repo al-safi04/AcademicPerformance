@@ -1,0 +1,137 @@
+﻿@rendermode InteractiveServer
+@inject AppState AppState
+@inject UserSession Session
+@inject NavigationManager Nav
+@implements IDisposable
+
+<div class="nav-top">
+    <div class="nav-brand">
+        <span>🎓</span>
+        <span class="nav-brand-text">@AppState.T("أكاديميا", "Academia")</span>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+
+        @if (AppState.CurrentUser != null)
+        {
+            <div class="nav-user">
+                <div class="nav-avatar">@AvatarIcon()</div>
+                <div class="nav-user-info">
+                    <div class="nav-user-name">@AppState.CurrentUser.Name</div>
+                    <div class="nav-user-role">@RoleLabel()</div>
+                </div>
+            </div>
+        }
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="nav-icon">🏠</span> @AppState.T("الرئيسية", "Home")
+            </NavLink>
+        </div>
+
+        @if (AppState.CurrentUser?.Role == UserRole.Student)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="/student/dashboard">
+                    <span class="nav-icon">📊</span> @AppState.T("لوحتي", "My Dashboard")
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="/student/quizzes">
+                    <span class="nav-icon">🧠</span> @AppState.T("الاختبارات", "Quizzes")
+                    @if (activeQuizCount > 0)
+                    {
+                        <span class="nav-badge" title="@AppState.T("اختبارات نشطة لم تقدّمها", "Active quizzes not taken")">@activeQuizCount</span>
+                    }
+                </NavLink>
+            </div>
+        }
+
+        @if (AppState.CurrentUser != null)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="/announcements">
+                    <span class="nav-icon">📢</span> @AppState.T("الإعلانات", "Announcements")
+                </NavLink>
+            </div>
+        }
+
+        @if (AppState.CurrentUser?.Role == UserRole.Admin)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="/admin">
+                    <span class="nav-icon">⚙️</span> @AppState.T("لوحة الإدارة", "Admin Panel")
+                </NavLink>
+            </div>
+        }
+
+        @if (AppState.CurrentUser != null)
+        {
+            <div class="nav-section">@AppState.T("المواد", "Courses")</div>
+            @foreach (var c in AppState.GetCoursesForCurrentUser())
+            {
+                <div @key="c.Id" class="nav-item px-3">
+                    <NavLink class="nav-link" href="@CourseRoute(c.Id)">
+                        <span class="nav-icon">@c.Icon</span> <span class="nav-ellipsis">@c.Title</span>
+                    </NavLink>
+                </div>
+            }
+        }
+
+        <div class="nav-actions">
+            <button class="nav-btn" @onclick="AppState.ToggleDarkMode" title="@AppState.T("الوضع الليلي", "Dark mode")">@(AppState.IsDarkMode ? "☀️" : "🌙")</button>
+            <button class="nav-btn" @onclick="AppState.ToggleLanguage">@AppState.T("EN", "ع")</button>
+            @if (AppState.CurrentUser != null)
+            {
+                <button class="nav-btn nav-logout" @onclick="Logout">🚪 @AppState.T("خروج", "Logout")</button>
+            }
+        </div>
+    </nav>
+</div>
+
+@code {
+    private int activeQuizCount;
+    private System.Threading.Timer? poller;
+
+    protected override void OnInitialized()
+    {
+        AppState.OnChange += Refresh;
+        UpdateBadge();
+        // Quizzes open on a schedule (and other users create them), so re-check periodically.
+        poller = new System.Threading.Timer(_ => Refresh(), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+    }
+
+    private void UpdateBadge() => activeQuizCount = AppState.ActiveQuizCountForCurrentStudent();
+
+    private string CourseRoute(int id) =>
+        AppState.CurrentUser?.Role == UserRole.Teacher ? $"/teacher/course/{id}" : $"/course/{id}";
+
+    private string AvatarIcon() => AppState.CurrentUser?.Role switch
+    { UserRole.Student => "🎓", UserRole.Teacher => "👨‍🏫", _ => "⚙️" };
+
+    private string RoleLabel() => AppState.CurrentUser?.Role switch
+    {
+        UserRole.Student => AppState.T("طالب", "Student"),
+        UserRole.Teacher => AppState.T("معلم", "Teacher"),
+        _ => AppState.T("مدير", "Admin")
+    };
+
+    private async Task Logout()
+    {
+        AppState.Logout();
+        await Session.ClearAsync();
+        Nav.NavigateTo("/login", forceLoad: true);
+    }
+
+    private void Refresh() => InvokeAsync(() => { UpdateBadge(); StateHasChanged(); });
+
+    public void Dispose()
+    {
+        AppState.OnChange -= Refresh;
+        poller?.Dispose();
+    }
+}

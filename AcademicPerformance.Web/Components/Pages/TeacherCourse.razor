@@ -1,0 +1,690 @@
+﻿@page "/teacher/course/{courseId:int}"
+@rendermode InteractiveServer
+@inject AppState AppState
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>إدارة: @(course?.Title ?? "المادة")</PageTitle>
+
+@if (course == null || AppState.CurrentUser == null)
+{
+    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>المادة غير موجودة أو لا تملك صلاحية إدارتها</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+}
+else
+{
+    <div class="pg" dir="rtl">
+        <a class="back-link" href="/">→ موادي</a>
+
+        <div class="course-banner mt" style="background:@(string.IsNullOrEmpty(course.Color) ? "var(--grad-accent)" : course.Color)">
+            <span class="cb-icon">@course.Icon</span>
+            <div>
+                <h1>@course.Title</h1>
+                <p><span class="ltr">@course.Code</span> · 👥 @AppState.EnrolledCount(course.Id) طالب · 📄 @files.Count ملف · 🧠 @quizzes.Count اختبار</p>
+            </div>
+            <a class="btn banner-btn" href="/ai/analytics/@course.Id">🤖 التحليل الذكي</a>
+        </div>
+
+        <MudTabs @bind-ActivePanelIndex="activeTab" Elevation="0" TabPanelsClass="pt-4">
+            @* ═════════════ Files ═════════════ *@
+            <MudTabPanel Text="📁 الملفات">
+                <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)">
+                    <div class="card">
+                        <h3 class="card-title mb">⬆️ رفع ملفات</h3>
+                        <div class="dropzone mb @(uploading ? "is-busy" : "")">
+                            <InputFile OnChange="OnFilesPicked" multiple accept=".pdf,.pptx,.docx" disabled="@uploading" />
+                            <div style="font-size:32px">📤</div>
+                            <div class="bold">اسحب الملفات هنا أو انقر للاختيار</div>
+                            <div class="small">PDF · PPTX · DOCX — حتى 10 ميجابايت للملف</div>
+                        </div>
+                        @if (pendingFiles.Any())
+                        {
+                            <div class="stack mb">
+                                @foreach (var p in pendingFiles)
+                                {
+                                    <div @key="p" class="file-item upload-item @(p.Error != null ? "has-error" : p.Done ? "is-done" : "")" style="cursor:default">
+                                        <span class="file-ico">@(p.Done ? "✅" : p.Error != null ? "⚠️" : "📎")</span>
+                                        <div style="flex:1;min-width:0">
+                                            <div class="file-name">@p.File.Name</div>
+                                            @if (p.Error != null)
+                                            {
+                                                <div class="file-meta" style="color:var(--danger)">@p.Error</div>
+                                            }
+                                            else
+                                            {
+                                                <div class="file-meta ltr">@FormatSize(p.File.Size) @(p.Progress > 0 ? $"· {p.Progress}%" : "")</div>
+                                                @if (p.Progress > 0 && !p.Done) { <div class="pbar mt" style="margin-top:4px"><span style="width:@(p.Progress)%"></span></div> }
+                                            }
+                                        </div>
+                                        @if (!uploading && !p.Done)
+                                        {
+                                            <button class="btn btn-ghost btn-sm icon-btn" @onclick="() => pendingFiles.Remove(p)">✕</button>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <div class="field">
+                            <label>وصف (اختياري)</label>
+                            <textarea class="txt" @bind="fileDesc" placeholder="وصف قصير يظهر للطلاب" disabled="@uploading"></textarea>
+                        </div>
+                        @{ var ready = pendingFiles.Count(p => p.Error == null && !p.Done); }
+                        <button class="btn btn-primary btn-block" disabled="@(uploading || ready == 0)" @onclick="UploadFiles">
+                            @(uploading ? "⏳ جاري الرفع..." : $"رفع {(ready > 0 ? $"({ready})" : "")}")
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title mb">📚 ملفات المادة (@files.Count)</h3>
+                        @if (!files.Any())
+                        {
+                            <div class="empty"><span class="empty-icon">📭</span><span>لم يتم رفع ملفات بعد</span></div>
+                        }
+                        @foreach (var f in files)
+                        {
+                            <div @key="f.Id" class="file-item" style="cursor:default">
+                                <span class="file-ico ft-@f.Type">@UiFormat.FileIcon(f.Type)</span>
+                                <div style="flex:1;min-width:0">
+                                    <div class="file-name">@f.Name</div>
+                                    <div class="file-meta">@(string.IsNullOrWhiteSpace(f.Description) ? f.Type.ToString() : f.Description) · @UiFormat.Date(f.UploadedAt)@(f.HasBinary ? $" · {FormatSize(f.FileSize)}" : "")</div>
+                                </div>
+                                @if (confirmDeleteFile == f.Id)
+                                {
+                                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteFile(f.Id)">تأكيد الحذف</button>
+                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteFile = null">إلغاء</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-danger btn-sm icon-btn" title="حذف" @onclick="() => confirmDeleteFile = f.Id">🗑</button>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </MudTabPanel>
+
+            @* ═════════════ Quizzes ═════════════ *@
+            <MudTabPanel Text="🧠 الاختبارات">
+                @if (!showBuilder)
+                {
+                    <div class="row mb">
+                        <h3 class="section-title" style="margin:0">اختبارات المادة</h3>
+                        <span class="spacer"></span>
+                        <button class="btn btn-primary" @onclick="OpenBuilder">➕ اختبار جديد</button>
+                    </div>
+                    @if (!quizzes.Any())
+                    {
+                        <div class="card empty"><span class="empty-icon">🧠</span><span>لا توجد اختبارات بعد</span></div>
+                    }
+                    <div class="stack">
+                        @foreach (var q in quizzes)
+                        {
+                            var attemptsCount = attemptCounts.GetValueOrDefault(q.Id);
+                            <div @key="q.Id" class="card quiz-card">
+                                <div class="kpi-icon">🧠</div>
+                                <div style="flex:1;min-width:220px">
+                                    <div class="row"><span class="card-title">@q.Title</span><span class="badge @q.StatusClass">@q.StatusLabel</span></div>
+                                    <div class="small muted" style="margin-top:6px">❓ @q.Questions.Count سؤال · ⏱️ @q.DurationMinutes دقيقة · 📅 @UiFormat.Date(q.StartDate) ← @UiFormat.Date(q.EndDate)</div>
+                                </div>
+                                <span class="badge badge-blue">👥 @attemptsCount / @AppState.EnrolledCount(course.Id) سلّموا</span>
+                                <button class="btn btn-ghost btn-sm" @onclick="() => ShowAnalytics(q.Id)">📊 التحليلات</button>
+                                @if (confirmDeleteQuiz == q.Id)
+                                {
+                                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteQuiz(q.Id)">تأكيد حذف الاختبار ومحاولاته</button>
+                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteQuiz = null">إلغاء</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-danger btn-sm icon-btn" title="حذف" @onclick="() => confirmDeleteQuiz = q.Id">🗑</button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="card fade-up">
+                        <div class="row mb">
+                            <h3 class="card-title">➕ إنشاء اختبار جديد</h3>
+                            <span class="spacer"></span>
+                            <button class="btn btn-ghost btn-sm" @onclick="() => showBuilder = false">✕ إلغاء</button>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field" style="grid-column:1/-1">
+                                <label>عنوان الاختبار</label>
+                                <input class="inp" @bind="newQuiz.Title" placeholder="مثال: اختبار الوحدة الأولى" />
+                            </div>
+                            <div class="field">
+                                <label>يبدأ في</label>
+                                <input class="inp" type="datetime-local" @bind="newQuiz.StartDate" @bind:format="yyyy-MM-ddTHH:mm" />
+                            </div>
+                            <div class="field">
+                                <label>ينتهي في</label>
+                                <input class="inp" type="datetime-local" @bind="newQuiz.EndDate" @bind:format="yyyy-MM-ddTHH:mm" />
+                            </div>
+                            <div class="field">
+                                <label>المدة (دقيقة)</label>
+                                <input class="inp" type="number" min="1" max="600" @bind="newQuiz.DurationMinutes" />
+                            </div>
+                        </div>
+
+                        <h4 class="section-title mt">الأسئلة (@newQuiz.Questions.Count)</h4>
+                        @for (int i = 0; i < newQuiz.Questions.Count; i++)
+                        {
+                            var qi = i;
+                            var qq = newQuiz.Questions[qi];
+                            <div class="qb-item">
+                                <div class="row mb">
+                                    <span class="q-num" style="margin:0">سؤال @(qi + 1)</span>
+                                    <span class="spacer"></span>
+                                    <button class="btn btn-danger btn-sm icon-btn" title="حذف السؤال" @onclick="() => newQuiz.Questions.RemoveAt(qi)">🗑</button>
+                                </div>
+                                <input class="inp mb" @bind="qq.Text" placeholder="نص السؤال" />
+                                @for (int j = 0; j < qq.Options.Count; j++)
+                                {
+                                    var oj = j;
+                                    <div class="qb-opt">
+                                        <input type="radio" name="correct-@qi" checked="@(correctIdx.GetValueOrDefault(qi) == oj)" @onchange="() => correctIdx[qi] = oj" title="الإجابة الصحيحة" />
+                                        <input class="inp" value="@qq.Options[oj]" @onchange="e => qq.Options[oj] = e.Value?.ToString() ?? string.Empty" placeholder="الخيار @(oj + 1)" />
+                                    </div>
+                                }
+                                <div class="small muted">🔘 حدّد الخيار الصحيح بالدائرة</div>
+                            </div>
+                        }
+                        <button class="btn btn-ghost btn-block mb" @onclick="AddQuestion">➕ إضافة سؤال</button>
+
+                        @if (builderError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @builderError</div> }
+                        <div class="row">
+                            <button class="btn btn-primary btn-lg" @onclick="SaveQuiz">💾 حفظ الاختبار</button>
+                        </div>
+                    </div>
+                }
+            </MudTabPanel>
+
+            @* ═════════════ Analytics ═════════════ *@
+            <MudTabPanel Text="📊 التحليلات">
+                @if (!quizzes.Any())
+                {
+                    <div class="card empty"><span class="empty-icon">📊</span><span>أنشئ اختباراً لعرض التحليلات</span></div>
+                }
+                else
+                {
+                    <div class="row mb">
+                        <label class="bold">الاختبار:</label>
+                        <select class="sel" style="max-width:360px" value="@selectedQuizId" @onchange="OnQuizSelected">
+                            @foreach (var q in quizzes) { <option @key="q.Id" value="@q.Id">@q.Title</option> }
+                        </select>
+                    </div>
+
+                    @if (analytics != null && selectedQuiz != null)
+                    {
+                        var inv = System.Globalization.CultureInfo.InvariantCulture;
+                        <div class="kpi-grid">
+                            <div class="kpi kpi-blue"><div class="kpi-icon">👥</div><div><div class="kpi-val">@analytics.ParticipationPct%</div><div class="kpi-lbl">المشاركة (@analytics.TotalAttempted من @analytics.TotalEnrolled)</div></div></div>
+                            <div class="kpi kpi-green"><div class="kpi-icon">✅</div><div><div class="kpi-val">@analytics.PassRate%</div><div class="kpi-lbl">نسبة النجاح (@analytics.PassCount ناجح / @analytics.FailCount راسب)</div></div></div>
+                            <div class="kpi kpi-purple"><div class="kpi-icon">📈</div><div><div class="kpi-val">@analytics.AverageScore%</div><div class="kpi-lbl">متوسط الدرجات</div></div></div>
+                            <div class="kpi kpi-orange"><div class="kpi-icon">⏱️</div><div><div class="kpi-val">@analytics.AverageTimeMinutes د</div><div class="kpi-lbl">متوسط الوقت من @selectedQuiz.DurationMinutes د</div></div></div>
+                            <div class="kpi kpi-red"><div class="kpi-icon">⬇️</div><div><div class="kpi-val">@analytics.MinScore%</div><div class="kpi-lbl">أدنى درجة</div></div></div>
+                            <div class="kpi kpi-green"><div class="kpi-icon">⬆️</div><div><div class="kpi-val">@analytics.MaxScore%</div><div class="kpi-lbl">أعلى درجة</div></div></div>
+                        </div>
+
+                        @if (analytics.TotalAttempted == 0)
+                        {
+                            <div class="card empty mb"><span class="empty-icon">⏳</span><span>لم يسلّم أي طالب هذا الاختبار بعد</span></div>
+                        }
+                        else
+                        {
+                            <div class="grid-2 mb">
+                                <div class="card">
+                                    <h3 class="card-title mb">🎓 توزيع الدرجات</h3>
+                                    @{ var maxG = Math.Max(1, analytics.GradeDistribution.Values.DefaultIfEmpty(0).Max()); }
+                                    <div class="bar-chart grade-chart">
+                                        @foreach (var g in analytics.GradeDistribution)
+                                        {
+                                            var share = Math.Round(g.Value * 100.0 / analytics.TotalAttempted);
+                                            <div class="bar-col" title="@g.Key: @g.Value طالب (@share%)">
+                                                <span class="bar-val">@g.Value</span>
+                                                <div class="bar g-@g.Key[0]" style="height:@((g.Value * 100.0 / maxG).ToString("0", inv))%"></div>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="bar-labels">
+                                        @foreach (var g in analytics.GradeDistribution) { <span class="bar-lbl ltr" title="@g.Key">@g.Key</span> }
+                                    </div>
+                                </div>
+                                <div class="stack">
+                                    @if (analytics.HardestQuestion is { } hard)
+                                    {
+                                        <div class="card highlight highlight-red">
+                                            <div class="badge badge-red mb">🔥 أصعب سؤال — @hard.CorrectPct% أجابوا صحيحاً</div>
+                                            <div class="bold">س@(hard.QuestionIndex + 1): @hard.QuestionText</div>
+                                            <div class="small muted" style="margin-top:6px">الإجابة الصحيحة: «@hard.CorrectAnswer»</div>
+                                            @if (hard.MostChosenWrongCount > 0)
+                                            {
+                                                <div class="small muted">الخطأ الأكثر شيوعاً: «@hard.MostChosenWrongOption» (@hard.MostChosenWrongCount طالب)</div>
+                                            }
+                                        </div>
+                                    }
+                                    @if (analytics.EasiestQuestion is { } easy && analytics.QuestionStats.Count > 1)
+                                    {
+                                        <div class="card highlight highlight-green">
+                                            <div class="badge badge-green mb">⭐ أسهل سؤال — @easy.CorrectPct% أجابوا صحيحاً</div>
+                                            <div class="bold">س@(easy.QuestionIndex + 1): @easy.QuestionText</div>
+                                            <div class="small muted" style="margin-top:6px">الإجابة الصحيحة: «@easy.CorrectAnswer»</div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="card mb">
+                                <h3 class="card-title mb">❓ صعوبة الأسئلة <span class="small muted">(من الأصعب إلى الأسهل)</span></h3>
+                                <div class="table-wrap">
+                                    <table class="tbl">
+                                        <thead><tr><th>#</th><th>السؤال</th><th>الإجابة الصحيحة</th><th style="min-width:150px">صحيح</th><th style="min-width:150px">خطأ</th><th>الخطأ الأكثر شيوعاً</th></tr></thead>
+                                        <tbody>
+                                            @foreach (var s in analytics.QuestionStats.OrderBy(q => q.CorrectPct).ThenBy(q => q.QuestionIndex))
+                                            {
+                                                <tr @key="s.QuestionIndex">
+                                                    <td>@(s.QuestionIndex + 1)</td>
+                                                    <td>@s.QuestionText</td>
+                                                    <td><span class="badge badge-green">@s.CorrectAnswer</span></td>
+                                                    <td>
+                                                        <div class="row" style="flex-wrap:nowrap">
+                                                            <div class="pbar green" style="flex:1"><span style="width:@s.CorrectPct.ToString(inv)%"></span></div>
+                                                            <span class="small bold">@s.CorrectPct%</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="row" style="flex-wrap:nowrap">
+                                                            <div class="pbar red" style="flex:1"><span style="width:@s.WrongPct.ToString(inv)%"></span></div>
+                                                            <span class="small bold">@s.WrongPct%</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>@(s.MostChosenWrongCount > 0 ? $"{s.MostChosenWrongOption} ({s.MostChosenWrongCount})" : "—")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="card">
+                            <h3 class="card-title mb">👥 نتائج الطلاب <span class="small muted">(انقر على طالب لعرض سجل محاولاته)</span></h3>
+                            <div class="table-wrap">
+                                <table class="tbl">
+                                    <thead><tr><th>الطالب</th><th>الدرجة</th><th style="min-width:170px">النسبة</th><th>بدأ</th><th>سلّم</th><th style="min-width:160px">المدة</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var row in StudentRows())
+                                        {
+                                            var open = expandedStudentId == row.Id;
+                                            <tr @key="row.Id" class="clickable @(open ? "row-open" : "")" @onclick="() => ToggleStudent(row.Id)">
+                                                <td class="bold">@(open ? "▾" : "▸") @row.Name @SectionBadge(row.Id)</td>
+                                                @if (row.Attempt is { } a)
+                                                {
+                                                    var usedPct = Math.Min(100, a.TimeSpentMinutes / Math.Max(1, selectedQuiz.DurationMinutes) * 100);
+                                                    <td>@a.Score / @a.TotalQuestions</td>
+                                                    <td>
+                                                        <div class="row" style="flex-wrap:nowrap">
+                                                            <div class="pbar @PctBarClass(a.Percentage)" style="flex:1"><span style="width:@a.Percentage.ToString(inv)%"></span></div>
+                                                            <span class="badge @UiFormat.ScoreBadge(a.Percentage)">@a.Percentage%</span>
+                                                        </div>
+                                                    </td>
+                                                    <td class="small">@a.StartedAt.ToString("HH:mm:ss")</td>
+                                                    <td class="small">@a.SubmittedAt.ToString("HH:mm:ss")</td>
+                                                    <td>
+                                                        <div class="row" style="flex-wrap:nowrap">
+                                                            <div class="pbar @(usedPct > 90 ? "red" : usedPct > 60 ? "orange" : "")" style="flex:1"><span style="width:@usedPct.ToString("0", inv)%"></span></div>
+                                                            <span class="small bold">@a.TimeSpentLabel</span>
+                                                        </div>
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td colspan="5"><span class="badge">@(selectedQuiz.IsExpired ? "لم يشارك" : "لم يسلّم بعد")</span></td>
+                                                }
+                                            </tr>
+                                            @if (open)
+                                            {
+                                                var history = StudentHistory(row.Id);
+                                                <tr class="row-detail">
+                                                    <td colspan="6">
+                                                        <div class="bold small mb">📜 سجل محاولات @row.Name في هذه المادة (@history.Count)</div>
+                                                        @if (!history.Any())
+                                                        {
+                                                            <div class="small muted">لا توجد محاولات بعد</div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <table class="tbl tbl-inner">
+                                                                <thead><tr><th>الاختبار</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th><th>المدة</th></tr></thead>
+                                                                <tbody>
+                                                                    @foreach (var h in history)
+                                                                    {
+                                                                        <tr @key="h.Attempt.Id">
+                                                                            <td>@h.QuizTitle</td>
+                                                                            <td>@h.Attempt.Score / @h.Attempt.TotalQuestions</td>
+                                                                            <td><span class="badge @UiFormat.ScoreBadge(h.Attempt.Percentage)">@h.Attempt.Percentage%</span></td>
+                                                                            <td class="small">@UiFormat.Date(h.Attempt.SubmittedAt)</td>
+                                                                            <td class="small">@h.Attempt.TimeSpentLabel</td>
+                                                                        </tr>
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                            <div class="small muted" style="margin-top:8px">المتوسط: <b>@Math.Round(history.Average(h => h.Attempt.Percentage), 1)%</b></div>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                }
+            </MudTabPanel>
+
+            @* ═════════════ Students & sections ═════════════ *@
+            <MudTabPanel Text="👥 الطلاب">
+                @{ var roster = Roster(); }
+                <div class="row mb">
+                    <h3 class="section-title" style="margin:0">طلاب المادة (@roster.Count)</h3>
+                    <span class="spacer"></span>
+                    @foreach (var sec in sections)
+                    {
+                        <span @key="sec.Id" class="badge badge-purple">شعبة @sec.SectionNumber@(string.IsNullOrWhiteSpace(sec.SectionName) ? "" : $" — {sec.SectionName}") · @sectionMap.Count(m => m.Value.Id == sec.Id) طالب</span>
+                    }
+                    @if (!sections.Any()) { <span class="small muted">لم تُنشأ شُعب لهذه المادة بعد (من لوحة الإدارة)</span> }
+                </div>
+                <div class="table-wrap virtual-scroll">
+                    <table class="tbl">
+                        <thead><tr><th>الطالب</th><th>اسم المستخدم</th><th>الشعبة</th><th>المحاولات</th><th>المتوسط</th></tr></thead>
+                        <tbody>
+                            <Virtualize Items="@(roster)" Context="r" SpacerElement="tr" ItemSize="49" OverscanCount="10">
+                                <tr @key="r.Id">
+                                    <td class="bold">@r.Name</td>
+                                    <td class="ltr small">@r.Username</td>
+                                    <td>@SectionBadge(r.Id)</td>
+                                    <td>@r.Attempts</td>
+                                    <td>@(r.Avg.HasValue ? $"{r.Avg}%" : "—")</td>
+                                </tr>
+                            </Virtualize>
+                        </tbody>
+                    </table>
+                </div>
+            </MudTabPanel>
+        </MudTabs>
+    </div>
+}
+
+@code {
+    [Parameter] public int CourseId { get; set; }
+
+    private class PendingUpload
+    {
+        public required IBrowserFile File { get; init; }
+        public string? Error { get; set; }
+        public int Progress { get; set; }
+        public bool Done { get; set; }
+    }
+    private record RosterRow(int Id, string Name, string Username, int Attempts, double? Avg);
+    private record StudentRow(int Id, string Name, QuizAttempt? Attempt);
+    private record HistoryRow(string QuizTitle, QuizAttempt Attempt);
+
+    private CourseModel? course;
+    private List<CourseFile> files = new();
+    private List<Quiz> quizzes = new();
+    private int activeTab;
+
+    // files
+    private List<PendingUpload> pendingFiles = new();
+    private bool uploading;
+    private string fileDesc = "";
+
+    // sections
+    private List<Section> sections = new();
+    private Dictionary<int, Section> sectionMap = new();
+    private List<QuizAttempt> courseAttempts = new();
+    private Dictionary<int, int> attemptCounts = new();
+    private int? confirmDeleteFile;
+
+    // quizzes
+    private bool showBuilder;
+    private Quiz newQuiz = new();
+    private Dictionary<int, int> correctIdx = new();
+    private string builderError = "";
+    private int? confirmDeleteQuiz;
+
+    // analytics
+    private int selectedQuizId;
+    private Quiz? selectedQuiz;
+    private QuizAnalytics? analytics;
+    private List<QuizAttempt> selectedAttempts = new();
+    private int? expandedStudentId;
+
+    protected override void OnParametersSet()
+    {
+        var user = AppState.CurrentUser;
+        if (user == null) { Nav.NavigateTo("/login"); return; }
+
+        course = AppState.GetCourse(CourseId);
+        var allowed = user.Role == UserRole.Admin || (user.Role == UserRole.Teacher && course?.TeacherId == user.Id);
+        if (!allowed) { course = null; return; }
+
+        Load();
+        if (selectedQuizId == 0 && quizzes.Any()) SelectQuiz(quizzes[0].Id);
+    }
+
+    protected override void OnInitialized() => AppState.OnChange += Refresh;
+
+    private void Load()
+    {
+        files = AppState.GetFilesForCourse(CourseId);
+        quizzes = AppState.GetQuizzesForCourse(CourseId);
+        sections = AppState.GetSectionsForCourse(CourseId);
+        sectionMap = AppState.GetStudentSectionMap(CourseId);
+        courseAttempts = AppState.GetAttemptsForCourse(CourseId);   // one query for all quizzes
+        attemptCounts = courseAttempts.GroupBy(a => a.QuizId).ToDictionary(g => g.Key, g => g.Count());
+    }
+
+    private void Refresh() => InvokeAsync(() =>
+    {
+        if (course == null) return;
+        Load();
+        if (selectedQuizId != 0) SelectQuiz(quizzes.Any(q => q.Id == selectedQuizId) ? selectedQuizId : quizzes.FirstOrDefault()?.Id ?? 0);
+        StateHasChanged();
+    });
+
+    // ── Files ──
+    // A new selection replaces the old one: earlier IBrowserFile handles are no longer readable.
+    private void OnFilesPicked(InputFileChangeEventArgs e)
+    {
+        pendingFiles = e.GetMultipleFiles(10)
+            .Select(f => new PendingUpload { File = f, Error = AppState.ValidateUpload(f.Name, f.Size) })
+            .ToList();
+    }
+
+    private async Task UploadFiles()
+    {
+        if (course == null || AppState.CurrentUser == null) return;
+        uploading = true;
+        foreach (var p in pendingFiles.Where(p => p.Error == null && !p.Done).ToList())
+        {
+            try
+            {
+                // Read in chunks so the progress bar can move while the browser streams the file.
+                await using var stream = p.File.OpenReadStream(AppState.MaxUploadBytes);
+                using var buffer = new MemoryStream((int)p.File.Size);
+                var chunk = new byte[64 * 1024];
+                long total = 0;
+                var lastRender = DateTime.MinValue;
+                int read;
+                while ((read = await stream.ReadAsync(chunk)) > 0)
+                {
+                    buffer.Write(chunk, 0, read);
+                    total += read;
+                    p.Progress = (int)(total * 100 / Math.Max(1, p.File.Size));
+                    if ((DateTime.Now - lastRender).TotalMilliseconds > 150) { lastRender = DateTime.Now; StateHasChanged(); }
+                }
+                p.Progress = 100;
+                if (AppState.AddFile(course.Id, p.File.Name, fileDesc, AppState.CurrentUser.Id, buffer.ToArray())) p.Done = true;
+                else p.Error = "تعذّر حفظ الملف";
+            }
+            catch (IOException ex)
+            {
+                p.Error = $"تعذّر قراءة الملف: {ex.Message}";
+            }
+            StateHasChanged();
+        }
+        uploading = false;
+        if (pendingFiles.All(p => p.Done)) { pendingFiles.Clear(); fileDesc = ""; }
+    }
+
+    private RenderFragment SectionBadge(int studentId) => __builder =>
+    {
+        if (sectionMap.TryGetValue(studentId, out var sec))
+        {
+            <span class="badge badge-purple" title="@sec.SectionName @sec.AcademicYear">شعبة @sec.SectionNumber</span>
+        }
+        else
+        {
+            <span class="badge">بدون شعبة</span>
+        }
+    };
+
+    private List<RosterRow> Roster()
+    {
+        if (course == null) return new();
+        var ids = AppState.Enrollments.Where(e => e.CourseId == course.Id).Select(e => e.StudentId).ToHashSet();
+        return AppState.Users.Where(u => ids.Contains(u.Id))
+            .Select(u =>
+            {
+                var mine = courseAttempts.Where(a => a.StudentId == u.Id).ToList();
+                return new RosterRow(u.Id, u.Name, u.Username, mine.Count, mine.Any() ? Math.Round(mine.Average(a => a.Percentage), 1) : null);
+            })
+            .OrderBy(r => sectionMap.TryGetValue(r.Id, out var sec) ? sec.SectionNumber : int.MaxValue).ThenBy(r => r.Name)
+            .ToList();
+    }
+
+    private void DeleteFile(int id)
+    {
+        AppState.DeleteFile(CourseId, id);
+        confirmDeleteFile = null;
+    }
+
+    private static string FormatSize(long b) => b switch
+    {
+        < 1024 => $"{b} B",
+        < 1024 * 1024 => $"{b / 1024.0:0.#} KB",
+        _ => $"{b / 1024.0 / 1024.0:0.#} MB"
+    };
+
+    // ── Quiz builder ──
+    private void OpenBuilder()
+    {
+        var start = DateTime.Now.AddMinutes(10);
+        start = start.AddSeconds(-start.Second).AddMilliseconds(-start.Millisecond);
+        newQuiz = new Quiz { StartDate = start, EndDate = start.AddDays(1), DurationMinutes = 30 };
+        correctIdx.Clear();
+        builderError = "";
+        AddQuestion();
+        showBuilder = true;
+    }
+
+    private void AddQuestion() =>
+        newQuiz.Questions.Add(new QuizQuestion { Options = new() { "", "", "", "" } });
+
+    private void SaveQuiz()
+    {
+        builderError = Validate();
+        if (builderError != "" || course == null || AppState.CurrentUser == null) return;
+
+        for (int i = 0; i < newQuiz.Questions.Count; i++)
+        {
+            var q = newQuiz.Questions[i];
+            q.Order = i + 1;
+            q.Text = q.Text.Trim();
+            q.CorrectAnswer = q.Options[correctIdx[i]].Trim();
+            q.Options = q.Options.Select(o => o.Trim()).Where(o => o != "").ToList();
+        }
+        newQuiz.Title = newQuiz.Title.Trim();
+        newQuiz.CourseId = course.Id;
+        newQuiz.CreatedById = AppState.CurrentUser.Id;
+        if (AppState.AddQuiz(newQuiz)) showBuilder = false;
+    }
+
+    private string Validate()
+    {
+        if (string.IsNullOrWhiteSpace(newQuiz.Title)) return "أدخل عنوان الاختبار";
+        if (newQuiz.EndDate <= newQuiz.StartDate) return "يجب أن يكون وقت الانتهاء بعد وقت البدء";
+        if (newQuiz.DurationMinutes < 1) return "المدة يجب أن تكون دقيقة واحدة على الأقل";
+        if (!newQuiz.Questions.Any()) return "أضف سؤالاً واحداً على الأقل";
+        for (int i = 0; i < newQuiz.Questions.Count; i++)
+        {
+            var q = newQuiz.Questions[i];
+            if (string.IsNullOrWhiteSpace(q.Text)) return $"السؤال {i + 1}: أدخل نص السؤال";
+            var filled = q.Options.Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o.Trim()).ToList();
+            if (filled.Count < 2) return $"السؤال {i + 1}: أدخل خيارين على الأقل";
+            if (filled.Distinct().Count() != filled.Count) return $"السؤال {i + 1}: الخيارات مكررة";
+            if (!correctIdx.TryGetValue(i, out var c) || string.IsNullOrWhiteSpace(q.Options[c])) return $"السؤال {i + 1}: حدّد الإجابة الصحيحة";
+        }
+        return "";
+    }
+
+    private void DeleteQuiz(int id)
+    {
+        AppState.DeleteQuiz(id);
+        confirmDeleteQuiz = null;
+    }
+
+    // ── Analytics ──
+    private void ShowAnalytics(int quizId)
+    {
+        SelectQuiz(quizId);
+        activeTab = 2;
+    }
+
+    private void OnQuizSelected(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var id)) SelectQuiz(id);
+    }
+
+    private void SelectQuiz(int quizId)
+    {
+        selectedQuizId = quizId;
+        selectedQuiz = quizzes.FirstOrDefault(q => q.Id == quizId);
+        analytics = selectedQuiz == null ? null : AppState.GetQuizAnalytics(quizId);
+        selectedAttempts = selectedQuiz == null ? new() : courseAttempts.Where(a => a.QuizId == quizId).ToList();
+    }
+
+    private IEnumerable<StudentRow> StudentRows()
+    {
+        if (course == null) return Enumerable.Empty<StudentRow>();
+        var enrolledIds = AppState.Enrollments.Where(e => e.CourseId == course.Id).Select(e => e.StudentId).ToHashSet();
+        var ids = enrolledIds.Union(selectedAttempts.Select(a => a.StudentId));
+        return ids.Select(id => new StudentRow(
+                    id,
+                    AppState.Users.FirstOrDefault(u => u.Id == id)?.Name ?? $"#{id}",
+                    selectedAttempts.FirstOrDefault(a => a.StudentId == id)))
+                  .OrderBy(r => r.Attempt == null).ThenByDescending(r => r.Attempt?.Percentage);
+    }
+
+    private void ToggleStudent(int id) => expandedStudentId = expandedStudentId == id ? null : id;
+
+    // Matches the grade colours: A green, B blue, C yellow, D orange, F red.
+    private static string PctBarClass(double pct) => pct >= 90 ? "green" : pct >= 80 ? "" : pct >= 70 ? "yellow" : pct >= 50 ? "orange" : "red";
+
+    /// <summary>All of a student's attempts on this course's quizzes, newest first.</summary>
+    private List<HistoryRow> StudentHistory(int studentId)
+    {
+        var titles = quizzes.ToDictionary(q => q.Id, q => q.Title);
+        return AppState.GetAttemptsForStudent(studentId)
+            .Where(a => titles.ContainsKey(a.QuizId))
+            .OrderByDescending(a => a.SubmittedAt)
+            .Select(a => new HistoryRow(titles[a.QuizId], a))
+            .ToList();
+    }
+
+    public void Dispose() => AppState.OnChange -= Refresh;
+}

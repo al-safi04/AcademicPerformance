@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="AcademicPerformance.Application/AcademicPerformance.Application.csproj" />
+  <Project Path="AcademicPerformance.Domain/AcademicPerformance.Domain.csproj" />
+  <Project Path="AcademicPerformance.Infrastructure/AcademicPerformance.Infrastructure.csproj" />
+  <Project Path="AcademicPerformance.Tests/AcademicPerformance.Tests.csproj" />
+  <Project Path="AcademicPerformance.Web/AcademicPerformance.Web.csproj" />
+</Solution>

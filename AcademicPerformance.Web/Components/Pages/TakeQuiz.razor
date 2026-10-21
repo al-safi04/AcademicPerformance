@@ -1,0 +1,306 @@
+﻿@page "/quiz/{quizId:int}"
+@rendermode InteractiveServer
+@inject AppState AppState
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>@(quiz?.Title ?? "اختبار")</PageTitle>
+
+@if (quiz == null || course == null)
+{
+    <div class="pg"><div class="empty"><span class="empty-icon">🔍</span><p>الاختبار غير موجود أو لا تملك صلاحية الوصول</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+}
+else if (phase == Phase.Lobby)
+{
+    <div class="pg" dir="rtl">
+        <div class="lobby card fade-up">
+            <div class="pg-icon" style="margin:0 auto">🚪</div>
+            <h1 class="pg-title mt">قاعة الانتظار</h1>
+            <p class="pg-sub">@quiz.Title · @course.Title</p>
+            <div class="lobby-clock">@UiFormat.Countdown(quiz.StartDate - DateTime.Now)</div>
+            <p class="muted small">سيبدأ الاختبار تلقائياً عند @UiFormat.Date(quiz.StartDate) — لا تغلق الصفحة</p>
+            <div class="row mt" style="justify-content:center">
+                <span class="badge">❓ @quiz.Questions.Count سؤال</span>
+                <span class="badge">⏱️ @quiz.DurationMinutes دقيقة</span>
+                <span class="badge badge-orange">محاولة واحدة فقط</span>
+            </div>
+            <div class="pbar mt"><span style="width:100%;animation:pulse 1.5s infinite"></span></div>
+        </div>
+    </div>
+}
+else if (phase == Phase.Closed)
+{
+    <div class="pg" dir="rtl">
+        <div class="lobby card">
+            <div class="empty-icon">⌛</div>
+            <h1 class="pg-title mt">انتهى وقت الاختبار</h1>
+            <p class="muted">انتهت فترة «@quiz.Title» في @UiFormat.Date(quiz.EndDate) ولم يتم تسليم أي محاولة.</p>
+            <a class="btn btn-ghost mt" href="/course/@quiz.CourseId">→ العودة للمادة</a>
+        </div>
+    </div>
+}
+else if (phase == Phase.Taking)
+{
+    var answeredCount = answers.Count(a => !string.IsNullOrEmpty(a.Value));
+    var remaining = Remaining;
+    var q = quiz.Questions[current];
+
+    <div dir="rtl">
+        <div class="timer-bar">
+            <div>
+                <div class="bold">@quiz.Title</div>
+                <div class="small muted">@answeredCount / @quiz.Questions.Count مُجاب @(lastSaved.HasValue ? $"· 💾 حُفظ تلقائياً {lastSaved:HH:mm:ss}" : "")</div>
+            </div>
+            <div class="dots" style="flex:1;justify-content:center">
+                @for (int i = 0; i < quiz.Questions.Count; i++)
+                {
+                    var idx = i;
+                    <button class="dot @(answers.ContainsKey(idx) ? "answered" : "") @(idx == current ? "current" : "")" @onclick="() => current = idx">@(idx + 1)</button>
+                }
+            </div>
+            <div class="timer @(remaining.TotalSeconds <= 60 ? "danger" : remaining.TotalSeconds <= 300 ? "warn" : "")">⏱ @UiFormat.Countdown(remaining)</div>
+        </div>
+
+        <div class="pg" style="max-width:820px">
+            <div class="pbar mb"><span style="width:@(quiz.Questions.Count == 0 ? 0 : answeredCount * 100 / quiz.Questions.Count)%"></span></div>
+
+            <div class="q-card fade-up" @key="current">
+                <div class="q-num">سؤال @(current + 1) من @quiz.Questions.Count</div>
+                <div class="q-text">@q.Text</div>
+                <div class="opts">
+                    @foreach (var o in q.Options)
+                    {
+                        var opt = o;
+                        var sel = answers.GetValueOrDefault(current) == opt;
+                        <button class="opt @(sel ? "selected" : "")" @onclick="() => Pick(opt)">
+                            <span class="opt-mark">@(sel ? "✓" : "")</span>@opt
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="row">
+                <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => current--">→ السابق</button>
+                <span class="spacer"></span>
+                @if (current < quiz.Questions.Count - 1)
+                {
+                    <button class="btn btn-primary" @onclick="() => current++">التالي ←</button>
+                }
+                else
+                {
+                    <button class="btn btn-success" @onclick="AskSubmit">📤 تسليم الاختبار</button>
+                }
+            </div>
+
+            @if (confirmSubmit)
+            {
+                var unanswered = quiz.Questions.Count - answeredCount;
+                <div class="card mt fade-up" style="border-color:var(--warning)">
+                    <div class="bold mb">⚠️ هل أنت متأكد من التسليم؟</div>
+                    @if (unanswered > 0) { <p class="small" style="color:var(--danger)">لديك @unanswered سؤال بدون إجابة.</p> }
+                    <p class="small muted">لا يمكن إعادة الاختبار بعد التسليم.</p>
+                    <div class="row">
+                        <button class="btn btn-success" disabled="@submitting" @onclick="Submit">نعم، سلّم الآن</button>
+                        <button class="btn btn-ghost" @onclick="() => confirmSubmit = false">إلغاء</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+else if (phase == Phase.Done && attempt != null)
+{
+    var pct = attempt.Percentage;
+    <div class="pg" style="max-width:880px" dir="rtl">
+        <div class="card fade-up" style="text-align:center">
+            <div class="score-ring" style="--pct:@pct.ToString(System.Globalization.CultureInfo.InvariantCulture);--ring-color:@(pct >= 75 ? "var(--success)" : pct >= 50 ? "var(--warning)" : "var(--danger)")">
+                <div>@pct%</div>
+            </div>
+            <h1 class="pg-title">@(pct >= 75 ? "أحسنت! 🎉" : pct >= 50 ? "جيد 👍" : "تحتاج لمراجعة 📚")</h1>
+            <p class="pg-sub">@quiz.Title</p>
+            <div class="kpi-grid mt" style="margin-bottom:0">
+                <div class="kpi kpi-green"><div class="kpi-icon">✅</div><div><div class="kpi-val">@attempt.Score</div><div class="kpi-lbl">إجابة صحيحة</div></div></div>
+                <div class="kpi kpi-red"><div class="kpi-icon">❌</div><div><div class="kpi-val">@(attempt.TotalQuestions - attempt.Score)</div><div class="kpi-lbl">إجابة خاطئة</div></div></div>
+                <div class="kpi kpi-blue"><div class="kpi-icon">⏱️</div><div><div class="kpi-val">@attempt.TimeSpentLabel</div><div class="kpi-lbl">الوقت المستغرق</div></div></div>
+                <div class="kpi kpi-purple"><div class="kpi-icon">👥</div><div><div class="kpi-val">@AppState.GetClassAverage(quiz.Id)%</div><div class="kpi-lbl">متوسط الصف</div></div></div>
+            </div>
+        </div>
+
+        <h2 class="section-title mt">📋 مراجعة الإجابات</h2>
+        <div class="dots mb">
+            @for (int i = 0; i < quiz.Questions.Count; i++)
+            {
+                <span class="dot @(attempt.Answers.GetValueOrDefault(i) == quiz.Questions[i].CorrectAnswer ? "correct" : "wrong")">@(i + 1)</span>
+            }
+        </div>
+        @for (int i = 0; i < quiz.Questions.Count; i++)
+        {
+            var qq = quiz.Questions[i];
+            var mine = attempt.Answers.GetValueOrDefault(i);
+            <div class="q-card">
+                <div class="q-num">سؤال @(i + 1) @(mine == qq.CorrectAnswer ? "✅" : "❌")</div>
+                <div class="q-text">@qq.Text</div>
+                <div class="opts">
+                    @foreach (var o in qq.Options)
+                    {
+                        <div class="opt @(o == qq.CorrectAnswer ? "correct" : o == mine ? "wrong" : "")">
+                            <span class="opt-mark">@(o == qq.CorrectAnswer ? "✓" : o == mine ? "✗" : "")</span>@o
+                        </div>
+                    }
+                </div>
+                @if (string.IsNullOrEmpty(mine)) { <div class="small muted" style="margin-top:8px">لم تتم الإجابة</div> }
+            </div>
+        }
+        <div class="row">
+            <a class="btn btn-ghost" href="/course/@quiz.CourseId">→ العودة للمادة</a>
+            <a class="btn btn-primary" href="/student/dashboard">📊 لوحتي</a>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int QuizId { get; set; }
+
+    private enum Phase { Lobby, Taking, Done, Closed }
+
+    private Quiz? quiz;
+    private CourseModel? course;
+    private QuizAttempt? attempt;   // the submitted attempt (Done phase)
+    private QuizAttempt? draft;     // in-progress attempt held by AppState
+    private Phase phase;
+    private Dictionary<int, string> answers = new();
+    private int current;
+    private bool confirmSubmit, submitting;
+    private DateTime? lastSaved;
+    private int secondsSinceSave;
+    private System.Threading.Timer? ticker;
+
+    private const int AutoSaveSeconds = 30;
+
+    private int StudentId => AppState.CurrentUser?.Id ?? 0;
+
+    /// <summary>Deadline is the earlier of (start + duration) and the quiz window end.</summary>
+    private DateTime Deadline => draft == null || quiz == null ? DateTime.Now
+        : new[] { draft.StartedAt.AddMinutes(quiz.DurationMinutes), quiz.EndDate }.Min();
+
+    private TimeSpan Remaining => Deadline - DateTime.Now;
+
+    protected override void OnParametersSet()
+    {
+        var user = AppState.CurrentUser;
+        if (user == null) { Nav.NavigateTo("/login"); return; }
+        if (user.Role != UserRole.Student) { Nav.NavigateTo("/"); return; }
+
+        quiz = AppState.GetQuiz(QuizId);
+        course = quiz == null ? null : AppState.GetCourse(quiz.CourseId);
+        if (quiz == null || course == null || !AppState.IsEnrolled(user.Id, quiz.CourseId)) { quiz = null; return; }
+
+        attempt = AppState.GetAttempt(QuizId, user.Id);
+        DeterminePhase();
+    }
+
+    protected override void OnInitialized()
+    {
+        ticker = new System.Threading.Timer(_ => InvokeAsync(Tick), null, 1000, 1000);
+    }
+
+    private void DeterminePhase()
+    {
+        if (quiz == null) return;
+        if (attempt != null) phase = Phase.Done;
+        else if (quiz.IsUpcoming) phase = Phase.Lobby;
+        else if (quiz.IsActive && quiz.Questions.Any()) StartTaking();
+        else phase = Phase.Closed;
+    }
+
+    private void StartTaking()
+    {
+        if (quiz == null) return;
+        draft = AppState.GetOrStartDraft(quiz.Id, StudentId, quiz.Questions.Count);
+        answers = new Dictionary<int, string>(draft.Answers);   // restore after refresh
+        phase = Phase.Taking;
+        if (Remaining <= TimeSpan.Zero) _ = Submit();
+    }
+
+    private async Task Tick()
+    {
+        if (quiz == null) return;
+
+        if (phase == Phase.Lobby)
+        {
+            // Poll until the window opens.
+            if (!quiz.IsUpcoming) DeterminePhase();
+            StateHasChanged();
+        }
+        else if (phase == Phase.Taking)
+        {
+            if (++secondsSinceSave >= AutoSaveSeconds) AutoSave();
+            if (Remaining <= TimeSpan.Zero) { await Submit(); return; }
+            StateHasChanged();
+        }
+    }
+
+    private void Pick(string opt)
+    {
+        answers[current] = opt;
+        confirmSubmit = false;
+    }
+
+    private void AutoSave()
+    {
+        if (quiz == null) return;
+        AppState.SaveDraft(quiz.Id, StudentId, answers);
+        lastSaved = DateTime.Now;
+        secondsSinceSave = 0;
+    }
+
+    private void AskSubmit() => confirmSubmit = true;
+
+    private DateTime retrySubmitAfter = DateTime.MinValue;
+
+    private async Task Submit()
+    {
+        if (quiz == null || draft == null || submitting || phase != Phase.Taking) return;
+        // After a failed save the timer keeps calling Submit at the deadline; retry at most every 10 seconds.
+        if (DateTime.Now < retrySubmitAfter) return;
+        submitting = true;
+        try
+        {
+            bool saved = AppState.HasAttempted(quiz.Id, StudentId) || AppState.SubmitAttempt(new QuizAttempt
+            {
+                QuizId = quiz.Id,
+                StudentId = StudentId,
+                StartedAt = draft.StartedAt,
+                Answers = new Dictionary<int, string>(answers)   // score is recomputed by AppState
+            });
+
+            attempt = saved ? AppState.GetAttempt(quiz.Id, StudentId) : null;
+            if (attempt != null)
+            {
+                AppState.ClearDraft(quiz.Id, StudentId);
+                phase = Phase.Done;
+            }
+            else
+            {
+                // Not stored (validation or database error, already shown as a toast): keep the answers and stay in the quiz.
+                AppState.SaveDraft(quiz.Id, StudentId, answers);
+                retrySubmitAfter = DateTime.Now.AddSeconds(10);
+                if (Remaining <= TimeSpan.Zero && !quiz.IsActive && DateTime.Now > quiz.EndDate + AppState.SubmitGrace)
+                    phase = Phase.Closed;   // the window is definitely over
+            }
+        }
+        finally
+        {
+            submitting = false;
+            confirmSubmit = false;
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        // Keep the latest answers if the student navigates away mid-quiz.
+        if (phase == Phase.Taking && quiz != null) AppState.SaveDraft(quiz.Id, StudentId, answers);
+        ticker?.Dispose();
+    }
+}

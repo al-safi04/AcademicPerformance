@@ -1,0 +1,180 @@
+﻿@page "/student/dashboard"
+@page "/student/quizzes"
+@rendermode InteractiveServer
+@inject AppState AppState
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>@(QuizzesFirst ? "الاختبارات" : "لوحتي")</PageTitle>
+
+@if (AppState.CurrentUser?.Role != UserRole.Student)
+{
+    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>هذه الصفحة للطلاب فقط</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+}
+else
+{
+    <div class="pg" dir="rtl">
+        <div class="pg-head">
+            <div class="pg-icon">@(QuizzesFirst ? "🧠" : "📊")</div>
+            <div>
+                <h1 class="pg-title">@(QuizzesFirst ? "الاختبارات" : "لوحتي")</h1>
+                <p class="pg-sub">أهلاً، <b>@AppState.CurrentUser.Name</b> — @(QuizzesFirst ? "اختباراتك النشطة والقادمة" : "هذا ملخص أدائك")</p>
+            </div>
+        </div>
+
+        @if (QuizzesFirst)
+        {
+            @UpcomingSection
+        }
+
+        <div class="kpi-grid">
+            <div class="kpi kpi-blue"><div class="kpi-icon">📚</div><div><div class="kpi-val">@courses.Count</div><div class="kpi-lbl">مادة مسجّلة</div></div></div>
+            <div class="kpi kpi-purple"><div class="kpi-icon">📝</div><div><div class="kpi-val">@rows.Count</div><div class="kpi-lbl">إجمالي المحاولات</div></div></div>
+            <div class="kpi kpi-orange"><div class="kpi-icon">📈</div><div><div class="kpi-val">@(rows.Any() ? Math.Round(rows.Average(r => r.Attempt.Percentage), 1) : 0)%</div><div class="kpi-lbl">متوسط الدرجات</div></div></div>
+            <div class="kpi kpi-green"><div class="kpi-icon">🏆</div><div><div class="kpi-val">@(rows.Any() ? rows.Max(r => r.Attempt.Percentage) : 0)%</div><div class="kpi-lbl">أعلى درجة</div></div></div>
+        </div>
+
+        @if (!QuizzesFirst)
+        {
+            @UpcomingSection
+        }
+
+        @if (!rows.Any())
+        {
+            <div class="card empty"><span class="empty-icon">📝</span><p>لم تقدّم أي اختبار بعد</p></div>
+        }
+        else
+        {
+            <div class="card mb">
+                <h3 class="card-title mb">📈 الأداء عبر الزمن</h3>
+                <div class="bar-chart">
+                    @foreach (var r in rows)
+                    {
+                        var pct = r.Attempt.Percentage;
+                        <div @key="r.Attempt.Id" class="bar-col" title="@r.QuizTitle — @pct% — @UiFormat.Date(r.Attempt.SubmittedAt)">
+                            <span class="bar-val">@pct%</span>
+                            <div class="bar @UiFormat.ScoreClass(pct)" style="height:@pct.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                        </div>
+                    }
+                </div>
+                <div class="bar-labels">
+                    @foreach (var r in rows)
+                    {
+                        <span @key="r.Attempt.Id" class="bar-lbl" title="@r.QuizTitle">@r.QuizTitle<br /><span class="ltr">@r.Attempt.SubmittedAt.ToString("MM/dd")</span></span>
+                    }
+                </div>
+                <div class="row small muted mt">
+                    <span><span class="legend-dot good"></span> 75% فأعلى</span>
+                    <span><span class="legend-dot mid"></span> 50–74%</span>
+                    <span><span class="legend-dot bad"></span> أقل من 50%</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title mb">🕘 سجل الاختبارات</h3>
+                <div class="table-wrap">
+                    <table class="tbl">
+                        <thead><tr><th>الاختبار</th><th>المادة</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th><th>المدة</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var r in rows.OrderByDescending(r => r.Attempt.SubmittedAt))
+                            {
+                                var a = r.Attempt;
+                                <tr @key="r.Attempt.Id">
+                                    <td class="bold">@r.QuizTitle</td>
+                                    <td>@r.CourseTitle</td>
+                                    <td>@a.Score / @a.TotalQuestions</td>
+                                    <td><span class="badge @UiFormat.ScoreBadge(a.Percentage)">@a.Percentage%</span></td>
+                                    <td class="small">@UiFormat.Date(a.SubmittedAt)</td>
+                                    <td class="small">@a.TimeSpentLabel</td>
+                                    <td><a class="btn btn-ghost btn-sm" href="/quiz/@a.QuizId">📋 مراجعة</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private record Row(QuizAttempt Attempt, string QuizTitle, string CourseTitle);
+
+    private List<CourseModel> courses = new();
+    private List<Row> rows = new();
+    private List<Quiz> upcoming = new();
+    private System.Threading.Timer? ticker;
+    private int ticks;
+
+    private bool QuizzesFirst => Nav.ToBaseRelativePath(Nav.Uri).StartsWith("student/quizzes", StringComparison.OrdinalIgnoreCase);
+
+    private RenderFragment UpcomingSection => __builder =>
+    {
+        <div class="card mb">
+            <h3 class="card-title mb">⏳ الاختبارات النشطة والقادمة (@upcoming.Count)</h3>
+            @if (!upcoming.Any())
+            {
+                <div class="empty" style="padding:24px"><span class="empty-icon">🎉</span><span>لا توجد اختبارات نشطة أو قادمة</span></div>
+            }
+            else
+            {
+                <div class="stack">
+                    @foreach (var q in upcoming)
+                    {
+                        <div @key="q.Id" class="upcoming-item @(q.IsActive ? "is-active" : "")">
+                            <div style="flex:1;min-width:180px">
+                                <div class="row"><span class="bold">@q.Title</span><span class="badge @q.StatusClass">@q.StatusLabel</span></div>
+                                <div class="small muted">@(AppState.GetCourse(q.CourseId)?.Title) · ❓ @q.Questions.Count · ⏱️ @q.DurationMinutes د</div>
+                            </div>
+                            <div style="text-align:center;min-width:120px">
+                                <div class="small muted">@(q.IsActive ? "ينتهي خلال" : "يبدأ خلال")</div>
+                                <div class="countdown" style="color:@(q.IsActive ? "var(--success)" : "var(--warning)")">@UiFormat.Countdown((q.IsActive ? q.EndDate : q.StartDate) - DateTime.Now)</div>
+                            </div>
+                            <a class="btn @(q.IsActive ? "btn-primary" : "btn-ghost") btn-sm" href="/quiz/@q.Id">@(q.IsActive ? "▶ ابدأ" : "🚪 قاعة الانتظار")</a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    };
+
+    protected override void OnInitialized()
+    {
+        if (AppState.CurrentUser == null) { Nav.NavigateTo("/login"); return; }
+        if (AppState.CurrentUser.Role != UserRole.Student) return;
+        Load();
+        AppState.OnChange += Refresh;
+        ticker = new System.Threading.Timer(_ => InvokeAsync(Tick), null, 1000, 1000);
+    }
+
+    private void Tick()
+    {
+        // Countdowns tick every second; re-query every 30s (new quizzes) or when one has just closed.
+        if (++ticks % 30 == 0 || upcoming.Any(q => q.IsExpired))
+            upcoming = AppState.GetUpcomingQuizzesForCurrentStudent();
+        StateHasChanged();
+    }
+
+    private void Load()
+    {
+        courses = AppState.GetCoursesForCurrentUser();
+        upcoming = AppState.GetUpcomingQuizzesForCurrentStudent();
+        // Quiz titles come from the cached quiz list, not one query per attempt.
+        var quizById = AppState.Quizzes.ToDictionary(q => q.Id);
+        rows = AppState.GetAttemptsForStudent(AppState.CurrentUser!.Id)
+            .OrderBy(a => a.SubmittedAt)
+            .Select(a =>
+            {
+                var q = quizById.GetValueOrDefault(a.QuizId);
+                return new Row(a, q?.Title ?? $"#{a.QuizId}", q == null ? "—" : AppState.GetCourse(q.CourseId)?.Title ?? "—");
+            }).ToList();
+    }
+
+    private void Refresh() => InvokeAsync(() => { if (AppState.CurrentUser != null) Load(); StateHasChanged(); });
+
+    public void Dispose()
+    {
+        AppState.OnChange -= Refresh;
+        ticker?.Dispose();
+    }
+}

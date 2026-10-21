@@ -1,0 +1,764 @@
+﻿@page "/course/{courseId:int}"
+@rendermode InteractiveServer
+@inject AppState AppState
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject AIService AI
+@inject FileAccessTokens Tokens
+@using AcademicPerformance.Infrastructure.Services
+@implements IDisposable
+
+<PageTitle>@(course?.Title ?? "المادة")</PageTitle>
+
+@if (course == null || AppState.CurrentUser == null)
+{
+    <div class="pg"><div class="empty"><span class="empty-icon">🔍</span><p>المادة غير موجودة أو لا تملك صلاحية الوصول</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+}
+else
+{
+    <div class="pg pg-wide" dir="rtl">
+        <a class="back-link" href="/">→ مقرراتي</a>
+
+        <div class="course-banner mt" style="background:@(string.IsNullOrEmpty(course.Color) ? "var(--grad-primary)" : course.Color)">
+            <span class="cb-icon">@course.Icon</span>
+            <div>
+                <h1>@course.Title</h1>
+                <p><span class="ltr">@course.Code</span> · 👤 @AppState.GetTeacherName(course.TeacherId)</p>
+            </div>
+        </div>
+
+        <MudTabs @bind-ActivePanelIndex="activeTab" Elevation="0" TabPanelsClass="pt-4">
+            <MudTabPanel Text="@($"📚 المحتوى ({files.Count})")">
+                <div class="panels" @ref="panelsRef">
+                    @* ── Files ── *@
+                    <section class="panel panel-files">
+                        <div class="panel-head">📁 الملفات</div>
+                        <div class="panel-body">
+                            <input class="inp mb" placeholder="🔎 بحث..." @bind="fileSearch" @bind:event="oninput" />
+                            @if (!FilteredFiles.Any())
+                            {
+                                <div class="empty"><span class="empty-icon">📭</span><span class="small">لا توجد ملفات</span></div>
+                            }
+                            @foreach (var f in FilteredFiles)
+                            {
+                                <div @key="f.Id" class="file-item @(selectedFile?.Id == f.Id ? "active" : "")" @onclick="() => SelectFile(f)">
+                                    <span class="file-ico ft-@f.Type">@UiFormat.FileIcon(f.Type)</span>
+                                    <div style="min-width:0">
+                                        <div class="file-name">@f.Name</div>
+                                        <div class="file-meta">@f.Type · @f.UploadedAt.ToString("yyyy/MM/dd")</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+
+                    <div class="splitter" data-target="files" title="اسحب لتغيير الحجم"></div>
+
+                    @* ── Viewer ── *@
+                    <section class="panel panel-viewer">
+                        <div class="panel-head">👁️ عارض الملف @if (selectedFile != null) { <span class="muted small">— @selectedFile.Name</span> }</div>
+                        <div class="panel-body" style="background:var(--surface-2)">
+                            @if (selectedFile == null)
+                            {
+                                <div class="empty"><span class="empty-icon">👈</span><p>اختر ملفاً من القائمة لعرضه</p></div>
+                            }
+                            else
+                            {
+                                var paras = Paragraphs(selectedFile.Content);
+                                var docTitle = System.IO.Path.GetFileNameWithoutExtension(selectedFile.Name);
+                                var meta = $"رُفع في {UiFormat.Date(selectedFile.UploadedAt)} · بواسطة {AppState.GetTeacherName(selectedFile.UploadedBy)}";
+
+                                @if (selectedFile.HasBinary)
+                                {
+                                    <div class="row mb small muted">
+                                        <span>📎 الملف الأصلي · @FormatSize(selectedFile.FileSize)</span>
+                                        <span class="spacer"></span>
+                                        @* target/download stop the Blazor router from treating /files as a page *@
+                                        <a class="btn btn-ghost btn-sm" href="@FileUrl(selectedFile, download: true)" target="_blank" download>⬇️ تنزيل</a>
+                                    </div>
+                                    @if (selectedFile.Type != FileType.PDF && paras.Count == 0)
+                                    {
+                                        <div class="empty"><span class="empty-icon">📄</span><p>تعذّر استخراج نص من هذا الملف. يمكنك تنزيله وفتحه مباشرة.</p></div>
+                                    }
+                                }
+
+                                @switch (selectedFile.Type)
+                                {
+                                    case FileType.PDF when selectedFile.HasBinary:
+                                        <iframe class="pdf-frame" src="@FileUrl(selectedFile)" title="@selectedFile.Name" @key="selectedFile.Id"></iframe>
+                                        break;
+
+                                    case FileType.PDF:
+                                        var pages = paras.Chunk(2).ToList();
+                                        <div class="viewer-bar viewer-pdf">
+                                            <span>📕 @selectedFile.Name</span><span class="spacer"></span><span>@pages.Count صفحات</span>
+                                        </div>
+                                        <div class="pdf-doc fade-up" @key="selectedFile.Id">
+                                            @for (int p = 0; p < pages.Count; p++)
+                                            {
+                                                <section class="pdf-page">
+                                                    <header class="pdf-head"><span>@course.Title</span><span class="ltr">@course.Code</span></header>
+                                                    @if (p == 0)
+                                                    {
+                                                        <h1 class="pdf-title">@docTitle</h1>
+                                                        @if (!string.IsNullOrWhiteSpace(selectedFile.Description)) { <p class="pdf-sub">@selectedFile.Description</p> }
+                                                    }
+                                                    @foreach (var para in pages[p]) { <p class="pdf-p">@para</p> }
+                                                    <footer class="pdf-foot"><span>@meta</span><span>صفحة @(p + 1) من @pages.Count</span></footer>
+                                                </section>
+                                            }
+                                        </div>
+                                        break;
+
+                                    case FileType.PPT:
+                                        <div class="viewer-bar viewer-ppt">
+                                            <span>📙 @selectedFile.Name</span><span class="spacer"></span><span>@paras.Count شرائح</span>
+                                        </div>
+                                        <div class="slides fade-up" @key="selectedFile.Id">
+                                            @for (int i = 0; i < paras.Count; i++)
+                                            {
+                                                var slide = Slide(paras[i]);
+                                                <section class="slide" style="--slide-accent:@(string.IsNullOrEmpty(course.Color) ? "var(--grad-primary)" : course.Color)">
+                                                    <div class="slide-band"></div>
+                                                    <span class="slide-num">@(i + 1) / @paras.Count</span>
+                                                    <h3 class="slide-title">@slide.Title</h3>
+                                                    @if (slide.Bullets.Any())
+                                                    {
+                                                        <ul class="slide-list">
+                                                            @foreach (var bl in slide.Bullets) { <li>@bl</li> }
+                                                        </ul>
+                                                    }
+                                                    <span class="slide-foot">@docTitle</span>
+                                                </section>
+                                            }
+                                        </div>
+                                        break;
+
+                                    case FileType.Word:
+                                        <div class="word-chrome fade-up" @key="selectedFile.Id">
+                                            <div class="word-titlebar"><span>📘 @selectedFile.Name</span><span class="spacer"></span><span>Word</span></div>
+                                            <div class="word-ribbon"><span>ملف</span><span class="on">الصفحة الرئيسية</span><span>إدراج</span><span>تخطيط</span><span>مراجعة</span><span>عرض</span></div>
+                                            <div class="word-canvas">
+                                                <article class="word-page">
+                                                    <h1 class="word-title">@docTitle</h1>
+                                                    @if (!string.IsNullOrWhiteSpace(selectedFile.Description)) { <p class="word-sub">@selectedFile.Description</p> }
+                                                    @foreach (var para in paras) { <p class="word-p">@para</p> }
+                                                </article>
+                                            </div>
+                                            <div class="word-status"><span>@paras.Count فقرات · @WordCount(selectedFile.Content) كلمة</span><span class="spacer"></span><span>العربية (السعودية)</span></div>
+                                        </div>
+                                        <div class="small muted" style="margin-top:8px">@meta</div>
+                                        break;
+
+                                    default:
+                                        <article class="doc-page fade-up">
+                                            <div class="row mb">
+                                                <span class="file-ico ft-@selectedFile.Type">@UiFormat.FileIcon(selectedFile.Type)</span>
+                                                <h2 style="margin:0">@selectedFile.Name</h2>
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(selectedFile.Description)) { <p class="muted">@selectedFile.Description</p> }
+                                            @foreach (var para in paras) { <p>@para</p> }
+                                            <hr style="border:none;border-top:1px solid var(--border);margin:24px 0 12px" />
+                                            <div class="small muted">@meta</div>
+                                        </article>
+                                        break;
+                                }
+                            }
+                        </div>
+                    </section>
+
+                    <div class="splitter" data-target="ai" title="اسحب لتغيير الحجم"></div>
+
+                    @* ── AI assistant ── *@
+                    <section class="panel panel-ai">
+                        <div class="panel-head">🤖 المساعد الذكي</div>
+                        <div class="panel-body">
+                            <div class="ai-modes">
+                                <button class="ai-mode @(aiMode == AiMode.Summary ? "active" : "")" @onclick="() => SetMode(AiMode.Summary)">📝 ملخص</button>
+                                <button class="ai-mode @(aiMode == AiMode.Explain ? "active" : "")" @onclick="() => SetMode(AiMode.Explain)">💡 شرح</button>
+                                <button class="ai-mode @(aiMode == AiMode.Practice ? "active" : "")" @onclick="() => SetMode(AiMode.Practice)">🎯 تدريب</button>
+                                <button class="ai-mode @(aiMode == AiMode.Chat ? "active" : "")" @onclick="() => SetMode(AiMode.Chat)">💬 محادثة</button>
+                            </div>
+                            <div class="ai-status @(AI.IsConfigured ? "on" : "")">@(AI.IsConfigured ? "🟢 متصل بنموذج DeepSeek عبر OpenRouter" : "⚪ وضع محلي — لم يُضبط مفتاح OpenRouter")</div>
+
+                            @if (selectedFile == null)
+                            {
+                                <div class="empty"><span class="empty-icon">🤖</span><span class="small">اختر ملفاً أولاً</span></div>
+                            }
+                            else if (aiMode == AiMode.Summary)
+                            {
+                                <button class="btn btn-accent btn-block mb" disabled="@aiBusy" @onclick="GenerateSummary">@(aiBusy ? "⏳ جاري التلخيص..." : "✨ لخّص الملف")</button>
+                                @AiOutputBlock
+                            }
+                            else if (aiMode == AiMode.Explain)
+                            {
+                                <div class="field">
+                                    <label>ما الذي تريد شرحه؟ (اختياري)</label>
+                                    <input class="inp" placeholder="مثال: المفهوم الأساسي" @bind="explainTopic" @bind:event="oninput" />
+                                </div>
+                                <button class="btn btn-accent btn-block mb" disabled="@aiBusy" @onclick="GenerateExplanation">@(aiBusy ? "⏳ جاري الشرح..." : "💡 اشرح لي")</button>
+                                @AiOutputBlock
+                            }
+                            else if (aiMode == AiMode.Chat)
+                            {
+                                <div class="chat-log">
+                                    @if (!chat.Any()) { <div class="small muted" style="text-align:center;padding:12px">اسأل أي سؤال عن محتوى هذا الملف 👇</div> }
+                                    @foreach (var m in chat)
+                                    {
+                                        <div class="chat-msg @(m.FromUser ? "user" : "bot")">@m.Text</div>
+                                    }
+                                    @if (aiBusy) { <div class="chat-msg bot typing" aria-live="polite">AI يكتب<span class="typing-dots"><i></i><i></i><i></i></span></div> }
+                                </div>
+                                @SlowNotice
+                                @AiErrorBlock
+                                <div class="row" style="flex-wrap:nowrap">
+                                    @if (chat.Any()) { <button class="btn btn-ghost btn-sm icon-btn" title="محادثة جديدة" disabled="@aiBusy" @onclick="ClearChat">🗑</button> }
+                                    <input class="inp" placeholder="اكتب سؤالك..." @bind="chatInput" @bind:event="oninput" @onkeydown="OnChatKey" disabled="@aiBusy" />
+                                    <button class="btn btn-accent" disabled="@(aiBusy || string.IsNullOrWhiteSpace(chatInput))" @onclick="SendChat">إرسال</button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="ai-options">
+                                    <div class="pill-group" role="radiogroup" aria-label="مستوى الصعوبة">
+                                        @foreach (var d in AIService.Difficulties)
+                                        {
+                                            <button class="pill @(practiceDifficulty == d ? "on" : "")" role="radio" aria-checked="@(practiceDifficulty == d ? "true" : "false")"
+                                                    disabled="@aiBusy" @onclick="() => practiceDifficulty = d">@d</button>
+                                        }
+                                    </div>
+                                    <select class="sel sel-sm" @bind="practiceCount" disabled="@aiBusy" aria-label="عدد الأسئلة">
+                                        @foreach (var n in QuestionCounts) { <option value="@n">@n أسئلة</option> }
+                                    </select>
+                                </div>
+                                <button class="btn btn-accent btn-block mb" disabled="@aiBusy" @onclick="GeneratePractice">@(aiBusy ? "⏳ جاري التوليد..." : practice.Any() ? "🔄 أسئلة جديدة" : "🎯 ولّد اختبار تدريبي")</button>
+                                @AiErrorBlock
+                                @if (aiBusy)
+                                {
+                                    <div class="ai-loading"><MudProgressCircular Indeterminate="true" Color="Color.Secondary" /><span>يتم إنشاء @practiceCount أسئلة...</span></div>
+                                    @SlowNotice
+                                }
+                                else if (practice.Any())
+                                {
+                                    <div class="badge badge-purple mb">تدريب فقط — لا يتم حفظ النتيجة</div>
+                                    @for (int i = 0; i < practice.Count; i++)
+                                    {
+                                        var idx = i;
+                                        var q = practice[idx];
+                                        <div class="q-card" style="padding:14px">
+                                            <div class="q-num">سؤال @(idx + 1)</div>
+                                            <div class="q-text" style="font-size:14px">@q.Text</div>
+                                            <div class="opts">
+                                                @foreach (var o in q.Options)
+                                                {
+                                                    var opt = o;
+                                                    <button class="opt @PracticeOptClass(idx, opt)" disabled="@practiceChecked" @onclick="() => practiceAnswers[idx] = opt">
+                                                        <span class="opt-mark">@(practiceAnswers.GetValueOrDefault(idx) == opt ? "✓" : "")</span>@opt
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (!practiceChecked)
+                                    {
+                                        <button class="btn btn-primary btn-block" disabled="@(practiceAnswers.Count < practice.Count)" @onclick="() => practiceChecked = true">✔️ تحقق من إجاباتي</button>
+                                    }
+                                    else
+                                    {
+                                        var score = practice.Where((q, i) => practiceAnswers.GetValueOrDefault(i) == q.CorrectAnswer).Count();
+                                        <div class="card center" style="text-align:center">
+                                            <div class="kpi-val">@score / @practice.Count</div>
+                                            <div class="kpi-lbl">@(score == practice.Count ? "ممتاز! 🎉" : "راجع الإجابات المظللة بالأحمر")</div>
+                                        </div>
+                                    }
+                                }
+                            }
+                            <div class="ai-note">⚠️ مخرجات المساعد مولّدة آلياً من نص الملف وقد تحتوي على أخطاء.</div>
+                        </div>
+                    </section>
+                </div>
+            </MudTabPanel>
+
+            <MudTabPanel Text="@($"🧠 الاختبارات ({quizzes.Count})")">
+                @if (!quizzes.Any())
+                {
+                    <div class="empty"><span class="empty-icon">🧠</span><p>لا توجد اختبارات لهذه المادة بعد</p></div>
+                }
+                <div class="stack">
+                    @foreach (var q in quizzes)
+                    {
+                        var attempt = attempts.GetValueOrDefault(q.Id);
+                        <div @key="q.Id" class="card fade-up">
+                            <div class="quiz-card">
+                                <div class="kpi-icon">🧠</div>
+                                <div style="flex:1;min-width:200px">
+                                    <div class="row">
+                                        <span class="card-title">@q.Title</span>
+                                        <span class="badge @q.StatusClass">@q.StatusLabel</span>
+                                        @if (attempt != null) { <span class="badge badge-blue">✓ تم التسليم</span> }
+                                    </div>
+                                    <div class="small muted mt" style="margin-top:6px">
+                                        ❓ @q.Questions.Count سؤال · ⏱️ @q.DurationMinutes دقيقة · 📅 @UiFormat.Date(q.StartDate) ← @UiFormat.Date(q.EndDate)
+                                    </div>
+                                </div>
+
+                                <div style="text-align:center;min-width:130px">
+                                    @if (q.IsUpcoming)
+                                    {
+                                        <div class="small muted">يبدأ خلال</div>
+                                        <div class="countdown" style="color:var(--warning)">@UiFormat.Countdown(q.StartDate - DateTime.Now)</div>
+                                    }
+                                    else if (q.IsActive && attempt == null)
+                                    {
+                                        <div class="small muted">ينتهي خلال</div>
+                                        <div class="countdown" style="color:var(--success)">@UiFormat.Countdown(q.EndDate - DateTime.Now)</div>
+                                    }
+                                    else if (attempt != null)
+                                    {
+                                        <div class="kpi-val">@attempt.Score/@attempt.TotalQuestions</div>
+                                        <span class="badge @UiFormat.ScoreBadge(attempt.Percentage)">@attempt.Percentage%</span>
+                                    }
+                                </div>
+
+                                <div>
+                                    @if (attempt != null)
+                                    {
+                                        <button class="btn btn-ghost" @onclick="() => ToggleReview(q.Id)">@(reviewQuizId == q.Id ? "▲ إخفاء المراجعة" : "📋 مراجعة الإجابات")</button>
+                                    }
+                                    else if (q.IsActive)
+                                    {
+                                        <a class="btn btn-primary" href="/quiz/@q.Id">▶ ابدأ الاختبار</a>
+                                    }
+                                    else if (q.IsUpcoming)
+                                    {
+                                        <a class="btn btn-ghost" href="/quiz/@q.Id">🚪 قاعة الانتظار</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-red">لم تشارك</span>
+                                    }
+                                </div>
+                            </div>
+
+                            @if (attempt != null && reviewQuizId == q.Id)
+                            {
+                                <div class="mt">
+                                    <div class="small muted mb">⏱️ الوقت المستغرق: @attempt.TimeSpentLabel · سُلّم في @UiFormat.Date(attempt.SubmittedAt)</div>
+                                    @for (int i = 0; i < q.Questions.Count; i++)
+                                    {
+                                        var qq = q.Questions[i];
+                                        var mine = attempt.Answers.GetValueOrDefault(i);
+                                        <div class="q-card" style="padding:14px">
+                                            <div class="q-num">سؤال @(i + 1) @(mine == qq.CorrectAnswer ? "✅" : "❌")</div>
+                                            <div class="q-text" style="font-size:14px">@qq.Text</div>
+                                            <div class="opts">
+                                                @foreach (var o in qq.Options)
+                                                {
+                                                    <div class="opt @(o == qq.CorrectAnswer ? "correct" : o == mine ? "wrong" : "")">
+                                                        <span class="opt-mark">@(o == qq.CorrectAnswer ? "✓" : o == mine ? "✗" : "")</span>@o
+                                                    </div>
+                                                }
+                                            </div>
+                                            @if (string.IsNullOrEmpty(mine)) { <div class="small muted mt" style="margin-top:8px">لم تتم الإجابة على هذا السؤال</div> }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </MudTabPanel>
+        </MudTabs>
+    </div>
+}
+
+@code {
+    [Parameter] public int CourseId { get; set; }
+
+    private enum AiMode { Summary, Explain, Practice, Chat }
+    private record ChatMessage(bool FromUser, string Text);
+
+    private class PracticeQuestion
+    {
+        public string Text { get; set; } = "";
+        public List<string> Options { get; set; } = new();
+        public string CorrectAnswer { get; set; } = "";
+    }
+
+    private CourseModel? course;
+    private List<CourseFile> files = new();
+    private List<Quiz> quizzes = new();
+    private Dictionary<int, QuizAttempt?> attempts = new();
+    private CourseFile? selectedFile;
+    private string fileSearch = "";
+    private int activeTab;
+    private int? reviewQuizId;
+    private ElementReference panelsRef;
+    private System.Threading.Timer? ticker;
+
+    private AiMode aiMode = AiMode.Summary;
+    private bool aiBusy;
+    private string aiOutput = "", explainTopic = "";
+    private List<PracticeQuestion> practice = new();
+    private Dictionary<int, string> practiceAnswers = new();
+    private bool practiceChecked;
+    private List<ChatMessage> chat = new();
+    private static readonly int[] QuestionCounts = { 5, 10, 15, 20 };
+    private string practiceDifficulty = "متوسط";
+    private int practiceCount = 5;
+    private string aiError = "";
+    private Func<Task>? retryAction;
+    // After 30 s the panel says the reply is slow and offers to cancel; the request itself is cut at 60 s.
+    private static readonly TimeSpan AiSlowNotice = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan AiHardLimit = TimeSpan.FromSeconds(60);
+    private bool aiSlow;
+    private CancellationTokenSource? aiCts;
+    private bool aiCancelledByUser;
+    private string chatInput = "";
+    private readonly Dictionary<int, string> fileTokens = new();
+
+    private IEnumerable<CourseFile> FilteredFiles => string.IsNullOrWhiteSpace(fileSearch)
+        ? files : files.Where(f => f.Name.Contains(fileSearch, StringComparison.OrdinalIgnoreCase));
+
+    protected override void OnParametersSet()
+    {
+        var user = AppState.CurrentUser;
+        if (user == null) { Nav.NavigateTo("/login"); return; }
+        if (user.Role == UserRole.Teacher) { Nav.NavigateTo($"/teacher/course/{CourseId}"); return; }
+
+        course = AppState.GetCourse(CourseId);
+        if (course != null && user.Role == UserRole.Student && !AppState.IsEnrolled(user.Id, CourseId)) course = null;
+        if (course == null) return;
+
+        Load();
+        selectedFile = files.FirstOrDefault();
+    }
+
+    protected override void OnInitialized()
+    {
+        AppState.OnChange += Refresh;
+        ticker = new System.Threading.Timer(_ =>
+        {
+            // Only the quizzes tab shows live countdowns.
+            if (activeTab == 1) InvokeAsync(StateHasChanged);
+        }, null, 1000, 1000);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The tab content is re-created when switching tabs; init is idempotent per element.
+        if (course != null && activeTab == 0)
+        {
+            try { await JS.InvokeVoidAsync("apPanels.init", panelsRef); }
+            catch (JSDisconnectedException) { }
+            catch (JSException) { }
+        }
+    }
+
+    private void Load()
+    {
+        files = AppState.GetFilesForCourse(CourseId);
+        quizzes = AppState.GetQuizzesForCourse(CourseId);
+        var sid = AppState.CurrentUser?.Id ?? 0;
+        // One query for all of the student's attempts instead of one per quiz.
+        var mine = AppState.GetAttemptsForStudent(sid).GroupBy(a => a.QuizId).ToDictionary(g => g.Key, g => g.First());
+        attempts = quizzes.ToDictionary(q => q.Id, q => mine.GetValueOrDefault(q.Id));
+        if (selectedFile != null) selectedFile = files.FirstOrDefault(f => f.Id == selectedFile.Id) ?? files.FirstOrDefault();
+    }
+
+    private void Refresh() => InvokeAsync(() => { if (course != null) Load(); StateHasChanged(); });
+
+    private void SelectFile(CourseFile f)
+    {
+        selectedFile = f;
+        aiOutput = "";
+        practice.Clear();
+        practiceAnswers.Clear();
+        practiceChecked = false;
+        chat.Clear();
+        aiError = "";
+        retryAction = null;
+    }
+
+    /// <summary>URL of the uploaded original, carrying a short-lived access token (issued once per file).</summary>
+    private string FileUrl(CourseFile f, bool download = false)
+    {
+        if (!fileTokens.TryGetValue(f.Id, out var token)) fileTokens[f.Id] = token = Tokens.Issue(f.Id);
+        return $"/files/{f.Id}?t={token}" + (download ? "&download=true" : "");
+    }
+
+    private static string FormatSize(long b) => b < 1024 * 1024 ? $"{b / 1024.0:0.#} KB" : $"{b / 1024.0 / 1024.0:0.#} MB";
+
+    /// <summary>Paragraphs are separated by blank lines (see SeedData).</summary>
+    private static List<string> Paragraphs(string content) =>
+        System.Text.RegularExpressions.Regex.Split(content.Replace("\r\n", "\n").Trim(), @"\n\s*\n")
+            .Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
+
+    /// <summary>A slide paragraph: first line is the title, remaining lines are bullet points.</summary>
+    private static (string Title, List<string> Bullets) Slide(string paragraph)
+    {
+        var lines = paragraph.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return (lines[0], lines.Skip(1).Select(l => l.TrimStart('•', '-', '*', ' ')).Where(l => l.Length > 0).ToList());
+    }
+
+    private static int WordCount(string text) =>
+        text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+
+    private void SetMode(AiMode m) { aiMode = m; aiOutput = ""; aiError = ""; retryAction = null; }
+    private void ToggleReview(int quizId) => reviewQuizId = reviewQuizId == quizId ? null : quizId;
+
+    // ── AI assistant ──
+
+    private string FileText() => selectedFile == null ? "" : $"{selectedFile.Description}\n\n{selectedFile.Content}".Trim();
+
+    /// <summary>
+    /// Calls OpenRouter when configured (local generators otherwise). After 30 seconds a "slow reply" notice with
+    /// a cancel button appears; the request is cut at 60 seconds. On failure an Arabic error with a retry button
+    /// replaces the output. Results are dropped if the student switched to another file while waiting.
+    /// </summary>
+    private async Task RunAI<T>(Func<CancellationToken, Task<T>> remote, Func<T> local, Action<T> apply, Func<Task> retry)
+    {
+        var file = selectedFile;
+        if (file == null || aiBusy) return;
+        aiBusy = true;
+        aiSlow = false;
+        aiCancelledByUser = false;
+        aiError = "";
+        retryAction = null;
+        StateHasChanged();
+        using var cts = new CancellationTokenSource(AiHardLimit);
+        aiCts = cts;
+        try
+        {
+            T result;
+            if (!AI.IsConfigured) result = local();
+            else
+            {
+                _ = ShowSlowNoticeAsync(cts.Token);
+                result = await remote(cts.Token);
+            }
+            if (selectedFile == file) apply(result);
+        }
+        catch (AIServiceException ex)
+        {
+            if (selectedFile != file) return;
+            aiError = aiCancelledByUser ? "تم إلغاء الطلب."
+                : ex.IsTimeout ? "لم يصل الرد خلال 60 ثانية. قد تكون الخدمة مزدحمة — أعد المحاولة." : ex.Message;
+            retryAction = retry;
+            if (!aiCancelledByUser) AppState.Notify($"المساعد الذكي: {aiError}", "error");
+        }
+        finally
+        {
+            aiBusy = false;
+            aiSlow = false;
+            aiCts = null;
+        }
+    }
+
+    private async Task ShowSlowNoticeAsync(CancellationToken requestToken)
+    {
+        try { await Task.Delay(AiSlowNotice, requestToken); }
+        catch (OperationCanceledException) { return; }
+        if (!aiBusy) return;
+        aiSlow = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void CancelAI()
+    {
+        aiCancelledByUser = true;
+        aiCts?.Cancel();
+    }
+
+    private RenderFragment SlowNotice => __builder =>
+    {
+        if (aiBusy && aiSlow)
+        {
+            <div class="ai-slow" role="status">
+                <span>⏳ الرد يستغرق وقتاً أطول من المعتاد (أكثر من 30 ثانية)...</span>
+                <button class="btn btn-sm btn-ghost" @onclick="CancelAI">إلغاء</button>
+            </div>
+        }
+    };
+
+    private RenderFragment AiErrorBlock => __builder =>
+    {
+        if (aiError != "" && !aiBusy)
+        {
+            <div class="ai-error" role="alert">
+                <span>⚠️ @aiError</span>
+                @if (retryAction != null) { <button class="btn btn-sm btn-danger" @onclick="retryAction">🔄 إعادة المحاولة</button> }
+            </div>
+        }
+    };
+
+    private RenderFragment AiOutputBlock => __builder =>
+    {
+        if (aiBusy)
+        {
+            <div class="ai-loading"><MudProgressCircular Indeterminate="true" Color="Color.Secondary" /><span>يفكر المساعد...</span></div>
+            @SlowNotice
+        }
+        else if (aiError != "")
+        {
+            @AiErrorBlock
+        }
+        else if (aiOutput != "")
+        {
+            <div class="ai-out fade-up">@aiOutput</div>
+        }
+    };
+
+    private Task GenerateSummary() => RunAI(
+        ct => AI.SummarizeAsync(FileText(), selectedFile!.Name, ct), LocalSummary, r => aiOutput = r, GenerateSummary);
+
+    private Task GenerateExplanation()
+    {
+        var topic = explainTopic;
+        return RunAI(ct => AI.ExplainAsync(FileText(), selectedFile!.Name, topic, ct), () => LocalExplanation(topic),
+            r => aiOutput = r, GenerateExplanation);
+    }
+
+    private Task GeneratePractice()
+    {
+        var (difficulty, count) = (practiceDifficulty, practiceCount);
+        return RunAI(
+            async ct => (await AI.GenerateQuizAsync(FileText(), selectedFile!.Name, count, difficulty, ct))
+                .Select(q => new PracticeQuestion { Text = q.Text, Options = q.Options, CorrectAnswer = q.CorrectAnswer }).ToList(),
+            LocalPractice,
+            r => { practice = r; practiceAnswers.Clear(); practiceChecked = false; },
+            GeneratePractice);
+    }
+
+    private async Task SendChat()
+    {
+        var question = chatInput.Trim();
+        if (question == "" || aiBusy) return;
+        chat.Add(new ChatMessage(true, question));
+        chatInput = "";
+        await AskChat(question);
+    }
+
+    /// <summary>Sends the question with the earlier turns as history; retry re-asks without duplicating the message.</summary>
+    private Task AskChat(string question)
+    {
+        var history = chat.Take(chat.Count - 1)   // everything before the current question
+            .Select(m => new ChatTurn(m.FromUser ? "user" : "assistant", m.Text)).ToList();
+        return RunAI(ct => AI.ChatAsync(question, FileText(), selectedFile!.Name, history, ct),
+            () => LocalExplanation(question), r => chat.Add(new ChatMessage(false, r)), () => AskChat(question));
+    }
+
+    private void ClearChat()
+    {
+        chat.Clear();
+        aiError = "";
+        retryAction = null;
+    }
+
+    private async Task OnChatKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await SendChat();
+    }
+
+    // ── Local fallback generators (used when OpenRouter is not configured or a call fails) ──
+
+    private static readonly char[] SentenceSeps = { '.', '؟', '?', '!', '\n', '؛' };
+
+    private List<string> Sentences(string text) =>
+        text.Split(SentenceSeps, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(s => s.Length > 3).ToList();
+
+    private List<string> Keywords(string text) =>
+        text.Split(new[] { ' ', '،', ',', ':', '.', '\n', '(', ')', '؟', '?' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(w => w.Length > 3)
+            .GroupBy(w => w).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key.Length)
+            .Select(g => g.Key).Take(12).ToList();
+
+    private string LocalSummary()
+    {
+        if (selectedFile == null) return "";
+        var text = $"{selectedFile.Description}\n{selectedFile.Content}";
+        var sents = Sentences(text);
+        var kws = Keywords(text);
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"📄 ملخص: {selectedFile.Name}\n");
+        sb.AppendLine("أهم النقاط:");
+        foreach (var s in sents.Take(5)) sb.AppendLine($"• {s}");
+        if (kws.Any()) sb.AppendLine($"\n🔑 كلمات مفتاحية: {string.Join("، ", kws.Take(6))}");
+        sb.Append($"\n📏 طول النص: {text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length} كلمة");
+        return sb.ToString();
+    }
+
+    private string LocalExplanation(string topic)
+    {
+        if (selectedFile == null) return "";
+        topic = topic.Trim();
+        var sents = Sentences($"{selectedFile.Description}\n{selectedFile.Content}");
+        var related = topic == "" ? sents.Take(3).ToList()
+            : sents.Where(s => s.Contains(topic, StringComparison.OrdinalIgnoreCase)).Take(4).ToList();
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine(topic == "" ? "💡 شرح عام للملف:\n" : $"💡 شرح «{topic}»:\n");
+        if (related.Any())
+        {
+            sb.AppendLine("ما يذكره الملف:");
+            foreach (var s in related) sb.AppendLine($"• {s}");
+            sb.AppendLine("\nبعبارة أبسط: هذه الفقرات تمثل الفكرة الأساسية. حاول إعادة صياغتها بكلماتك الخاصة، ثم اربطها بمثال من حياتك اليومية لتثبيت الفهم.");
+        }
+        else
+        {
+            sb.AppendLine($"لم أجد ذكراً مباشراً لـ «{topic}» في هذا الملف.");
+            sb.AppendLine("جرّب كلمة أخرى من الكلمات المفتاحية في الملخص، أو اسأل معلم المادة.");
+        }
+        return sb.ToString();
+    }
+
+    private List<PracticeQuestion> LocalPractice()
+    {
+        if (selectedFile == null || course == null) return new();
+        var rnd = new Random();
+        var text = $"{selectedFile.Description}\n{selectedFile.Content}";
+        var pool = Keywords(text);
+        var list = new List<PracticeQuestion>();
+
+        // Fill-in-the-blank from sentences that contain a keyword.
+        foreach (var s in Sentences(text).OrderBy(_ => rnd.Next()))
+        {
+            if (list.Count >= 3 || pool.Count < 4) break;
+            var answer = pool.FirstOrDefault(k => s.Contains(k));
+            if (answer == null) continue;
+            var opts = pool.Where(k => k != answer).OrderBy(_ => rnd.Next()).Take(3).Append(answer).OrderBy(_ => rnd.Next()).ToList();
+            list.Add(new PracticeQuestion { Text = $"أكمل: {s.Replace(answer, "_____")}", Options = opts, CorrectAnswer = answer });
+        }
+
+        // Metadata questions so short files still produce a quiz.
+        list.Add(new PracticeQuestion
+        {
+            Text = $"ما نوع الملف «{selectedFile.Name}»؟",
+            Options = Enum.GetNames<FileType>().ToList(),
+            CorrectAnswer = selectedFile.Type.ToString()
+        });
+        var otherCourses = AppState.Courses.Where(c => c.Id != course.Id).Select(c => c.Title).OrderBy(_ => rnd.Next()).Take(3);
+        list.Add(new PracticeQuestion
+        {
+            Text = "إلى أي مادة ينتمي هذا الملف؟",
+            Options = otherCourses.Append(course.Title).Distinct().OrderBy(_ => rnd.Next()).ToList(),
+            CorrectAnswer = course.Title
+        });
+        return list.Where(q => q.Options.Count >= 2).ToList();
+    }
+
+    private string PracticeOptClass(int idx, string opt)
+    {
+        var picked = practiceAnswers.GetValueOrDefault(idx);
+        if (!practiceChecked) return picked == opt ? "selected" : "";
+        if (opt == practice[idx].CorrectAnswer) return "correct";
+        return picked == opt ? "wrong" : "";
+    }
+
+    public void Dispose()
+    {
+        AppState.OnChange -= Refresh;
+        ticker?.Dispose();
+    }
+}

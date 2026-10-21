@@ -1,0 +1,66 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject AppState AppState
+@inject UserSession Session
+@inject IJSRuntime JS
+
+<MudThemeProvider IsDarkMode="AppState.IsDarkMode" />
+
+<div class="page @(AppState.IsDarkMode ? "dark" : "")">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+    <main>
+        <article class="content">
+            @* Wait for the saved session to be restored so pages don't redirect to /login on refresh.
+               Statically rendered pages (e.g. /Error) never run OnAfterRender, so show them right away. *@
+            @if (ready || !RendererInfo.IsInteractive)
+            {
+                @Body
+            }
+            else
+            {
+                <div class="empty" style="min-height:60vh;justify-content:center">
+                    <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                </div>
+            }
+        </article>
+    </main>
+</div>
+
+<ToastNotification />
+
+<div id="blazor-error-ui" data-nosnippet>
+    حدث خطأ.
+    <a href="." class="reload">إعادة التحميل</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private bool ready;
+
+    protected override void OnInitialized() => AppState.OnThemeChange += OnThemeChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            AppState.SetDarkMode(await JS.InvokeAsync<bool>("apTheme.get"));
+            await Session.RestoreAsync();
+        }
+        catch (JSDisconnectedException) { return; }
+        ready = true;
+        StateHasChanged();
+    }
+
+    // Any toggle (NavMenu button) is persisted to localStorage and applied to <html>/<body>.
+    private void OnThemeChanged() => InvokeAsync(async () =>
+    {
+        try { await JS.InvokeVoidAsync("apTheme.set", AppState.IsDarkMode); }
+        catch (JSDisconnectedException) { }
+        StateHasChanged();
+    });
+
+    public void Dispose() => AppState.OnThemeChange -= OnThemeChanged;
+}

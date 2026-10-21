@@ -1,0 +1,147 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject AppState AppState
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>الرئيسية</PageTitle>
+
+@if (AppState.CurrentUser == null)
+{
+    <div>جاري التحويل...</div>
+}
+else
+{
+    <div class="hw">
+        <div class="hh">
+            <div class="hh-avatar">@AvatarIcon()</div>
+            <div>
+                <h1 class="hh-title">@PageTitle()</h1>
+                <p class="hh-sub">أهلاً، <b>@AppState.CurrentUser.Name</b></p>
+            </div>
+            <div class="hh-stats">
+                <div class="hstat"><span class="hstat-n">@courses.Count</span><span class="hstat-l">مادة</span></div>
+                <div class="hstat"><span class="hstat-n">@courses.Sum(c => Summary(c.Id).Files)</span><span class="hstat-l">ملف</span></div>
+                <div class="hstat"><span class="hstat-n">@courses.Sum(c => Summary(c.Id).Quizzes)</span><span class="hstat-l">اختبار</span></div>
+            </div>
+        </div>
+
+        @if (!courses.Any())
+        {
+            <div class="empty-pg">
+                <span>📭</span>
+                <p>لا توجد مواد مسجّلة بعد</p>
+                @if (AppState.CurrentUser.Role == UserRole.Admin)
+                {
+                    <a href="/admin" class="btn-go">اذهب للإدارة ←</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="cg">
+                @foreach (var c in courses)
+                {
+                    var teacher = AppState.GetTeacherName(c.TeacherId);
+                    var sum = Summary(c.Id);
+                    var fc = sum.Files;
+                    var qc = sum.Quizzes;
+                    var avg = AppState.CurrentUser.Role != UserRole.Student ? sum.AverageScore : (double?)null;
+                    var route = AppState.CurrentUser.Role == UserRole.Teacher
+                        ? $"/teacher/course/{c.Id}" : $"/course/{c.Id}";
+
+                    <a href="@route" class="cl" @key="c.Id">
+                        <div class="cc">
+                            <div class="cc-banner" style="background:@c.Color;">
+                                <span class="cc-icon">@c.Icon</span>
+                            </div>
+                            <div class="cc-body">
+                                <span class="cc-code">@c.Code</span>
+                                <h2 class="cc-title">@c.Title</h2>
+                                <p class="cc-inst">👤 @teacher</p>
+                                <div class="cc-stats">
+                                    <span class="cstat">📄 @fc</span>
+                                    <span class="cstat">🧠 @qc</span>
+                                    @if (avg.HasValue && avg > 0)
+                                    { <span class="cstat cstat-avg">📊 @avg%</span> }
+                                </div>
+                                <div class="cc-footer">
+                                    <span class="cc-badge @(AppState.CurrentUser.Role==UserRole.Teacher?"badge-t":"badge-s")">
+                                        @(AppState.CurrentUser.Role == UserRole.Teacher ? "إدارة المادة" : "ادخل المادة")
+                                    </span>
+                                    <span class="cc-arrow">←</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+
+    <style>
+        .hw { padding: clamp(16px, 4vw, 32px); max-width: 1300px; margin: 0 auto; direction: rtl; }
+        .hh { display: flex; align-items: center; gap: 16px; margin-bottom: 36px; padding-bottom: 24px; border-bottom: 2px solid var(--border); flex-wrap: wrap; }
+        .hh-avatar { width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(135deg,#4facfe,#00c6ff); display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
+        .hh-title  { font-size: 26px; font-weight: 800; color: var(--text); margin: 0 0 4px 0; }
+        .hh-sub    { font-size: 14px; color: var(--text-muted); margin: 0; }
+        .hh-stats  { display: flex; gap: 16px; margin-inline-start: auto; background: var(--surface); border-radius: 16px; padding: 12px 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+        .hstat     { display: flex; flex-direction: column; align-items: center; padding: 0 12px; }
+        .hstat + .hstat { border-inline-start: 1px solid var(--border); }
+        .hstat-n   { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1; }
+        .hstat-l   { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+        .empty-pg  { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 20px; color: var(--text-muted); font-size: 16px; }
+        .empty-pg span { font-size: 60px; }
+        .btn-go    { background: linear-gradient(135deg,#667eea,#764ba2); color: white; padding: 12px 24px; border-radius: 12px; font-weight: 700; text-decoration: none; }
+        .cg { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 24px; }
+        .cl { text-decoration: none; color: inherit; display: block; }
+        .cc { background: var(--surface); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); transition: all 0.25s; height: 100%; }
+        .cc:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+        .cc-banner { height: 116px; display: flex; align-items: center; justify-content: center; position: relative; }
+        .cc-banner::after { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.07); }
+        .cc-icon   { font-size: 44px; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.25)); position: relative; z-index: 1; }
+        .cc-body   { padding: 18px 20px 20px; }
+        .cc-code   { font-size: 10px; color: var(--text-muted); font-weight: 700; letter-spacing: 1.5px; display: block; margin-bottom: 6px; }
+        .cc-title  { font-size: 15px; font-weight: 800; color: var(--text); margin: 0 0 8px 0; line-height: 1.4; }
+        .cc-inst   { font-size: 13px; color: var(--text-muted); margin: 0 0 12px 0; }
+        .cc-stats  { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+        .cstat     { font-size: 11px; background: var(--surface-3); padding: 3px 10px; border-radius: 999px; color: var(--text-2); font-weight: 600; }
+        .cstat-avg { background: var(--accent-soft); color: var(--accent); }
+        .cc-footer { display: flex; align-items: center; justify-content: space-between; }
+        .cc-badge  { font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 999px; }
+        .badge-s   { background: var(--success-soft); color: var(--success); }
+        .badge-t   { background: var(--accent-soft); color: var(--accent); }
+        .cc-arrow  { font-size: 18px; color: var(--border-strong); transition: all 0.15s; }
+        .cc:hover .cc-arrow { color: var(--text-2); transform: translateX(-4px); }
+    </style>
+}
+
+@code {
+    private List<CourseModel> courses = new();
+    private Dictionary<int, CourseSummary> summaries = new();
+
+    // Counts for every course come from one batch call instead of three queries per course per render.
+    private CourseSummary Summary(int courseId) => summaries.GetValueOrDefault(courseId) ?? new CourseSummary(0, 0, 0);
+
+    protected override void OnInitialized()
+    {
+        if (AppState.CurrentUser == null) { Nav.NavigateTo("/login"); return; }
+        Load();
+        AppState.OnChange += Refresh;
+    }
+
+    private string PageTitle() => AppState.CurrentUser?.Role switch
+    { UserRole.Student=>"مقرراتي الدراسية", UserRole.Teacher=>"موادي التدريسية", _=>"لوحة الإدارة" };
+
+    private string AvatarIcon() => AppState.CurrentUser?.Role switch
+    { UserRole.Student=>"🎓", UserRole.Teacher=>"👨‍🏫", _=>"⚙️" };
+
+    private void Load()
+    {
+        courses = AppState.GetCoursesForCurrentUser();
+        summaries = AppState.GetCourseSummaries();
+    }
+
+    private void Refresh() => InvokeAsync(() => { Load(); StateHasChanged(); });
+    public void Dispose() => AppState.OnChange -= Refresh;
+}

@@ -1,0 +1,231 @@
+using AcademicPerformance.Application.Services;
+using AcademicPerformance.Domain.Entities;
+using AcademicPerformance.Domain.Enums;
+using AcademicPerformance.Domain.Interfaces;
+using FluentAssertions;
+using Moq;
+
+namespace AcademicPerformance.Tests;
+
+public class AppStateTests
+{
+    private readonly Mock<IUserRepository> _users = new();
+    private readonly Mock<ICourseRepository> _courses = new();
+    private readonly Mock<IFileRepository> _files = new();
+    private readonly Mock<IEnrollmentRepository> _enrollments = new();
+    private readonly Mock<IQuizRepository> _quizzes = new();
+    private readonly Mock<IAttemptRepository> _attempts = new();
+    private readonly Mock<IAnnouncementRepository> _announcements = new();
+    private readonly Mock<IPasswordHasher> _hasher = new();
+    private readonly Mock<ISectionRepository> _sections = new();
+    private readonly Mock<IDocumentTextExtractor> _extractor = new();
+
+    private readonly AppUser _admin = new() { Id = 1, Name = "مدير", Username = "admin", Password = "HASH", Role = UserRole.Admin };
+    private readonly AppUser _teacher = new() { Id = 2, Name = "معلم", Username = "teacher", Password = "HASH", Role = UserRole.Teacher };
+    private readonly AppUser _student = new() { Id = 3, Name = "طالب", Username = "student", Password = "HASH", Role = UserRole.Student };
+
+    // Backing "tables" so writes are visible to later reads (AppState drops its caches after every change).
+    private readonly List<CourseModel> _courseTable = new();
+    private readonly List<StudentCourse> _enrollmentTable = new();
+
+    public AppStateTests()
+    {
+        _users.Setup(r => r.GetAll()).Returns(() => new List<AppUser> { _admin, _teacher, _student });
+        _users.Setup(r => r.GetByUsername("admin")).Returns(_admin);
+        _users.Setup(r => r.GetByUsername("student")).Returns(_student);
+        _courses.Setup(r => r.GetAll()).Returns(() => _courseTable.ToList());
+        _courses.Setup(r => r.Add(It.IsAny<CourseModel>())).Callback<CourseModel>(c => _courseTable.Add(c));
+        _enrollments.Setup(r => r.GetAll()).Returns(() => _enrollmentTable.ToList());
+        _quizzes.Setup(r => r.GetAll()).Returns(() => new List<Quiz>());
+        _hasher.Setup(h => h.Verify("123", "HASH")).Returns(true);
+        _hasher.Setup(h => h.NeedsRehash(It.IsAny<string>())).Returns(false);
+    }
+
+    private AppState CreateState() => new(
+        _users.Object, _courses.Object, _files.Object, _enrollments.Object, _quizzes.Object, _attempts.Object,
+        _announcements.Object, _hasher.Object, _sections.Object, _extractor.Object);
+
+    private AppState LoggedIn(string username)
+    {
+        var state = CreateState();
+        state.Login(username, "123").Should().BeTrue();
+        return state;
+    }
+
+    // ── Login ──
+
+    [Fact]
+    public void LoginTest_CorrectCredentials_ReturnsTrueAndSetsCurrentUser()
+    {
+        var state = CreateState();
+
+        var ok = state.Login("admin", "123");
+
+        ok.Should().BeTrue();
+        state.CurrentUser.Should().BeSameAs(_admin);
+    }
+
+    [Fact]
+    public void LoginFailTest_WrongPassword_ReturnsFalseAndLeavesUserNull()
+    {
+        _hasher.Setup(h => h.Verify("wrong", "HASH")).Returns(false);
+        var state = CreateState();
+
+        var ok = state.Login("admin", "wrong");
+
+        ok.Should().BeFalse();
+        state.CurrentUser.Should().BeNull();
+    }
+
+    [Fact]
+    public void LoginFailTest_UnknownUser_ReturnsFalse()
+    {
+        var state = CreateState();
+
+        state.Login("nobody", "123").Should().BeFalse();
+        _hasher.Verify(h => h.Verify(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("", "123")]
+    [InlineData("   ", "123")]
+    [InlineData("admin", "")]
+    public void LoginFailTest_BlankInput_ReturnsFalseWithoutQuerying(string username, string password)
+    {
+        var state = CreateState();
+
+        state.Login(username, password).Should().BeFalse();
+        _users.Verify(r => r.GetByUsername(It.IsAny<string>()), Times.Never);
+    }
+
+    // ── Lazy loading ──
+
+    [Fact]
+    public void Constructor_DoesNotLoadData_UntilFirstUse()
+    {
+        var state = CreateState();
+        _users.Verify(r => r.GetAll(), Times.Never);
+        _courses.Verify(r => r.GetAll(), Times.Never);
+
+        _ = state.Courses;
+        _ = state.Courses;
+
+        _courses.Verify(r => r.GetAll(), Times.Once);
+    }
+
+    // ── Courses ──
+
+    [Fact]
+    public void AddCourseTest_AddedCourse_AppearsInGetCoursesForCurrentUser()
+    {
+        var state = LoggedIn("admin");
+        var course = new CourseModel { Title = "هندسة البرمجيات", Code = "901401", TeacherId = _teacher.Id };
+
+        var ok = state.AddCourse(course);
+
+        ok.Should().BeTrue();
+        state.GetCoursesForCurrentUser().Should().ContainSingle(c => c.Code == "901401");
+        _courses.Verify(r => r.Add(course), Times.Once);
+    }
+
+    [Fact]
+    public void AddCourseTest_NonAdmin_IsRejectedAndNotSaved()
+    {
+        var state = LoggedIn("student");
+
+        state.AddCourse(new CourseModel { Title = "مادة", Code = "X1", TeacherId = _teacher.Id }).Should().BeFalse();
+        _courses.Verify(r => r.Add(It.IsAny<CourseModel>()), Times.Never);
+    }
+
+    [Fact]
+    public void AddCourseTest_DatabaseFailure_ReturnsFalseInsteadOfThrowing()
+    {
+        _courses.Setup(r => r.Add(It.IsAny<CourseModel>())).Throws(new InvalidOperationException("db down"));
+        var state = LoggedIn("admin");
+        string? toast = null;
+        state.OnNotify += n => toast = n.Message;
+
+        var ok = state.AddCourse(new CourseModel { Title = "مادة", Code = "X2", TeacherId = _teacher.Id });
+
+        ok.Should().BeFalse();
+        toast.Should().Be("تعذّر حفظ المادة");
+    }
+
+    // ── HasAttempted ──
+
+    [Fact]
+    public void HasAttemptedTest_DelegatesToRepository()
+    {
+        _attempts.Setup(r => r.HasAttempted(10, 3)).Returns(true);
+        _attempts.Setup(r => r.HasAttempted(11, 3)).Returns(false);
+        var state = CreateState();
+
+        state.HasAttempted(10, 3).Should().BeTrue();
+        state.HasAttempted(11, 3).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(10, 0)]
+    [InlineData(-1, -1)]
+    public void HasAttemptedTest_InvalidIds_ReturnFalseWithoutQuerying(int quizId, int studentId)
+    {
+        var state = CreateState();
+
+        state.HasAttempted(quizId, studentId).Should().BeFalse();
+        _attempts.Verify(r => r.HasAttempted(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+    }
+
+    // ── SubmitAttempt validation ──
+
+    private Quiz ActiveQuiz(int id = 10) => new()
+    {
+        Id = id, CourseId = 5, Title = "اختبار", DurationMinutes = 20,
+        StartDate = DateTime.Now.AddHours(-1), EndDate = DateTime.Now.AddHours(1),
+        Questions = Enumerable.Range(0, 4).Select(i => new QuizQuestion
+        { Text = $"س{i}", Options = new() { "A", "B" }, CorrectAnswer = "A" }).ToList()
+    };
+
+    [Fact]
+    public void SubmitAttempt_RecomputesScoreOnServer()
+    {
+        var quiz = ActiveQuiz();
+        _quizzes.Setup(r => r.GetById(quiz.Id)).Returns(quiz);
+        _enrollmentTable.Add(new StudentCourse { StudentId = _student.Id, CourseId = quiz.CourseId });
+        var state = LoggedIn("student");
+        var attempt = new QuizAttempt
+        {
+            QuizId = quiz.Id, StudentId = _student.Id, StartedAt = DateTime.Now.AddMinutes(-5),
+            Score = 4, // forged: only two answers are correct
+            Answers = new() { [0] = "A", [1] = "A", [2] = "B", [3] = "B" }
+        };
+
+        state.SubmitAttempt(attempt).Should().BeTrue();
+
+        attempt.Score.Should().Be(2);
+        attempt.TotalQuestions.Should().Be(4);
+        _attempts.Verify(r => r.Add(attempt), Times.Once);
+    }
+
+    [Fact]
+    public void SubmitAttempt_AlreadyAttempted_IsRejected()
+    {
+        var quiz = ActiveQuiz();
+        _quizzes.Setup(r => r.GetById(quiz.Id)).Returns(quiz);
+        _attempts.Setup(r => r.HasAttempted(quiz.Id, _student.Id)).Returns(true);
+        _enrollmentTable.Add(new StudentCourse { StudentId = _student.Id, CourseId = quiz.CourseId });
+        var state = LoggedIn("student");
+
+        state.SubmitAttempt(new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id }).Should().BeFalse();
+        _attempts.Verify(r => r.Add(It.IsAny<QuizAttempt>()), Times.Never);
+    }
+
+    [Fact]
+    public void SubmitAttempt_ForAnotherStudent_IsRejected()
+    {
+        var state = LoggedIn("student");
+
+        state.SubmitAttempt(new QuizAttempt { QuizId = 10, StudentId = 99 }).Should().BeFalse();
+        _attempts.Verify(r => r.Add(It.IsAny<QuizAttempt>()), Times.Never);
+    }
+}

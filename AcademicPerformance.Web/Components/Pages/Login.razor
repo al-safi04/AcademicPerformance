@@ -1,0 +1,106 @@
+﻿@page "/login"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Web
+@inject AppState AppState
+@inject NavigationManager Nav
+@inject UserSession Session
+
+<PageTitle>تسجيل الدخول</PageTitle>
+
+<div class="login-bg">
+    <div class="login-card">
+        <div class="login-logo">🎓</div>
+        <h1 class="login-title">منصة الأداء الأكاديمي</h1>
+        <p class="login-sub">سجّل دخولك للمتابعة</p>
+
+        @if (errorMsg != "")
+        {
+            <div class="login-error">⚠️ @errorMsg</div>
+        }
+
+        <div class="login-form">
+            <div class="field">
+                <label>اسم المستخدم</label>
+                <input @bind="username" @bind:event="oninput" placeholder="أدخل اسم المستخدم"
+                       class="inp" @onkeydown="OnKeyDown" />
+            </div>
+            <div class="field">
+                <label>كلمة المرور</label>
+                <input type="password" @bind="password" @bind:event="oninput"
+                       placeholder="أدخل كلمة المرور" class="inp" @onkeydown="OnKeyDown" />
+            </div>
+            <button type="button" class="btn-login" @onclick="DoLogin">دخول ←</button>
+        </div>
+
+        <div class="demo-section">
+            <button class="demo-toggle" @onclick="()=>showDemo=!showDemo">
+                @(showDemo ? "▲" : "▼") بيانات تجريبية
+            </button>
+            @if (showDemo)
+            {
+                <div class="demo-accounts">
+                    <div class="demo-account" @onclick='()=>FillDemo("student","123")'>
+                        <span class="demo-icon">🎓</span>
+                        <div><div class="demo-role">طالب</div><div class="demo-creds">student / 123</div></div>
+                    </div>
+                    <div class="demo-account" @onclick='()=>FillDemo("teacher","123")'>
+                        <span class="demo-icon">👨‍🏫</span>
+                        <div><div class="demo-role">معلم</div><div class="demo-creds">teacher / 123</div></div>
+                    </div>
+                    <div class="demo-account" @onclick='()=>FillDemo("admin","123")'>
+                        <span class="demo-icon">⚙️</span>
+                        <div><div class="demo-role">مدير</div><div class="demo-creds">admin / 123</div></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .login-bg { min-height: 100vh; background: linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%); display: flex; align-items: center; justify-content: center; direction: rtl; padding: 20px; }
+    @@media (min-width: 641px) { .login-bg { margin-inline-start: calc(-1 * var(--sidebar-w)); } }
+    .login-card { background: var(--surface); border-radius: 24px; padding: 48px 40px; width: 100%; max-width: 420px; box-shadow: 0 30px 80px rgba(0,0,0,0.4); text-align: center; }
+    .login-logo   { font-size: 56px; margin-bottom: 12px; line-height: 1; }
+    .login-title  { font-size: 22px; font-weight: 800; color: var(--text); margin: 0 0 8px 0; }
+    .login-sub    { color: var(--text-muted); font-size: 14px; margin: 0 0 28px 0; }
+    .login-error  { background: var(--danger-soft); color: var(--danger); padding: 10px 16px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; font-weight: 600; }
+    .login-form   { text-align: right; }
+    .field        { margin-bottom: 16px; }
+    .field label  { display: block; font-size: 13px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+    .inp { width: 100%; padding: 12px 16px; border: 2px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; font-size: 15px; font-family: inherit; transition: border-color 0.2s; box-sizing: border-box; text-align: right; direction: rtl; }
+    .inp:focus { outline: none; border-color: var(--primary); }
+    .btn-login { width: 100%; padding: 14px; background: linear-gradient(135deg,#4facfe,#00c6ff); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; font-family: inherit; transition: opacity 0.2s; }
+    .btn-login:hover { opacity: 0.9; }
+    .demo-section { margin-top: 28px; padding-top: 24px; border-top: 2px solid var(--border); }
+    .demo-toggle  { width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: pointer; font-family: inherit; margin-bottom: 8px; transition: all 0.2s; }
+    .demo-toggle:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .demo-accounts { display: flex; flex-direction: column; gap: 8px; }
+    .demo-account { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--surface-2); border-radius: 12px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; text-align: right; }
+    .demo-account:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .demo-icon  { font-size: 24px; }
+    .demo-role  { font-size: 14px; font-weight: 700; color: var(--text); }
+    .demo-creds { font-size: 12px; color: var(--text-muted); direction: ltr; text-align: left; }
+</style>
+
+@code {
+    private string username = "", password = "", errorMsg = "";
+    private bool showDemo = false;
+
+    private void FillDemo(string u, string p) { username = u; password = p; errorMsg = ""; }
+    private async Task OnKeyDown(KeyboardEventArgs e) { if (e.Key == "Enter") await DoLogin(); }
+
+    private async Task DoLogin()
+    {
+        errorMsg = "";
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+        { errorMsg = "الرجاء إدخال اسم المستخدم وكلمة المرور"; return; }
+
+        if (!AppState.Login(username.Trim(), password))
+        { errorMsg = "اسم المستخدم أو كلمة المرور غير صحيحة"; return; }
+
+        await Session.SaveAsync();
+
+        Nav.NavigateTo(AppState.CurrentUser!.Role == UserRole.Admin ? "/admin" : "/");
+    }
+}
