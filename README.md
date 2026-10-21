@@ -228,23 +228,29 @@ All seeded accounts use the password **`123`**.
 
 ## 📸 Screenshots
 
-> Put your screenshots in `docs/screenshots/` with the file names below.
-
-| Login | Student Dashboard |
+| Login | My Courses |
 |:---:|:---:|
-| ![Login](docs/screenshots/login.png) | ![Student Dashboard](docs/screenshots/student-dashboard.png) |
+| ![Login](docs/screenshots/login.png) | ![My Courses](docs/screenshots/home.png) |
 
-| Course Viewer | Taking a Quiz |
+| Student Dashboard | Course Viewer & AI Assistant |
 |:---:|:---:|
-| ![Course Viewer](docs/screenshots/course-viewer.png) | ![Quiz](docs/screenshots/take-quiz.png) |
+| ![Student Dashboard](docs/screenshots/student-dashboard.png) | ![Course Viewer](docs/screenshots/course-viewer.png) |
 
-| Teacher Course Management | AI Analytics Report |
+| Taking a Quiz | Teacher Course Management |
 |:---:|:---:|
-| ![Teacher Course](docs/screenshots/teacher-course.png) | ![AI Analytics](docs/screenshots/ai-analytics.png) |
+| ![Quiz](docs/screenshots/take-quiz.png) | ![Teacher Course](docs/screenshots/teacher-course.png) |
 
-| Admin Panel | Dark Mode |
+| AI Analytics Report | Admin Panel |
 |:---:|:---:|
-| ![Admin Panel](docs/screenshots/admin-panel.png) | ![Dark Mode](docs/screenshots/dark-mode.png) |
+| ![AI Analytics](docs/screenshots/ai-analytics.png) | ![Admin Panel](docs/screenshots/admin-panel.png) |
+
+<div align="center">
+
+**Dark Mode**
+
+<img src="docs/screenshots/dark-mode.png" alt="Dark Mode" width="49%">
+
+</div>
 
 ---
 
