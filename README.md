@@ -150,7 +150,7 @@ AcademicPerformance/
 ### 1️⃣ Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/AcademicPerformance.git
+git clone https://github.com/al-safi04/AcademicPerformance.git
 cd AcademicPerformance
 ```
 
