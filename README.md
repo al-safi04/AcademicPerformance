@@ -12,6 +12,7 @@
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-LocalDB-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
 ![OpenRouter](https://img.shields.io/badge/AI-OpenRouter-6566F1?style=for-the-badge&logo=openai&logoColor=white)
 ![xUnit](https://img.shields.io/badge/Tested%20with-xUnit-5E1F87?style=for-the-badge&logo=xunit&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
 [Features](#-features) •
 [Architecture](#-architecture) •
@@ -269,6 +270,12 @@ Contributions are welcome!
 3. Commit your changes: `git commit -m "Add amazing feature"`
 4. Push the branch: `git push origin feature/amazing-feature`
 5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
 
 ---
 
