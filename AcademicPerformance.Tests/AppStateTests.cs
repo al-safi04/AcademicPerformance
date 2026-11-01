@@ -77,12 +77,15 @@ public class AppStateTests
     }
 
     [Fact]
-    public void LoginFailTest_UnknownUser_ReturnsFalse()
+    public void LoginFailTest_UnknownUser_ReturnsFalseAfterDummyVerify()
     {
+        _hasher.Setup(h => h.DummyHash).Returns("DUMMY");
+        _hasher.Setup(h => h.Verify("123", "DUMMY")).Returns(true); // even a "match" must not log anyone in
         var state = CreateState();
 
         state.Login("nobody", "123").Should().BeFalse();
-        _hasher.Verify(h => h.Verify(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        state.CurrentUser.Should().BeNull();
+        _hasher.Verify(h => h.Verify("123", "DUMMY"), Times.Once);
     }
 
     [Theory]

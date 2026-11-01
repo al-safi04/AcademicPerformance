@@ -79,6 +79,9 @@ public interface IPasswordHasher
 {
     string Hash(string password);
     bool Verify(string password, string hash);
+    /// <summary>A valid hash of a random secret. Verifying against it costs as much as a real check,
+    /// so a login for an unknown username takes the same time as one with a wrong password.</summary>
+    string DummyHash { get; }
 }
 
 public interface ISectionRepository

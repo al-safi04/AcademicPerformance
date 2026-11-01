@@ -135,7 +135,9 @@ public class AppState
         if (username.Length > MaxUsernameLength) return false;
 
         var user = _users.GetByUsername(username.Trim());
-        if (user == null || !_hasher.Verify(password, user.Password)) return false;
+        // Unknown usernames still pay for a BCrypt verify, so response time doesn't reveal which accounts exist.
+        var passwordOk = _hasher.Verify(password, user?.Password ?? _hasher.DummyHash);
+        if (user == null || !passwordOk) return false;
 
         InvalidateCache();
         CurrentUser = user;
