@@ -19,6 +19,8 @@ public class AppStateTests
     private readonly Mock<IPasswordHasher> _hasher = new();
     private readonly Mock<ISectionRepository> _sections = new();
     private readonly Mock<IDocumentTextExtractor> _extractor = new();
+    private readonly TestClock _clock = new();
+    private readonly LoginThrottle _throttle;
 
     private readonly AppUser _admin = new() { Id = 1, Name = "مدير", Username = "admin", Password = "HASH", Role = UserRole.Admin };
     private readonly AppUser _teacher = new() { Id = 2, Name = "معلم", Username = "teacher", Password = "HASH", Role = UserRole.Teacher };
@@ -30,6 +32,7 @@ public class AppStateTests
 
     public AppStateTests()
     {
+        _throttle = new LoginThrottle(_clock);
         _users.Setup(r => r.GetAll()).Returns(() => new List<AppUser> { _admin, _teacher, _student });
         _users.Setup(r => r.GetByUsername("admin")).Returns(_admin);
         _users.Setup(r => r.GetByUsername("student")).Returns(_student);
@@ -42,7 +45,7 @@ public class AppStateTests
 
     private AppState CreateState() => new(
         _users.Object, _courses.Object, _files.Object, _enrollments.Object, _quizzes.Object, _attempts.Object,
-        _announcements.Object, _hasher.Object, _sections.Object, _extractor.Object);
+        _announcements.Object, _hasher.Object, _sections.Object, _extractor.Object, _throttle);
 
     private AppState LoggedIn(string username)
     {
@@ -98,6 +101,47 @@ public class AppStateTests
 
         state.Login(username, password).Should().BeFalse();
         _users.Verify(r => r.GetByUsername(It.IsAny<string>()), Times.Never);
+    }
+
+    // ── Lockout ──
+
+    private void FailLogins(string username, int times)
+    {
+        var state = CreateState();
+        for (int i = 0; i < times; i++) state.Login(username, "wrong").Should().BeFalse();
+    }
+
+    [Fact]
+    public void Login_AfterFiveFailures_IsLockedInEveryCircuitEvenWithCorrectPassword()
+    {
+        FailLogins("admin", LoginThrottle.MaxFailures);
+        var otherTab = CreateState();
+
+        otherTab.Login("admin", "123").Should().BeFalse();
+        otherTab.CurrentUser.Should().BeNull();
+        otherTab.LoginLockoutRemaining("ADMIN").Should().NotBeNull(); // usernames are case-insensitive
+        _hasher.Verify(h => h.Verify("123", "HASH"), Times.Never);    // locked attempts aren't even checked
+    }
+
+    [Fact]
+    public void Login_AfterLockoutExpires_SucceedsAgain()
+    {
+        FailLogins("admin", LoginThrottle.MaxFailures);
+        _clock.Advance(LoginThrottle.LockoutDuration + TimeSpan.FromSeconds(1));
+        var state = CreateState();
+
+        state.LoginLockoutRemaining("admin").Should().BeNull();
+        state.Login("admin", "123").Should().BeTrue();
+    }
+
+    [Fact]
+    public void Login_Success_ResetsTheFailureCount()
+    {
+        FailLogins("admin", LoginThrottle.MaxFailures - 1);
+        LoggedIn("admin");
+        FailLogins("admin", LoginThrottle.MaxFailures - 1);
+
+        CreateState().LoginLockoutRemaining("admin").Should().BeNull();
     }
 
     // ── Lazy loading ──

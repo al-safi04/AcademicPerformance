@@ -31,6 +31,8 @@ builder.Services.AddSingleton<IAnnouncementRepository, AnnouncementRepository>()
 builder.Services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddSingleton<ISectionRepository, SectionRepository>();
 builder.Services.AddSingleton<IDocumentTextExtractor, DocumentTextExtractor>();
+// Failed-login counters must be shared by all circuits, or a new tab would reset them.
+builder.Services.AddSingleton<LoginThrottle>();
 
 // ── AI assistant (OpenRouter) and file delivery ──
 builder.Services.AddHttpClient<AIService>(c => c.Timeout = TimeSpan.FromSeconds(60));

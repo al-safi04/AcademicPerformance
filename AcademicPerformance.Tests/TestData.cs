@@ -45,3 +45,11 @@ internal static class TestData
         };
     }
 }
+
+/// <summary>A clock tests can move forward by hand.</summary>
+internal sealed class TestClock : TimeProvider
+{
+    private DateTimeOffset _now = new(2026, 10, 21, 12, 0, 0, TimeSpan.Zero);
+    public override DateTimeOffset GetUtcNow() => _now;
+    public void Advance(TimeSpan by) => _now += by;
+}

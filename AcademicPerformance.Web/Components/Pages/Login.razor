@@ -97,7 +97,14 @@
         { errorMsg = "الرجاء إدخال اسم المستخدم وكلمة المرور"; return; }
 
         if (!AppState.Login(username.Trim(), password))
-        { errorMsg = "اسم المستخدم أو كلمة المرور غير صحيحة"; return; }
+        {
+            errorMsg = AppState.LoginLockoutRemaining(username) is { } left
+                ? AppState.T(
+                    $"تم إيقاف تسجيل الدخول لهذا الحساب مؤقتاً بسبب محاولات فاشلة متكررة. الوقت المتبقي: {Math.Ceiling(left.TotalMinutes)} دقيقة.",
+                    $"Too many failed login attempts. This account is temporarily locked; try again in {Math.Ceiling(left.TotalMinutes)} min.")
+                : "اسم المستخدم أو كلمة المرور غير صحيحة";
+            return;
+        }
 
         await Session.SaveAsync();
 

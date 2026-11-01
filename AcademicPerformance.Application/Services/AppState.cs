@@ -22,6 +22,7 @@ public class AppState
     private readonly IPasswordHasher _hasher;
     private readonly ISectionRepository _sections;
     private readonly IDocumentTextExtractor _extractor;
+    private readonly LoginThrottle _throttle;
     private readonly ILogger<AppState> _log;
 
     // Registered as Scoped: one instance per Blazor circuit (i.e. per browser tab / user session).
@@ -37,6 +38,7 @@ public class AppState
         IPasswordHasher hasher,
         ISectionRepository sections,
         IDocumentTextExtractor extractor,
+        LoginThrottle throttle,
         ILogger<AppState>? log = null)
     {
         _users = users;
@@ -49,6 +51,7 @@ public class AppState
         _hasher = hasher;
         _sections = sections;
         _extractor = extractor;
+        _throttle = throttle;
         _log = log ?? NullLogger<AppState>.Instance;
     }
 
@@ -133,11 +136,17 @@ public class AppState
     {
         if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password)) return false;
         if (username.Length > MaxUsernameLength) return false;
+        if (_throttle.LockoutRemaining(username) != null) return false;
 
         var user = _users.GetByUsername(username.Trim());
         // Unknown usernames still pay for a BCrypt verify, so response time doesn't reveal which accounts exist.
         var passwordOk = _hasher.Verify(password, user?.Password ?? _hasher.DummyHash);
-        if (user == null || !passwordOk) return false;
+        if (user == null || !passwordOk)
+        {
+            _throttle.RegisterFailure(username);
+            return false;
+        }
+        _throttle.Reset(username);
 
         InvalidateCache();
         CurrentUser = user;
@@ -145,6 +154,10 @@ public class AppState
         Notify_State();
         return true;
     }
+
+    /// <summary>Time left before this username may try to log in again, or null when it is not locked.</summary>
+    public TimeSpan? LoginLockoutRemaining(string username) =>
+        string.IsNullOrWhiteSpace(username) ? null : _throttle.LockoutRemaining(username);
 
     public void Logout() { CurrentUser = null; InvalidateCache(); Notify_State(); }
 
