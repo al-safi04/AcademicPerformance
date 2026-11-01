@@ -4,13 +4,18 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 
 namespace AcademicPerformance.Web.Services;
 
+/// <summary>What is kept in session storage: who is logged in and when they entered their password.</summary>
+public sealed record StoredSession(int UserId, DateTime IssuedAtUtc);
+
 /// <summary>
-/// Keeps the logged-in user id in encrypted per-tab session storage so a page refresh
+/// Keeps the logged-in user in encrypted per-tab session storage so a page refresh
 /// (which starts a new circuit and a new scoped AppState) does not log the user out.
+/// Sessions older than <see cref="AppState.SessionLifetime"/> are not restored.
 /// </summary>
 public class UserSession
 {
-    private const string Key = "ap-user";
+    // Renamed from "ap-user" (which held only the user id) so old entries without an issue time are ignored.
+    private const string Key = "ap-session";
     private readonly ProtectedSessionStorage _storage;
     private readonly AppState _state;
 
@@ -22,7 +27,8 @@ public class UserSession
 
     public async Task SaveAsync()
     {
-        if (_state.CurrentUser != null) await _storage.SetAsync(Key, _state.CurrentUser.Id);
+        if (_state.CurrentUser != null && _state.SessionIssuedAtUtc is { } issued)
+            await _storage.SetAsync(Key, new StoredSession(_state.CurrentUser.Id, issued));
     }
 
     public async Task RestoreAsync()
@@ -30,8 +36,9 @@ public class UserSession
         if (_state.CurrentUser != null) return;
         try
         {
-            var result = await _storage.GetAsync<int>(Key);
-            if (result.Success && !_state.RestoreUser(result.Value)) await ClearAsync();
+            var result = await _storage.GetAsync<StoredSession>(Key);
+            if (result.Success && (result.Value == null || !_state.RestoreUser(result.Value.UserId, result.Value.IssuedAtUtc)))
+                await ClearAsync();
         }
         catch (CryptographicException)
         {

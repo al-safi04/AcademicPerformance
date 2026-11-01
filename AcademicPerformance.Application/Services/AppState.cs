@@ -56,6 +56,12 @@ public class AppState
     }
 
     public AppUser? CurrentUser { get; private set; }
+
+    /// <summary>A stored session older than this counts as logged out when it is restored.</summary>
+    public static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(8);
+
+    /// <summary>When the password login that started this session happened (UTC); kept across refreshes.</summary>
+    public DateTime? SessionIssuedAtUtc { get; private set; }
     public event Action? OnChange;
     public event Action<AppNotification>? OnNotify;
     public event Action? OnThemeChange;
@@ -152,6 +158,7 @@ public class AppState
 
         InvalidateCache();
         CurrentUser = user;
+        SessionIssuedAtUtc = DateTime.UtcNow;
         Notify($"أهلاً {user.Name}! 👋");
         Notify_State();
         return true;
@@ -161,16 +168,22 @@ public class AppState
     public TimeSpan? LoginLockoutRemaining(string username) =>
         string.IsNullOrWhiteSpace(username) ? null : _throttle.LockoutRemaining(username);
 
-    public void Logout() { CurrentUser = null; InvalidateCache(); Notify_State(); }
+    public void Logout() { CurrentUser = null; SessionIssuedAtUtc = null; InvalidateCache(); Notify_State(); }
 
-    /// <summary>Restores a session (e.g. after a page refresh) without a password or welcome toast.</summary>
-    public bool RestoreUser(int userId)
+    /// <summary>
+    /// Restores a session (e.g. after a page refresh) without a password or welcome toast.
+    /// Returns false, leaving the user logged out, when the session is older than <see cref="SessionLifetime"/>.
+    /// </summary>
+    public bool RestoreUser(int userId, DateTime issuedAtUtc)
     {
         if (userId <= 0) return false;
+        var age = DateTime.UtcNow - issuedAtUtc;
+        if (age < TimeSpan.Zero || age > SessionLifetime) return false;
         var user = _users.GetById(userId);
         if (user == null) return false;
         InvalidateCache();
         CurrentUser = user;
+        SessionIssuedAtUtc = issuedAtUtc;
         Notify_State();
         return true;
     }

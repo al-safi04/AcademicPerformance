@@ -171,6 +171,42 @@ public class AppStateTests
         _users.Verify(r => r.Add(user), Times.Once);
     }
 
+    // ── Session expiry ──
+
+    [Fact]
+    public void RestoreUser_SessionYoungerThanLifetime_LogsTheUserIn()
+    {
+        _users.Setup(r => r.GetById(_student.Id)).Returns(_student);
+        var issued = DateTime.UtcNow - AppState.SessionLifetime + TimeSpan.FromMinutes(5);
+        var state = CreateState();
+
+        state.RestoreUser(_student.Id, issued).Should().BeTrue();
+        state.CurrentUser.Should().BeSameAs(_student);
+        state.SessionIssuedAtUtc.Should().Be(issued); // a refresh doesn't extend the session
+    }
+
+    [Fact]
+    public void RestoreUser_SessionOlderThanLifetime_StaysLoggedOut()
+    {
+        _users.Setup(r => r.GetById(_student.Id)).Returns(_student);
+        var state = CreateState();
+
+        state.RestoreUser(_student.Id, DateTime.UtcNow - AppState.SessionLifetime - TimeSpan.FromMinutes(1)).Should().BeFalse();
+        state.CurrentUser.Should().BeNull();
+    }
+
+    [Fact]
+    public void Logout_ClearsUserAndSessionTime()
+    {
+        var state = LoggedIn("student");
+        state.SessionIssuedAtUtc.Should().NotBeNull();
+
+        state.Logout();
+
+        state.CurrentUser.Should().BeNull();
+        state.SessionIssuedAtUtc.Should().BeNull();
+    }
+
     // ── Lazy loading ──
 
     [Fact]
