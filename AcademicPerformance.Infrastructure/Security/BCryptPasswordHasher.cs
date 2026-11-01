@@ -10,11 +10,8 @@ public class BCryptPasswordHasher : IPasswordHasher
 
     public bool Verify(string password, string hash)
     {
-        // Accounts created before hashing was introduced still hold plain text; AppState rehashes them on login.
-        if (NeedsRehash(hash)) return password == hash;
+        // Every stored password is a BCrypt hash; anything else (empty, corrupted) simply never matches.
         try { return BCrypt.Net.BCrypt.Verify(password, hash); }
-        catch (BCrypt.Net.SaltParseException) { return false; }
+        catch (Exception ex) when (ex is BCrypt.Net.SaltParseException or ArgumentException) { return false; }
     }
-
-    public bool NeedsRehash(string hash) => !hash.StartsWith("$2");
 }

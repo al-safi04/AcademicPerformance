@@ -137,12 +137,6 @@ public class AppState
         var user = _users.GetByUsername(username.Trim());
         if (user == null || !_hasher.Verify(password, user.Password)) return false;
 
-        if (_hasher.NeedsRehash(user.Password))
-        {
-            user.Password = _hasher.Hash(password);
-            TrySave(() => _users.Update(user), "تعذّر تحديث كلمة المرور"); // login still succeeds
-        }
-
         InvalidateCache();
         CurrentUser = user;
         Notify($"أهلاً {user.Name}! 👋");

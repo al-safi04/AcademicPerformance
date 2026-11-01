@@ -38,7 +38,6 @@ public class AppStateTests
         _enrollments.Setup(r => r.GetAll()).Returns(() => _enrollmentTable.ToList());
         _quizzes.Setup(r => r.GetAll()).Returns(() => new List<Quiz>());
         _hasher.Setup(h => h.Verify("123", "HASH")).Returns(true);
-        _hasher.Setup(h => h.NeedsRehash(It.IsAny<string>())).Returns(false);
     }
 
     private AppState CreateState() => new(

@@ -79,8 +79,6 @@ public interface IPasswordHasher
 {
     string Hash(string password);
     bool Verify(string password, string hash);
-    /// <summary>True when the stored value is not a hash produced by this hasher (e.g. legacy plain text).</summary>
-    bool NeedsRehash(string hash);
 }
 
 public interface ISectionRepository
