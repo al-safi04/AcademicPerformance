@@ -370,6 +370,9 @@ public class AppState
     /// <summary>Submission grace period after the window closes (auto-submit at the deadline can arrive a little late).</summary>
     public static readonly TimeSpan SubmitGrace = TimeSpan.FromMinutes(2);
 
+    /// <summary>Extra time after an attempt's own duration (start + DurationMinutes) for a late auto-submit to arrive.</summary>
+    public static readonly TimeSpan AttemptGrace = TimeSpan.FromSeconds(30);
+
     /// <summary>Validates and stores the current student's attempt. The score is recomputed on the server.</summary>
     public bool SubmitAttempt(QuizAttempt a)
     {
@@ -382,11 +385,15 @@ public class AppState
         if (now < quiz.StartDate || now > quiz.EndDate + SubmitGrace) return Fail("انتهت فترة الاختبار");
         if (HasAttempted(a.QuizId, a.StudentId)) return Fail("تم تسليم هذا الاختبار مسبقاً");
 
+        // The server-side draft holds the real start time, so a caller can't claim a later start to gain time.
+        if (_drafts.TryGetValue((a.QuizId, a.StudentId), out var draft)) a.StartedAt = draft.StartedAt;
+        else if (a.StartedAt > now || a.StartedAt < quiz.StartDate.AddMinutes(-1)) a.StartedAt = now;
+        if (now > a.StartedAt.AddMinutes(quiz.DurationMinutes) + AttemptGrace) return Fail("انتهى وقت محاولتك — لم يُقبل التسليم");
+
         a.Answers ??= new();
         a.TotalQuestions = quiz.Questions.Count;
         a.Score = ScoreAnswers(quiz, a.Answers);
         a.SubmittedAt = now;
-        if (a.StartedAt > now || a.StartedAt < quiz.StartDate.AddMinutes(-1)) a.StartedAt = now;
 
         if (!TrySave(() => _attempts.Add(a), "تعذّر حفظ إجاباتك — لم يتم التسليم، حاول مرة أخرى")) return false;
         Notify($"تم تسليم الاختبار ✓ نتيجتك: {a.Score}/{a.TotalQuestions}");

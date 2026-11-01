@@ -285,8 +285,11 @@ else if (phase == Phase.Done && attempt != null)
                 // Not stored (validation or database error, already shown as a toast): keep the answers and stay in the quiz.
                 AppState.SaveDraft(quiz.Id, StudentId, answers);
                 retrySubmitAfter = DateTime.Now.AddSeconds(10);
-                if (Remaining <= TimeSpan.Zero && !quiz.IsActive && DateTime.Now > quiz.EndDate + AppState.SubmitGrace)
-                    phase = Phase.Closed;   // the window is definitely over
+                var now = DateTime.Now;
+                bool windowOver = !quiz.IsActive && now > quiz.EndDate + AppState.SubmitGrace;
+                bool attemptOver = now > draft.StartedAt.AddMinutes(quiz.DurationMinutes) + AppState.AttemptGrace;
+                if (Remaining <= TimeSpan.Zero && (windowOver || attemptOver))
+                    phase = Phase.Closed;   // the server will no longer accept this attempt
             }
         }
         finally

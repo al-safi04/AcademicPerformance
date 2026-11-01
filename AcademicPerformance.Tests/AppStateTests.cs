@@ -337,4 +337,58 @@ public class AppStateTests
         state.SubmitAttempt(new QuizAttempt { QuizId = 10, StudentId = 99 }).Should().BeFalse();
         _attempts.Verify(r => r.Add(It.IsAny<QuizAttempt>()), Times.Never);
     }
+
+    // ── Per-attempt duration ──
+
+    private AppState StudentReadyFor(Quiz quiz)
+    {
+        _quizzes.Setup(r => r.GetById(quiz.Id)).Returns(quiz);
+        _enrollmentTable.Add(new StudentCourse { StudentId = _student.Id, CourseId = quiz.CourseId });
+        return LoggedIn("student");
+    }
+
+    [Fact]
+    public void SubmitAttempt_AfterDurationPlusGrace_IsRejected()
+    {
+        var quiz = ActiveQuiz(id: 21); // 20 minutes; the window itself is still open
+        var state = StudentReadyFor(quiz);
+        var late = new QuizAttempt
+        {
+            QuizId = quiz.Id, StudentId = _student.Id,
+            StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromSeconds(5)
+        };
+
+        state.SubmitAttempt(late).Should().BeFalse();
+        _attempts.Verify(r => r.Add(It.IsAny<QuizAttempt>()), Times.Never);
+    }
+
+    [Fact]
+    public void SubmitAttempt_WithinGrace_IsAccepted()
+    {
+        var quiz = ActiveQuiz(id: 22);
+        var state = StudentReadyFor(quiz);
+        var justLate = new QuizAttempt
+        {
+            QuizId = quiz.Id, StudentId = _student.Id,
+            StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes).AddSeconds(-10)
+        };
+
+        state.SubmitAttempt(justLate).Should().BeTrue();
+    }
+
+    [Fact]
+    public void SubmitAttempt_UsesServerDraftStart_NotTheSubmittedOne()
+    {
+        var quiz = ActiveQuiz(id: 23);
+        var state = StudentReadyFor(quiz);
+        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes - 5); // really started 25 minutes ago
+        try
+        {
+            var forged = new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id, StartedAt = DateTime.Now };
+
+            state.SubmitAttempt(forged).Should().BeFalse();
+        }
+        finally { state.ClearDraft(quiz.Id, _student.Id); } // drafts are static; don't leak into other tests
+    }
 }
