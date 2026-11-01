@@ -108,6 +108,8 @@ public class AppState
     // ── Validation & save helpers ──
     public const int MaxNameLength = 200;
     public const int MaxUsernameLength = 100;
+    /// <summary>Applies to new passwords only; the seeded demo accounts keep their short password.</summary>
+    public const int MinPasswordLength = 8;
     public const int MaxAnnouncementLength = 4000;
 
     private bool Fail(string message) { Notify(message, "error"); return false; }
@@ -419,7 +421,8 @@ public class AppState
         if (u.Name.Length == 0 || u.Name.Length > MaxNameLength) return Fail("الاسم مطلوب ولا يتجاوز 200 حرف");
         if (u.Username.Length is 0 or > MaxUsernameLength || u.Username.Any(char.IsWhiteSpace))
             return Fail("اسم المستخدم مطلوب، بدون مسافات، ولا يتجاوز 100 حرف");
-        if (string.IsNullOrEmpty(u.Password) || u.Password.Length < 3) return Fail("كلمة المرور 3 أحرف على الأقل");
+        if (string.IsNullOrEmpty(u.Password) || u.Password.Length < MinPasswordLength)
+            return Fail($"كلمة المرور {MinPasswordLength} أحرف على الأقل");
         if (!Enum.IsDefined(u.Role)) return Fail("دور غير صالح");
         if (UsernameExists(u.Username)) return Fail("اسم المستخدم موجود مسبقاً");
 

@@ -144,6 +144,33 @@ public class AppStateTests
         CreateState().LoginLockoutRemaining("admin").Should().BeNull();
     }
 
+    // ── Password policy ──
+
+    private AppUser NewUser(string password) =>
+        new() { Name = "مستخدم جديد", Username = "newuser", Password = password, Role = UserRole.Student };
+
+    [Fact]
+    public void AddUser_PasswordShorterThanMinimum_IsRejectedAndNotSaved()
+    {
+        var state = LoggedIn("admin");
+
+        state.AddUser(NewUser(new string('x', AppState.MinPasswordLength - 1))).Should().BeFalse();
+        _users.Verify(r => r.Add(It.IsAny<AppUser>()), Times.Never);
+    }
+
+    [Fact]
+    public void AddUser_PasswordOfMinimumLength_IsHashedAndSaved()
+    {
+        var password = new string('x', AppState.MinPasswordLength);
+        _hasher.Setup(h => h.Hash(password)).Returns("NEWHASH");
+        var state = LoggedIn("admin");
+        var user = NewUser(password);
+
+        state.AddUser(user).Should().BeTrue();
+        user.Password.Should().Be("NEWHASH");
+        _users.Verify(r => r.Add(user), Times.Once);
+    }
+
     // ── Lazy loading ──
 
     [Fact]

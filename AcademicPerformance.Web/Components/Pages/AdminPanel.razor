@@ -497,6 +497,7 @@ else
         if (string.IsNullOrWhiteSpace(newUser.Name) || string.IsNullOrWhiteSpace(newUser.Username) || string.IsNullOrWhiteSpace(newUser.Password))
         { userError = "جميع الحقول مطلوبة"; return; }
         if (newUser.Username.Trim().Contains(' ')) { userError = "اسم المستخدم لا يجب أن يحتوي على مسافات"; return; }
+        if (newUser.Password.Length < AppState.MinPasswordLength) { userError = $"كلمة المرور {AppState.MinPasswordLength} أحرف على الأقل"; return; }
         if (AppState.UsernameExists(newUser.Username)) { userError = "اسم المستخدم موجود مسبقاً"; return; }
 
         if (AppState.AddUser(newUser)) newUser = new() { Role = newUser.Role };
