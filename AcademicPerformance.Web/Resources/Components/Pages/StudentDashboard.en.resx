@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TitleDashboard" xml:space="preserve">
+    <value>My dashboard</value>
+  </data>
+  <data name="TitleQuizzes" xml:space="preserve">
+    <value>Quizzes</value>
+  </data>
+  <data name="StudentsOnly" xml:space="preserve">
+    <value>This page is for students only</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← Home</value>
+  </data>
+  <data name="Hello" xml:space="preserve">
+    <value>Hello,</value>
+  </data>
+  <data name="SubQuizzes" xml:space="preserve">
+    <value>your active and upcoming quizzes</value>
+  </data>
+  <data name="SubDashboard" xml:space="preserve">
+    <value>here is your performance summary</value>
+  </data>
+  <data name="KpiCourses" xml:space="preserve">
+    <value>Enrolled courses</value>
+  </data>
+  <data name="KpiAttempts" xml:space="preserve">
+    <value>Total attempts</value>
+  </data>
+  <data name="KpiAverage" xml:space="preserve">
+    <value>Average score</value>
+  </data>
+  <data name="KpiBest" xml:space="preserve">
+    <value>Best score</value>
+  </data>
+  <data name="NoAttempts" xml:space="preserve">
+    <value>You haven't taken any quiz yet</value>
+  </data>
+  <data name="PerformanceOverTime" xml:space="preserve">
+    <value>📈 Performance over time</value>
+  </data>
+  <data name="LegendGood" xml:space="preserve">
+    <value>75% and above</value>
+  </data>
+  <data name="LegendBad" xml:space="preserve">
+    <value>Below 50%</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>🕘 Quiz history</value>
+  </data>
+  <data name="ColQuiz" xml:space="preserve">
+    <value>Quiz</value>
+  </data>
+  <data name="ColCourse" xml:space="preserve">
+    <value>Course</value>
+  </data>
+  <data name="ColScore" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="ColPercent" xml:space="preserve">
+    <value>Percentage</value>
+  </data>
+  <data name="ColDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="ColDuration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>📋 Review</value>
+  </data>
+  <data name="Upcoming" xml:space="preserve">
+    <value>⏳ Active and upcoming quizzes ({0})</value>
+  </data>
+  <data name="NoUpcoming" xml:space="preserve">
+    <value>No active or upcoming quizzes</value>
+  </data>
+  <data name="DurationShort" xml:space="preserve">
+    <value>⏱️ {0} min</value>
+  </data>
+  <data name="EndsIn" xml:space="preserve">
+    <value>Ends in</value>
+  </data>
+  <data name="StartsIn" xml:space="preserve">
+    <value>Starts in</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>▶ Start</value>
+  </data>
+  <data name="WaitingRoom" xml:space="preserve">
+    <value>🚪 Waiting room</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Active now</value>
+  </data>
+  <data name="StatusUpcoming" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="StatusEnded" xml:space="preserve">
+    <value>Ended</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0}s</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+</root>

@@ -499,6 +499,19 @@ public class AppStateTests
         finally { state.ClearDraft(quiz.Id); }
     }
 
+    [Fact]
+    public void SubmitAttempt_OnTimeMessage_FollowsTheUiLanguage()
+    {
+        var quiz = ActiveQuiz(id: 36);
+        var state = StudentReadyFor(quiz);
+        state.ToggleLanguage();
+        string? toast = null;
+        state.OnNotify += n => toast = n.Message;
+
+        state.SubmitAttempt(new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id }).Should().BeTrue();
+        toast.Should().StartWith("Quiz submitted");
+    }
+
     // ── Acting on behalf of another user ──
 
     [Fact]

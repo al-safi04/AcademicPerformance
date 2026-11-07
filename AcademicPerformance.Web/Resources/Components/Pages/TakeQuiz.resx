@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>اختبار</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>الاختبار غير موجود أو لا تملك صلاحية الوصول</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← الرئيسية</value>
+  </data>
+  <data name="WaitingRoom" xml:space="preserve">
+    <value>قاعة الانتظار</value>
+  </data>
+  <data name="AutoStart" xml:space="preserve">
+    <value>سيبدأ الاختبار تلقائياً عند {0} — لا تغلق الصفحة</value>
+  </data>
+  <data name="QuestionCount" xml:space="preserve">
+    <value>❓ {0} سؤال</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>⏱️ {0} دقيقة</value>
+  </data>
+  <data name="OneAttempt" xml:space="preserve">
+    <value>محاولة واحدة فقط</value>
+  </data>
+  <data name="TimeOver" xml:space="preserve">
+    <value>انتهى وقت الاختبار</value>
+  </data>
+  <data name="ClosedNoAttempt" xml:space="preserve">
+    <value>انتهت فترة «{0}» في {1} ولم يتم تسليم أي محاولة.</value>
+  </data>
+  <data name="BackToCourse" xml:space="preserve">
+    <value>→ العودة للمادة</value>
+  </data>
+  <data name="Answered" xml:space="preserve">
+    <value>{0} / {1} مُجاب</value>
+  </data>
+  <data name="AutoSaved" xml:space="preserve">
+    <value>· 💾 حُفظ تلقائياً {0}</value>
+  </data>
+  <data name="QuestionOf" xml:space="preserve">
+    <value>سؤال {0} من {1}</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>→ السابق</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي ←</value>
+  </data>
+  <data name="SubmitQuiz" xml:space="preserve">
+    <value>📤 تسليم الاختبار</value>
+  </data>
+  <data name="ConfirmSubmit" xml:space="preserve">
+    <value>⚠️ هل أنت متأكد من التسليم؟</value>
+  </data>
+  <data name="Unanswered" xml:space="preserve">
+    <value>لديك {0} سؤال بدون إجابة.</value>
+  </data>
+  <data name="NoRetake" xml:space="preserve">
+    <value>لا يمكن إعادة الاختبار بعد التسليم.</value>
+  </data>
+  <data name="SubmitNow" xml:space="preserve">
+    <value>نعم، سلّم الآن</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="ResultGreat" xml:space="preserve">
+    <value>أحسنت! 🎉</value>
+  </data>
+  <data name="ResultGood" xml:space="preserve">
+    <value>جيد 👍</value>
+  </data>
+  <data name="ResultReview" xml:space="preserve">
+    <value>تحتاج لمراجعة 📚</value>
+  </data>
+  <data name="KpiCorrect" xml:space="preserve">
+    <value>إجابة صحيحة</value>
+  </data>
+  <data name="KpiWrong" xml:space="preserve">
+    <value>إجابة خاطئة</value>
+  </data>
+  <data name="KpiTime" xml:space="preserve">
+    <value>الوقت المستغرق</value>
+  </data>
+  <data name="KpiClassAvg" xml:space="preserve">
+    <value>متوسط الصف</value>
+  </data>
+  <data name="ReviewAnswers" xml:space="preserve">
+    <value>📋 مراجعة الإجابات</value>
+  </data>
+  <data name="QuestionN" xml:space="preserve">
+    <value>سؤال {0}</value>
+  </data>
+  <data name="NotAnswered" xml:space="preserve">
+    <value>لم تتم الإجابة</value>
+  </data>
+  <data name="MyDashboard" xml:space="preserve">
+    <value>📊 لوحتي</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0}ث</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+</root>

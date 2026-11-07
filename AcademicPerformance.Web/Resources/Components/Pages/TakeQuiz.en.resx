@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Quiz</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Quiz not found, or you don't have access to it</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← Home</value>
+  </data>
+  <data name="WaitingRoom" xml:space="preserve">
+    <value>Waiting room</value>
+  </data>
+  <data name="AutoStart" xml:space="preserve">
+    <value>The quiz starts automatically at {0} — keep this page open</value>
+  </data>
+  <data name="QuestionCount" xml:space="preserve">
+    <value>❓ {0} questions</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>⏱️ {0} minutes</value>
+  </data>
+  <data name="OneAttempt" xml:space="preserve">
+    <value>One attempt only</value>
+  </data>
+  <data name="TimeOver" xml:space="preserve">
+    <value>The quiz has ended</value>
+  </data>
+  <data name="ClosedNoAttempt" xml:space="preserve">
+    <value>"{0}" closed on {1} and no attempt was submitted.</value>
+  </data>
+  <data name="BackToCourse" xml:space="preserve">
+    <value>← Back to course</value>
+  </data>
+  <data name="Answered" xml:space="preserve">
+    <value>{0} / {1} answered</value>
+  </data>
+  <data name="AutoSaved" xml:space="preserve">
+    <value>· 💾 Auto-saved at {0}</value>
+  </data>
+  <data name="QuestionOf" xml:space="preserve">
+    <value>Question {0} of {1}</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>← Previous</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next →</value>
+  </data>
+  <data name="SubmitQuiz" xml:space="preserve">
+    <value>📤 Submit quiz</value>
+  </data>
+  <data name="ConfirmSubmit" xml:space="preserve">
+    <value>⚠️ Are you sure you want to submit?</value>
+  </data>
+  <data name="Unanswered" xml:space="preserve">
+    <value>You have {0} unanswered question(s).</value>
+  </data>
+  <data name="NoRetake" xml:space="preserve">
+    <value>You can't retake the quiz after submitting.</value>
+  </data>
+  <data name="SubmitNow" xml:space="preserve">
+    <value>Yes, submit now</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ResultGreat" xml:space="preserve">
+    <value>Well done! 🎉</value>
+  </data>
+  <data name="ResultGood" xml:space="preserve">
+    <value>Good 👍</value>
+  </data>
+  <data name="ResultReview" xml:space="preserve">
+    <value>Needs more review 📚</value>
+  </data>
+  <data name="KpiCorrect" xml:space="preserve">
+    <value>Correct answers</value>
+  </data>
+  <data name="KpiWrong" xml:space="preserve">
+    <value>Wrong answers</value>
+  </data>
+  <data name="KpiTime" xml:space="preserve">
+    <value>Time spent</value>
+  </data>
+  <data name="KpiClassAvg" xml:space="preserve">
+    <value>Class average</value>
+  </data>
+  <data name="ReviewAnswers" xml:space="preserve">
+    <value>📋 Answer review</value>
+  </data>
+  <data name="QuestionN" xml:space="preserve">
+    <value>Question {0}</value>
+  </data>
+  <data name="NotAnswered" xml:space="preserve">
+    <value>Not answered</value>
+  </data>
+  <data name="MyDashboard" xml:space="preserve">
+    <value>📊 My dashboard</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0}s</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+</root>

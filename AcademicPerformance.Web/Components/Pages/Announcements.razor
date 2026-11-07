@@ -2,26 +2,27 @@
 @rendermode InteractiveServer
 @inject AppState AppState
 @inject NavigationManager Nav
+@inject IStringLocalizer<Announcements> L
 @implements IDisposable
 
-<PageTitle>الإعلانات</PageTitle>
+<PageTitle>@L["PageTitle"]</PageTitle>
 
 @if (AppState.CurrentUser == null)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>سجّل الدخول لعرض الإعلانات</p></div></div>
+    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>@L["LoginRequired"]</p></div></div>
 }
 else
 {
-    <div class="pg" dir="rtl">
+    <div class="pg">
         <div class="pg-head">
             <div class="pg-icon" style="background:var(--grad-accent)">📢</div>
             <div>
-                <h1 class="pg-title">الإعلانات</h1>
-                <p class="pg-sub">@(canPost ? "انشر إعلانات لطلاب موادك" : "آخر إعلانات موادك")</p>
+                <h1 class="pg-title">@L["PageTitle"]</h1>
+                <p class="pg-sub">@(canPost ? L["SubPost"] : L["SubRead"])</p>
             </div>
             <div class="pg-actions">
                 <select class="sel" style="min-width:200px" @bind="courseFilter" @bind:after="Load">
-                    <option value="0">كل المواد</option>
+                    <option value="0">@L["AllCourses"]</option>
                     @foreach (var c in courses) { <option @key="c.Id" value="@c.Id">@c.Icon @c.Title</option> }
                 </select>
             </div>
@@ -31,55 +32,55 @@ else
             @if (canPost)
             {
                 <div class="card ann-form">
-                    <h3 class="card-title mb">✍️ إعلان جديد</h3>
+                    <h3 class="card-title mb">@L["NewAnnouncement"]</h3>
                     <div class="field">
-                        <label>المادة</label>
+                        <label>@L["Course"]</label>
                         <select class="sel" @bind="draft.CourseId">
-                            <option value="0">— اختر المادة —</option>
+                            <option value="0">@L["ChooseCourse"]</option>
                             @foreach (var c in manageable) { <option @key="c.Id" value="@c.Id">@c.Icon @c.Title</option> }
                         </select>
                     </div>
-                    <div class="field"><label>العنوان</label><input class="inp" @bind="draft.Title" maxlength="200" /></div>
-                    <div class="field"><label>المحتوى</label><textarea class="txt" rows="5" @bind="draft.Content"></textarea></div>
+                    <div class="field"><label>@L["Title"]</label><input class="inp" dir="auto" @bind="draft.Title" maxlength="200" /></div>
+                    <div class="field"><label>@L["Content"]</label><textarea class="txt" dir="auto" rows="5" @bind="draft.Content"></textarea></div>
                     <label class="row mb" style="cursor:pointer">
                         <input type="checkbox" @bind="draft.IsImportant" style="width:18px;height:18px;accent-color:var(--danger)" />
-                        <span class="bold">🔴 إعلان مهم</span>
+                        <span class="bold">@L["Important"]</span>
                     </label>
                     @if (formError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @formError</div> }
-                    <button class="btn btn-primary btn-block" @onclick="Publish">📢 نشر الإعلان</button>
+                    <button class="btn btn-primary btn-block" @onclick="Publish">@L["Publish"]</button>
                 </div>
             }
 
             <div class="stack">
                 @if (!items.Any())
                 {
-                    <div class="card empty"><span class="empty-icon">📭</span><span>لا توجد إعلانات</span></div>
+                    <div class="card empty"><span class="empty-icon">📭</span><span>@L["NoAnnouncements"]</span></div>
                 }
                 @foreach (var a in items)
                 {
                     var course = AppState.GetCourse(a.CourseId);
                     <article @key="a.Id" class="card ann @(a.IsImportant ? "ann-important" : "") fade-up">
                         <div class="row">
-                            @if (a.IsImportant) { <span class="badge badge-red">🔴 مهم</span> }
-                            <span class="badge badge-blue">@course?.Icon @course?.Title</span>
+                            @if (a.IsImportant) { <span class="badge badge-red">@L["ImportantBadge"]</span> }
+                            <span class="badge badge-blue">@course?.Icon <span dir="auto">@course?.Title</span></span>
                             <span class="spacer"></span>
                             <span class="small muted">@UiFormat.Date(a.CreatedAt)</span>
                         </div>
-                        <h3 class="ann-title">@a.Title</h3>
-                        <p class="ann-body">@a.Content</p>
+                        <h3 class="ann-title" dir="auto">@a.Title</h3>
+                        <p class="ann-body" dir="auto">@a.Content</p>
                         <div class="row small muted">
-                            <span>👤 @AppState.GetTeacherName(a.CreatedById)</span>
+                            <span>👤 <span dir="auto">@AppState.GetTeacherName(a.CreatedById)</span></span>
                             <span class="spacer"></span>
                             @if (AppState.CanManageAnnouncements(a.CourseId))
                             {
                                 @if (confirmDelete == a.Id)
                                 {
-                                    <button class="btn btn-danger btn-sm" @onclick="() => Delete(a.Id)">تأكيد الحذف</button>
-                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDelete = null">إلغاء</button>
+                                    <button class="btn btn-danger btn-sm" @onclick="() => Delete(a.Id)">@L["ConfirmDelete"]</button>
+                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDelete = null">@L["Cancel"]</button>
                                 }
                                 else
                                 {
-                                    <button class="btn btn-danger btn-sm icon-btn" title="حذف" @onclick="() => confirmDelete = a.Id">🗑</button>
+                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["Delete"]" @onclick="() => confirmDelete = a.Id">🗑</button>
                                 }
                             }
                         </div>
@@ -117,9 +118,9 @@ else
 
     private void Publish()
     {
-        formError = draft.CourseId == 0 ? "اختر المادة"
-            : string.IsNullOrWhiteSpace(draft.Title) ? "أدخل عنوان الإعلان"
-            : string.IsNullOrWhiteSpace(draft.Content) ? "أدخل محتوى الإعلان"
+        formError = draft.CourseId == 0 ? L["ErrChooseCourse"]
+            : string.IsNullOrWhiteSpace(draft.Title) ? L["ErrTitle"]
+            : string.IsNullOrWhiteSpace(draft.Content) ? L["ErrContent"]
             : "";
         if (formError != "") return;
 

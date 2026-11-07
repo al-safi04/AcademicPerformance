@@ -2,27 +2,28 @@
 @rendermode InteractiveServer
 @inject AppState AppState
 @inject NavigationManager Nav
+@inject IStringLocalizer<TakeQuiz> L
 @implements IDisposable
 
-<PageTitle>@(quiz?.Title ?? "اختبار")</PageTitle>
+<PageTitle>@(quiz?.Title ?? L["PageTitle"])</PageTitle>
 
 @if (quiz == null || course == null)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔍</span><p>الاختبار غير موجود أو لا تملك صلاحية الوصول</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+    <div class="pg"><div class="empty"><span class="empty-icon">🔍</span><p>@L["NotFound"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else if (phase == Phase.Lobby)
 {
-    <div class="pg" dir="rtl">
+    <div class="pg">
         <div class="lobby card fade-up">
             <div class="pg-icon" style="margin:0 auto">🚪</div>
-            <h1 class="pg-title mt">قاعة الانتظار</h1>
-            <p class="pg-sub">@quiz.Title · @course.Title</p>
+            <h1 class="pg-title mt">@L["WaitingRoom"]</h1>
+            <p class="pg-sub"><span dir="auto">@quiz.Title</span> · <span dir="auto">@course.Title</span></p>
             <div class="lobby-clock">@UiFormat.Countdown(quiz.StartDate - DateTime.Now)</div>
-            <p class="muted small">سيبدأ الاختبار تلقائياً عند @UiFormat.Date(quiz.StartDate) — لا تغلق الصفحة</p>
+            <p class="muted small">@L["AutoStart", UiFormat.Date(quiz.StartDate)]</p>
             <div class="row mt" style="justify-content:center">
-                <span class="badge">❓ @quiz.Questions.Count سؤال</span>
-                <span class="badge">⏱️ @quiz.DurationMinutes دقيقة</span>
-                <span class="badge badge-orange">محاولة واحدة فقط</span>
+                <span class="badge">@L["QuestionCount", quiz.Questions.Count]</span>
+                <span class="badge">@L["DurationMinutes", quiz.DurationMinutes]</span>
+                <span class="badge badge-orange">@L["OneAttempt"]</span>
             </div>
             <div class="pbar mt"><span style="width:100%;animation:pulse 1.5s infinite"></span></div>
         </div>
@@ -30,12 +31,12 @@ else if (phase == Phase.Lobby)
 }
 else if (phase == Phase.Closed)
 {
-    <div class="pg" dir="rtl">
+    <div class="pg">
         <div class="lobby card">
             <div class="empty-icon">⌛</div>
-            <h1 class="pg-title mt">انتهى وقت الاختبار</h1>
-            <p class="muted">انتهت فترة «@quiz.Title» في @UiFormat.Date(quiz.EndDate) ولم يتم تسليم أي محاولة.</p>
-            <a class="btn btn-ghost mt" href="/course/@quiz.CourseId">→ العودة للمادة</a>
+            <h1 class="pg-title mt">@L["TimeOver"]</h1>
+            <p class="muted">@L["ClosedNoAttempt", quiz.Title, UiFormat.Date(quiz.EndDate)]</p>
+            <a class="btn btn-ghost mt" href="/course/@quiz.CourseId">@L["BackToCourse"]</a>
         </div>
     </div>
 }
@@ -45,11 +46,11 @@ else if (phase == Phase.Taking)
     var remaining = Remaining;
     var q = quiz.Questions[current];
 
-    <div dir="rtl">
+    <div>
         <div class="timer-bar">
             <div>
-                <div class="bold">@quiz.Title</div>
-                <div class="small muted">@answeredCount / @quiz.Questions.Count مُجاب @(lastSaved.HasValue ? $"· 💾 حُفظ تلقائياً {lastSaved:HH:mm:ss}" : "")</div>
+                <div class="bold" dir="auto">@quiz.Title</div>
+                <div class="small muted">@L["Answered", answeredCount, quiz.Questions.Count] @(lastSaved.HasValue ? L["AutoSaved", lastSaved.Value.ToString("HH:mm:ss")] : "")</div>
             </div>
             <div class="dots" style="flex:1;justify-content:center">
                 @for (int i = 0; i < quiz.Questions.Count; i++)
@@ -65,30 +66,30 @@ else if (phase == Phase.Taking)
             <div class="pbar mb"><span style="width:@(quiz.Questions.Count == 0 ? 0 : answeredCount * 100 / quiz.Questions.Count)%"></span></div>
 
             <div class="q-card fade-up" @key="current">
-                <div class="q-num">سؤال @(current + 1) من @quiz.Questions.Count</div>
-                <div class="q-text">@q.Text</div>
+                <div class="q-num">@L["QuestionOf", current + 1, quiz.Questions.Count]</div>
+                <div class="q-text" dir="auto">@q.Text</div>
                 <div class="opts">
                     @foreach (var o in q.Options)
                     {
                         var opt = o;
                         var sel = answers.GetValueOrDefault(current) == opt;
                         <button class="opt @(sel ? "selected" : "")" @onclick="() => Pick(opt)">
-                            <span class="opt-mark">@(sel ? "✓" : "")</span>@opt
+                            <span class="opt-mark">@(sel ? "✓" : "")</span><span dir="auto">@opt</span>
                         </button>
                     }
                 </div>
             </div>
 
             <div class="row">
-                <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => current--">→ السابق</button>
+                <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => current--">@L["Previous"]</button>
                 <span class="spacer"></span>
                 @if (current < quiz.Questions.Count - 1)
                 {
-                    <button class="btn btn-primary" @onclick="() => current++">التالي ←</button>
+                    <button class="btn btn-primary" @onclick="() => current++">@L["Next"]</button>
                 }
                 else
                 {
-                    <button class="btn btn-success" @onclick="AskSubmit">📤 تسليم الاختبار</button>
+                    <button class="btn btn-success" @onclick="AskSubmit">@L["SubmitQuiz"]</button>
                 }
             </div>
 
@@ -96,12 +97,12 @@ else if (phase == Phase.Taking)
             {
                 var unanswered = quiz.Questions.Count - answeredCount;
                 <div class="card mt fade-up" style="border-color:var(--warning)">
-                    <div class="bold mb">⚠️ هل أنت متأكد من التسليم؟</div>
-                    @if (unanswered > 0) { <p class="small" style="color:var(--danger)">لديك @unanswered سؤال بدون إجابة.</p> }
-                    <p class="small muted">لا يمكن إعادة الاختبار بعد التسليم.</p>
+                    <div class="bold mb">@L["ConfirmSubmit"]</div>
+                    @if (unanswered > 0) { <p class="small" style="color:var(--danger)">@L["Unanswered", unanswered]</p> }
+                    <p class="small muted">@L["NoRetake"]</p>
                     <div class="row">
-                        <button class="btn btn-success" disabled="@submitting" @onclick="Submit">نعم، سلّم الآن</button>
-                        <button class="btn btn-ghost" @onclick="() => confirmSubmit = false">إلغاء</button>
+                        <button class="btn btn-success" disabled="@submitting" @onclick="Submit">@L["SubmitNow"]</button>
+                        <button class="btn btn-ghost" @onclick="() => confirmSubmit = false">@L["Cancel"]</button>
                     </div>
                 </div>
             }
@@ -111,22 +112,22 @@ else if (phase == Phase.Taking)
 else if (phase == Phase.Done && attempt != null)
 {
     var pct = attempt.Percentage;
-    <div class="pg" style="max-width:880px" dir="rtl">
+    <div class="pg" style="max-width:880px">
         <div class="card fade-up" style="text-align:center">
             <div class="score-ring" style="--pct:@pct.ToString(System.Globalization.CultureInfo.InvariantCulture);--ring-color:@(pct >= 75 ? "var(--success)" : pct >= 50 ? "var(--warning)" : "var(--danger)")">
                 <div>@pct%</div>
             </div>
-            <h1 class="pg-title">@(pct >= 75 ? "أحسنت! 🎉" : pct >= 50 ? "جيد 👍" : "تحتاج لمراجعة 📚")</h1>
-            <p class="pg-sub">@quiz.Title</p>
+            <h1 class="pg-title">@(pct >= 75 ? L["ResultGreat"] : pct >= 50 ? L["ResultGood"] : L["ResultReview"])</h1>
+            <p class="pg-sub" dir="auto">@quiz.Title</p>
             <div class="kpi-grid mt" style="margin-bottom:0">
-                <div class="kpi kpi-green"><div class="kpi-icon">✅</div><div><div class="kpi-val">@attempt.Score</div><div class="kpi-lbl">إجابة صحيحة</div></div></div>
-                <div class="kpi kpi-red"><div class="kpi-icon">❌</div><div><div class="kpi-val">@(attempt.TotalQuestions - attempt.Score)</div><div class="kpi-lbl">إجابة خاطئة</div></div></div>
-                <div class="kpi kpi-blue"><div class="kpi-icon">⏱️</div><div><div class="kpi-val">@attempt.TimeSpentLabel</div><div class="kpi-lbl">الوقت المستغرق</div></div></div>
-                <div class="kpi kpi-purple"><div class="kpi-icon">👥</div><div><div class="kpi-val">@AppState.GetClassAverage(quiz.Id)%</div><div class="kpi-lbl">متوسط الصف</div></div></div>
+                <div class="kpi kpi-green"><div class="kpi-icon">✅</div><div><div class="kpi-val">@attempt.Score</div><div class="kpi-lbl">@L["KpiCorrect"]</div></div></div>
+                <div class="kpi kpi-red"><div class="kpi-icon">❌</div><div><div class="kpi-val">@(attempt.TotalQuestions - attempt.Score)</div><div class="kpi-lbl">@L["KpiWrong"]</div></div></div>
+                <div class="kpi kpi-blue"><div class="kpi-icon">⏱️</div><div><div class="kpi-val">@TimeSpent(attempt)</div><div class="kpi-lbl">@L["KpiTime"]</div></div></div>
+                <div class="kpi kpi-purple"><div class="kpi-icon">👥</div><div><div class="kpi-val">@AppState.GetClassAverage(quiz.Id)%</div><div class="kpi-lbl">@L["KpiClassAvg"]</div></div></div>
             </div>
         </div>
 
-        <h2 class="section-title mt">📋 مراجعة الإجابات</h2>
+        <h2 class="section-title mt">@L["ReviewAnswers"]</h2>
         <div class="dots mb">
             @for (int i = 0; i < quiz.Questions.Count; i++)
             {
@@ -138,22 +139,22 @@ else if (phase == Phase.Done && attempt != null)
             var qq = quiz.Questions[i];
             var mine = attempt.Answers.GetValueOrDefault(i);
             <div class="q-card">
-                <div class="q-num">سؤال @(i + 1) @(mine == qq.CorrectAnswer ? "✅" : "❌")</div>
-                <div class="q-text">@qq.Text</div>
+                <div class="q-num">@L["QuestionN", i + 1] @(mine == qq.CorrectAnswer ? "✅" : "❌")</div>
+                <div class="q-text" dir="auto">@qq.Text</div>
                 <div class="opts">
                     @foreach (var o in qq.Options)
                     {
                         <div class="opt @(o == qq.CorrectAnswer ? "correct" : o == mine ? "wrong" : "")">
-                            <span class="opt-mark">@(o == qq.CorrectAnswer ? "✓" : o == mine ? "✗" : "")</span>@o
+                            <span class="opt-mark">@(o == qq.CorrectAnswer ? "✓" : o == mine ? "✗" : "")</span><span dir="auto">@o</span>
                         </div>
                     }
                 </div>
-                @if (string.IsNullOrEmpty(mine)) { <div class="small muted" style="margin-top:8px">لم تتم الإجابة</div> }
+                @if (string.IsNullOrEmpty(mine)) { <div class="small muted" style="margin-top:8px">@L["NotAnswered"]</div> }
             </div>
         }
         <div class="row">
-            <a class="btn btn-ghost" href="/course/@quiz.CourseId">→ العودة للمادة</a>
-            <a class="btn btn-primary" href="/student/dashboard">📊 لوحتي</a>
+            <a class="btn btn-ghost" href="/course/@quiz.CourseId">@L["BackToCourse"]</a>
+            <a class="btn btn-primary" href="/student/dashboard">@L["MyDashboard"]</a>
         </div>
     </div>
 }
@@ -176,6 +177,10 @@ else if (phase == Phase.Done && attempt != null)
     private System.Threading.Timer? ticker;
 
     private const int AutoSaveSeconds = 30;
+
+    private string TimeSpent(QuizAttempt a) => a.TimeSpentMinutes < 1
+        ? L["TimeSeconds", (int)(a.SubmittedAt - a.StartedAt).TotalSeconds]
+        : L["TimeMinutes", Math.Round(a.TimeSpentMinutes, 1)];
 
     private int StudentId => AppState.CurrentUser?.Id ?? 0;
 

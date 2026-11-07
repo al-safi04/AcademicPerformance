@@ -3,22 +3,23 @@
 @rendermode InteractiveServer
 @inject AppState AppState
 @inject NavigationManager Nav
+@inject IStringLocalizer<StudentDashboard> L
 @implements IDisposable
 
-<PageTitle>@(QuizzesFirst ? "الاختبارات" : "لوحتي")</PageTitle>
+<PageTitle>@(QuizzesFirst ? L["TitleQuizzes"] : L["TitleDashboard"])</PageTitle>
 
 @if (AppState.CurrentUser?.Role != UserRole.Student)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>هذه الصفحة للطلاب فقط</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>@L["StudentsOnly"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else
 {
-    <div class="pg" dir="rtl">
+    <div class="pg">
         <div class="pg-head">
             <div class="pg-icon">@(QuizzesFirst ? "🧠" : "📊")</div>
             <div>
-                <h1 class="pg-title">@(QuizzesFirst ? "الاختبارات" : "لوحتي")</h1>
-                <p class="pg-sub">أهلاً، <b>@AppState.CurrentUser.Name</b> — @(QuizzesFirst ? "اختباراتك النشطة والقادمة" : "هذا ملخص أدائك")</p>
+                <h1 class="pg-title">@(QuizzesFirst ? L["TitleQuizzes"] : L["TitleDashboard"])</h1>
+                <p class="pg-sub">@L["Hello"] <b dir="auto">@AppState.CurrentUser.Name</b> — @(QuizzesFirst ? L["SubQuizzes"] : L["SubDashboard"])</p>
             </div>
         </div>
 
@@ -28,10 +29,10 @@ else
         }
 
         <div class="kpi-grid">
-            <div class="kpi kpi-blue"><div class="kpi-icon">📚</div><div><div class="kpi-val">@courses.Count</div><div class="kpi-lbl">مادة مسجّلة</div></div></div>
-            <div class="kpi kpi-purple"><div class="kpi-icon">📝</div><div><div class="kpi-val">@rows.Count</div><div class="kpi-lbl">إجمالي المحاولات</div></div></div>
-            <div class="kpi kpi-orange"><div class="kpi-icon">📈</div><div><div class="kpi-val">@(rows.Any() ? Math.Round(rows.Average(r => r.Attempt.Percentage), 1) : 0)%</div><div class="kpi-lbl">متوسط الدرجات</div></div></div>
-            <div class="kpi kpi-green"><div class="kpi-icon">🏆</div><div><div class="kpi-val">@(rows.Any() ? rows.Max(r => r.Attempt.Percentage) : 0)%</div><div class="kpi-lbl">أعلى درجة</div></div></div>
+            <div class="kpi kpi-blue"><div class="kpi-icon">📚</div><div><div class="kpi-val">@courses.Count</div><div class="kpi-lbl">@L["KpiCourses"]</div></div></div>
+            <div class="kpi kpi-purple"><div class="kpi-icon">📝</div><div><div class="kpi-val">@rows.Count</div><div class="kpi-lbl">@L["KpiAttempts"]</div></div></div>
+            <div class="kpi kpi-orange"><div class="kpi-icon">📈</div><div><div class="kpi-val">@(rows.Any() ? Math.Round(rows.Average(r => r.Attempt.Percentage), 1) : 0)%</div><div class="kpi-lbl">@L["KpiAverage"]</div></div></div>
+            <div class="kpi kpi-green"><div class="kpi-icon">🏆</div><div><div class="kpi-val">@(rows.Any() ? rows.Max(r => r.Attempt.Percentage) : 0)%</div><div class="kpi-lbl">@L["KpiBest"]</div></div></div>
         </div>
 
         @if (!QuizzesFirst)
@@ -41,12 +42,12 @@ else
 
         @if (!rows.Any())
         {
-            <div class="card empty"><span class="empty-icon">📝</span><p>لم تقدّم أي اختبار بعد</p></div>
+            <div class="card empty"><span class="empty-icon">📝</span><p>@L["NoAttempts"]</p></div>
         }
         else
         {
             <div class="card mb">
-                <h3 class="card-title mb">📈 الأداء عبر الزمن</h3>
+                <h3 class="card-title mb">@L["PerformanceOverTime"]</h3>
                 <div class="bar-chart">
                     @foreach (var r in rows)
                     {
@@ -60,33 +61,33 @@ else
                 <div class="bar-labels">
                     @foreach (var r in rows)
                     {
-                        <span @key="r.Attempt.Id" class="bar-lbl" title="@r.QuizTitle">@r.QuizTitle<br /><span class="ltr">@r.Attempt.SubmittedAt.ToString("MM/dd")</span></span>
+                        <span @key="r.Attempt.Id" class="bar-lbl" title="@r.QuizTitle"><span dir="auto">@r.QuizTitle</span><br /><span class="ltr">@r.Attempt.SubmittedAt.ToString("MM/dd")</span></span>
                     }
                 </div>
                 <div class="row small muted mt">
-                    <span><span class="legend-dot good"></span> 75% فأعلى</span>
+                    <span><span class="legend-dot good"></span> @L["LegendGood"]</span>
                     <span><span class="legend-dot mid"></span> 50–74%</span>
-                    <span><span class="legend-dot bad"></span> أقل من 50%</span>
+                    <span><span class="legend-dot bad"></span> @L["LegendBad"]</span>
                 </div>
             </div>
 
             <div class="card">
-                <h3 class="card-title mb">🕘 سجل الاختبارات</h3>
+                <h3 class="card-title mb">@L["History"]</h3>
                 <div class="table-wrap">
                     <table class="tbl">
-                        <thead><tr><th>الاختبار</th><th>المادة</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th><th>المدة</th><th></th></tr></thead>
+                        <thead><tr><th>@L["ColQuiz"]</th><th>@L["ColCourse"]</th><th>@L["ColScore"]</th><th>@L["ColPercent"]</th><th>@L["ColDate"]</th><th>@L["ColDuration"]</th><th></th></tr></thead>
                         <tbody>
                             @foreach (var r in rows.OrderByDescending(r => r.Attempt.SubmittedAt))
                             {
                                 var a = r.Attempt;
                                 <tr @key="r.Attempt.Id">
-                                    <td class="bold">@r.QuizTitle</td>
-                                    <td>@r.CourseTitle</td>
+                                    <td class="bold" dir="auto">@r.QuizTitle</td>
+                                    <td dir="auto">@r.CourseTitle</td>
                                     <td>@a.Score / @a.TotalQuestions</td>
                                     <td><span class="badge @UiFormat.ScoreBadge(a.Percentage)">@a.Percentage%</span></td>
                                     <td class="small">@UiFormat.Date(a.SubmittedAt)</td>
-                                    <td class="small">@a.TimeSpentLabel</td>
-                                    <td><a class="btn btn-ghost btn-sm" href="/quiz/@a.QuizId">📋 مراجعة</a></td>
+                                    <td class="small">@TimeSpent(a)</td>
+                                    <td><a class="btn btn-ghost btn-sm" href="/quiz/@a.QuizId">@L["Review"]</a></td>
                                 </tr>
                             }
                         </tbody>
@@ -106,15 +107,21 @@ else
     private System.Threading.Timer? ticker;
     private int ticks;
 
+    private string Status(Quiz q) => L[q.IsActive ? "StatusActive" : q.IsUpcoming ? "StatusUpcoming" : "StatusEnded"];
+
+    private string TimeSpent(QuizAttempt a) => a.TimeSpentMinutes < 1
+        ? L["TimeSeconds", (int)(a.SubmittedAt - a.StartedAt).TotalSeconds]
+        : L["TimeMinutes", Math.Round(a.TimeSpentMinutes, 1)];
+
     private bool QuizzesFirst => Nav.ToBaseRelativePath(Nav.Uri).StartsWith("student/quizzes", StringComparison.OrdinalIgnoreCase);
 
     private RenderFragment UpcomingSection => __builder =>
     {
         <div class="card mb">
-            <h3 class="card-title mb">⏳ الاختبارات النشطة والقادمة (@upcoming.Count)</h3>
+            <h3 class="card-title mb">@L["Upcoming", upcoming.Count]</h3>
             @if (!upcoming.Any())
             {
-                <div class="empty" style="padding:24px"><span class="empty-icon">🎉</span><span>لا توجد اختبارات نشطة أو قادمة</span></div>
+                <div class="empty" style="padding:24px"><span class="empty-icon">🎉</span><span>@L["NoUpcoming"]</span></div>
             }
             else
             {
@@ -123,14 +130,14 @@ else
                     {
                         <div @key="q.Id" class="upcoming-item @(q.IsActive ? "is-active" : "")">
                             <div style="flex:1;min-width:180px">
-                                <div class="row"><span class="bold">@q.Title</span><span class="badge @q.StatusClass">@q.StatusLabel</span></div>
-                                <div class="small muted">@(AppState.GetCourse(q.CourseId)?.Title) · ❓ @q.Questions.Count · ⏱️ @q.DurationMinutes د</div>
+                                <div class="row"><span class="bold" dir="auto">@q.Title</span><span class="badge @q.StatusClass">@Status(q)</span></div>
+                                <div class="small muted"><span dir="auto">@(AppState.GetCourse(q.CourseId)?.Title)</span> · ❓ @q.Questions.Count · @L["DurationShort", q.DurationMinutes]</div>
                             </div>
                             <div style="text-align:center;min-width:120px">
-                                <div class="small muted">@(q.IsActive ? "ينتهي خلال" : "يبدأ خلال")</div>
+                                <div class="small muted">@(q.IsActive ? L["EndsIn"] : L["StartsIn"])</div>
                                 <div class="countdown" style="color:@(q.IsActive ? "var(--success)" : "var(--warning)")">@UiFormat.Countdown((q.IsActive ? q.EndDate : q.StartDate) - DateTime.Now)</div>
                             </div>
-                            <a class="btn @(q.IsActive ? "btn-primary" : "btn-ghost") btn-sm" href="/quiz/@q.Id">@(q.IsActive ? "▶ ابدأ" : "🚪 قاعة الانتظار")</a>
+                            <a class="btn @(q.IsActive ? "btn-primary" : "btn-ghost") btn-sm" href="/quiz/@q.Id">@(q.IsActive ? L["Start"] : L["WaitingRoom"])</a>
                         </div>
                     }
                 </div>

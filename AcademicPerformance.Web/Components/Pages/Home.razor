@@ -2,13 +2,14 @@
 @rendermode InteractiveServer
 @inject AppState AppState
 @inject NavigationManager Nav
+@inject IStringLocalizer<Home> L
 @implements IDisposable
 
-<PageTitle>الرئيسية</PageTitle>
+<PageTitle>@L["PageTitle"]</PageTitle>
 
 @if (AppState.CurrentUser == null)
 {
-    <div>جاري التحويل...</div>
+    <div>@L["Redirecting"]</div>
 }
 else
 {
@@ -17,12 +18,12 @@ else
             <div class="hh-avatar">@AvatarIcon()</div>
             <div>
                 <h1 class="hh-title">@PageTitle()</h1>
-                <p class="hh-sub">أهلاً، <b>@AppState.CurrentUser.Name</b></p>
+                <p class="hh-sub">@L["Hello"] <b dir="auto">@AppState.CurrentUser.Name</b></p>
             </div>
             <div class="hh-stats">
-                <div class="hstat"><span class="hstat-n">@courses.Count</span><span class="hstat-l">مادة</span></div>
-                <div class="hstat"><span class="hstat-n">@courses.Sum(c => Summary(c.Id).Files)</span><span class="hstat-l">ملف</span></div>
-                <div class="hstat"><span class="hstat-n">@courses.Sum(c => Summary(c.Id).Quizzes)</span><span class="hstat-l">اختبار</span></div>
+                <div class="hstat"><span class="hstat-n">@courses.Count</span><span class="hstat-l">@L["StatCourses"]</span></div>
+                <div class="hstat"><span class="hstat-n">@courses.Sum(c => Summary(c.Id).Files)</span><span class="hstat-l">@L["StatFiles"]</span></div>
+                <div class="hstat"><span class="hstat-n">@courses.Sum(c => Summary(c.Id).Quizzes)</span><span class="hstat-l">@L["StatQuizzes"]</span></div>
             </div>
         </div>
 
@@ -30,10 +31,10 @@ else
         {
             <div class="empty-pg">
                 <span>📭</span>
-                <p>لا توجد مواد مسجّلة بعد</p>
+                <p>@L["NoCourses"]</p>
                 @if (AppState.CurrentUser.Role == UserRole.Admin)
                 {
-                    <a href="/admin" class="btn-go">اذهب للإدارة ←</a>
+                    <a href="/admin" class="btn-go">@L["GoToAdmin"]</a>
                 }
             </div>
         }
@@ -57,8 +58,8 @@ else
                             </div>
                             <div class="cc-body">
                                 <span class="cc-code">@c.Code</span>
-                                <h2 class="cc-title">@c.Title</h2>
-                                <p class="cc-inst">👤 @teacher</p>
+                                <h2 class="cc-title" dir="auto">@c.Title</h2>
+                                <p class="cc-inst">👤 <span dir="auto">@teacher</span></p>
                                 <div class="cc-stats">
                                     <span class="cstat">📄 @fc</span>
                                     <span class="cstat">🧠 @qc</span>
@@ -67,9 +68,9 @@ else
                                 </div>
                                 <div class="cc-footer">
                                     <span class="cc-badge @(AppState.CurrentUser.Role==UserRole.Teacher?"badge-t":"badge-s")">
-                                        @(AppState.CurrentUser.Role == UserRole.Teacher ? "إدارة المادة" : "ادخل المادة")
+                                        @(AppState.CurrentUser.Role == UserRole.Teacher ? L["ManageCourse"] : L["EnterCourse"])
                                     </span>
-                                    <span class="cc-arrow">←</span>
+                                    <span class="cc-arrow">@L["CardArrow"]</span>
                                 </div>
                             </div>
                         </div>
@@ -80,7 +81,7 @@ else
     </div>
 
     <style>
-        .hw { padding: clamp(16px, 4vw, 32px); max-width: 1300px; margin: 0 auto; direction: rtl; }
+        .hw { padding: clamp(16px, 4vw, 32px); max-width: 1300px; margin: 0 auto; }
         .hh { display: flex; align-items: center; gap: 16px; margin-bottom: 36px; padding-bottom: 24px; border-bottom: 2px solid var(--border); flex-wrap: wrap; }
         .hh-avatar { width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(135deg,#4facfe,#00c6ff); display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
         .hh-title  { font-size: 26px; font-weight: 800; color: var(--text); margin: 0 0 4px 0; }
@@ -113,6 +114,7 @@ else
         .badge-t   { background: var(--accent-soft); color: var(--accent); }
         .cc-arrow  { font-size: 18px; color: var(--border-strong); transition: all 0.15s; }
         .cc:hover .cc-arrow { color: var(--text-2); transform: translateX(-4px); }
+        [dir="ltr"] .cc:hover .cc-arrow { transform: translateX(4px); }
     </style>
 }
 
@@ -131,7 +133,7 @@ else
     }
 
     private string PageTitle() => AppState.CurrentUser?.Role switch
-    { UserRole.Student=>"مقرراتي الدراسية", UserRole.Teacher=>"موادي التدريسية", _=>"لوحة الإدارة" };
+    { UserRole.Student=>L["TitleStudent"], UserRole.Teacher=>L["TitleTeacher"], _=>L["TitleAdmin"] };
 
     private string AvatarIcon() => AppState.CurrentUser?.Role switch
     { UserRole.Student=>"🎓", UserRole.Teacher=>"👨‍🏫", _=>"⚙️" };

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Announcements</value>
+  </data>
+  <data name="LoginRequired" xml:space="preserve">
+    <value>Sign in to view announcements</value>
+  </data>
+  <data name="SubPost" xml:space="preserve">
+    <value>Post announcements to the students of your courses</value>
+  </data>
+  <data name="SubRead" xml:space="preserve">
+    <value>Latest announcements from your courses</value>
+  </data>
+  <data name="AllCourses" xml:space="preserve">
+    <value>All courses</value>
+  </data>
+  <data name="NewAnnouncement" xml:space="preserve">
+    <value>✍️ New announcement</value>
+  </data>
+  <data name="Course" xml:space="preserve">
+    <value>Course</value>
+  </data>
+  <data name="ChooseCourse" xml:space="preserve">
+    <value>— Choose a course —</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Content" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="Important" xml:space="preserve">
+    <value>🔴 Important announcement</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>📢 Publish announcement</value>
+  </data>
+  <data name="NoAnnouncements" xml:space="preserve">
+    <value>No announcements</value>
+  </data>
+  <data name="ImportantBadge" xml:space="preserve">
+    <value>🔴 Important</value>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Confirm delete</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ErrChooseCourse" xml:space="preserve">
+    <value>Choose a course</value>
+  </data>
+  <data name="ErrTitle" xml:space="preserve">
+    <value>Enter the announcement title</value>
+  </data>
+  <data name="ErrContent" xml:space="preserve">
+    <value>Enter the announcement content</value>
+  </data>
+</root>

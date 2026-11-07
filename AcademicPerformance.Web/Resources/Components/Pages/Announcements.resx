@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>الإعلانات</value>
+  </data>
+  <data name="LoginRequired" xml:space="preserve">
+    <value>سجّل الدخول لعرض الإعلانات</value>
+  </data>
+  <data name="SubPost" xml:space="preserve">
+    <value>انشر إعلانات لطلاب موادك</value>
+  </data>
+  <data name="SubRead" xml:space="preserve">
+    <value>آخر إعلانات موادك</value>
+  </data>
+  <data name="AllCourses" xml:space="preserve">
+    <value>كل المواد</value>
+  </data>
+  <data name="NewAnnouncement" xml:space="preserve">
+    <value>✍️ إعلان جديد</value>
+  </data>
+  <data name="Course" xml:space="preserve">
+    <value>المادة</value>
+  </data>
+  <data name="ChooseCourse" xml:space="preserve">
+    <value>— اختر المادة —</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Content" xml:space="preserve">
+    <value>المحتوى</value>
+  </data>
+  <data name="Important" xml:space="preserve">
+    <value>🔴 إعلان مهم</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>📢 نشر الإعلان</value>
+  </data>
+  <data name="NoAnnouncements" xml:space="preserve">
+    <value>لا توجد إعلانات</value>
+  </data>
+  <data name="ImportantBadge" xml:space="preserve">
+    <value>🔴 مهم</value>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>تأكيد الحذف</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="ErrChooseCourse" xml:space="preserve">
+    <value>اختر المادة</value>
+  </data>
+  <data name="ErrTitle" xml:space="preserve">
+    <value>أدخل عنوان الإعلان</value>
+  </data>
+  <data name="ErrContent" xml:space="preserve">
+    <value>أدخل محتوى الإعلان</value>
+  </data>
+</root>

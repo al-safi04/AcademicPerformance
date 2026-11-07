@@ -32,7 +32,11 @@ public class LocalizationTests
         {
             "AcademicPerformance.Web.Resources.Components.Layout.NavMenu",
             "AcademicPerformance.Web.Resources.Components.Layout.MainLayout",
-            "AcademicPerformance.Web.Resources.Components.Pages.Login"
+            "AcademicPerformance.Web.Resources.Components.Pages.Login",
+            "AcademicPerformance.Web.Resources.Components.Pages.Home",
+            "AcademicPerformance.Web.Resources.Components.Pages.StudentDashboard",
+            "AcademicPerformance.Web.Resources.Components.Pages.TakeQuiz",
+            "AcademicPerformance.Web.Resources.Components.Pages.Announcements"
         });
     }
 

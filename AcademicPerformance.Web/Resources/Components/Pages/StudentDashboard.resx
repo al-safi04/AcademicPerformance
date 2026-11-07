@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TitleDashboard" xml:space="preserve">
+    <value>لوحتي</value>
+  </data>
+  <data name="TitleQuizzes" xml:space="preserve">
+    <value>الاختبارات</value>
+  </data>
+  <data name="StudentsOnly" xml:space="preserve">
+    <value>هذه الصفحة للطلاب فقط</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← الرئيسية</value>
+  </data>
+  <data name="Hello" xml:space="preserve">
+    <value>أهلاً،</value>
+  </data>
+  <data name="SubQuizzes" xml:space="preserve">
+    <value>اختباراتك النشطة والقادمة</value>
+  </data>
+  <data name="SubDashboard" xml:space="preserve">
+    <value>هذا ملخص أدائك</value>
+  </data>
+  <data name="KpiCourses" xml:space="preserve">
+    <value>مادة مسجّلة</value>
+  </data>
+  <data name="KpiAttempts" xml:space="preserve">
+    <value>إجمالي المحاولات</value>
+  </data>
+  <data name="KpiAverage" xml:space="preserve">
+    <value>متوسط الدرجات</value>
+  </data>
+  <data name="KpiBest" xml:space="preserve">
+    <value>أعلى درجة</value>
+  </data>
+  <data name="NoAttempts" xml:space="preserve">
+    <value>لم تقدّم أي اختبار بعد</value>
+  </data>
+  <data name="PerformanceOverTime" xml:space="preserve">
+    <value>📈 الأداء عبر الزمن</value>
+  </data>
+  <data name="LegendGood" xml:space="preserve">
+    <value>75% فأعلى</value>
+  </data>
+  <data name="LegendBad" xml:space="preserve">
+    <value>أقل من 50%</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>🕘 سجل الاختبارات</value>
+  </data>
+  <data name="ColQuiz" xml:space="preserve">
+    <value>الاختبار</value>
+  </data>
+  <data name="ColCourse" xml:space="preserve">
+    <value>المادة</value>
+  </data>
+  <data name="ColScore" xml:space="preserve">
+    <value>الدرجة</value>
+  </data>
+  <data name="ColPercent" xml:space="preserve">
+    <value>النسبة</value>
+  </data>
+  <data name="ColDate" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="ColDuration" xml:space="preserve">
+    <value>المدة</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>📋 مراجعة</value>
+  </data>
+  <data name="Upcoming" xml:space="preserve">
+    <value>⏳ الاختبارات النشطة والقادمة ({0})</value>
+  </data>
+  <data name="NoUpcoming" xml:space="preserve">
+    <value>لا توجد اختبارات نشطة أو قادمة</value>
+  </data>
+  <data name="DurationShort" xml:space="preserve">
+    <value>⏱️ {0} د</value>
+  </data>
+  <data name="EndsIn" xml:space="preserve">
+    <value>ينتهي خلال</value>
+  </data>
+  <data name="StartsIn" xml:space="preserve">
+    <value>يبدأ خلال</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>▶ ابدأ</value>
+  </data>
+  <data name="WaitingRoom" xml:space="preserve">
+    <value>🚪 قاعة الانتظار</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>نشط الآن</value>
+  </data>
+  <data name="StatusUpcoming" xml:space="preserve">
+    <value>قادم</value>
+  </data>
+  <data name="StatusEnded" xml:space="preserve">
+    <value>انتهى</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0}ث</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+</root>

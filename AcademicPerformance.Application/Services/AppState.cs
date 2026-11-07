@@ -456,13 +456,13 @@ public class AppState
     public bool SubmitAttempt(QuizAttempt a)
     {
         ArgumentNullException.ThrowIfNull(a);
-        if (CurrentUser?.Role != UserRole.Student || CurrentUser.Id != a.StudentId) return Fail("لا يمكن تسليم هذا الاختبار");
+        if (CurrentUser?.Role != UserRole.Student || CurrentUser.Id != a.StudentId) return Fail(T("لا يمكن تسليم هذا الاختبار", "This quiz can't be submitted"));
         var quiz = GetQuiz(a.QuizId);
-        if (quiz == null) return Fail("الاختبار غير موجود");
-        if (!IsEnrolled(a.StudentId, quiz.CourseId)) return Fail("لست مسجّلاً في هذه المادة");
+        if (quiz == null) return Fail(T("الاختبار غير موجود", "Quiz not found"));
+        if (!IsEnrolled(a.StudentId, quiz.CourseId)) return Fail(T("لست مسجّلاً في هذه المادة", "You are not enrolled in this course"));
         var now = DateTime.Now;
-        if (now < quiz.StartDate) return Fail("انتهت فترة الاختبار");
-        if (HasAttempted(a.QuizId, a.StudentId)) return Fail("تم تسليم هذا الاختبار مسبقاً");
+        if (now < quiz.StartDate) return Fail(T("انتهت فترة الاختبار", "The quiz is not open"));
+        if (HasAttempted(a.QuizId, a.StudentId)) return Fail(T("تم تسليم هذا الاختبار مسبقاً", "This quiz has already been submitted"));
 
         // The server-side draft holds the real start time, so a caller can't claim a later start to gain time.
         bool hasDraft = _drafts.TryGetValue((a.QuizId, a.StudentId), out var draft);
@@ -473,7 +473,9 @@ public class AppState
         if (late)
         {
             // Without a server draft there is no trustworthy start time or answer set to grade.
-            if (!hasDraft) return Fail(now > quiz.EndDate + SubmitGrace ? "انتهت فترة الاختبار" : "انتهى وقت محاولتك — لم يُقبل التسليم");
+            if (!hasDraft) return Fail(now > quiz.EndDate + SubmitGrace
+                ? T("انتهت فترة الاختبار", "The quiz window has closed")
+                : T("انتهى وقت محاولتك — لم يُقبل التسليم", "Your attempt time is over — the submission was not accepted"));
             a.Answers = new(draft!.Answers);   // ignore whatever the late request carries
         }
 
@@ -482,11 +484,13 @@ public class AppState
         a.Score = ScoreAnswers(quiz, a.Answers);
         a.SubmittedAt = now;
 
-        if (!TrySave(() => _attempts.Add(a), "تعذّر حفظ إجاباتك — لم يتم التسليم، حاول مرة أخرى")) return false;
+        if (!TrySave(() => _attempts.Add(a), T("تعذّر حفظ إجاباتك — لم يتم التسليم، حاول مرة أخرى",
+                "Your answers could not be saved — the quiz was not submitted, please try again"))) return false;
         Notify(late
             ? T($"انتهى الوقت، وتم تسليم إجاباتك المحفوظة ✓ نتيجتك: {a.Score}/{a.TotalQuestions}",
                 $"Time is up — your saved answers were submitted ✓ Score: {a.Score}/{a.TotalQuestions}")
-            : $"تم تسليم الاختبار ✓ نتيجتك: {a.Score}/{a.TotalQuestions}");
+            : T($"تم تسليم الاختبار ✓ نتيجتك: {a.Score}/{a.TotalQuestions}",
+                $"Quiz submitted ✓ Score: {a.Score}/{a.TotalQuestions}"));
         Notify_State();
         return true;
     }
