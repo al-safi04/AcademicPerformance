@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Welcome" xml:space="preserve">
+    <value>Welcome, {0}! 👋</value>
+  </data>
+  <data name="CourseAdminOnly" xml:space="preserve">
+    <value>Only the admin can add courses</value>
+  </data>
+  <data name="CourseTitleRequired" xml:space="preserve">
+    <value>The course name is required (up to 200 characters)</value>
+  </data>
+  <data name="CourseCodeRequired" xml:space="preserve">
+    <value>The course code is required (up to 20 characters)</value>
+  </data>
+  <data name="CourseTeacherInvalid" xml:space="preserve">
+    <value>Choose a valid teacher for the course</value>
+  </data>
+  <data name="CourseCodeExists" xml:space="preserve">
+    <value>This course code is already in use</value>
+  </data>
+  <data name="CourseSaveFailed" xml:space="preserve">
+    <value>Could not save the course</value>
+  </data>
+  <data name="CourseAdded" xml:space="preserve">
+    <value>Course added: {0}</value>
+  </data>
+  <data name="UploadNameMissing" xml:space="preserve">
+    <value>File name is missing.</value>
+  </data>
+  <data name="UploadNameTooLong" xml:space="preserve">
+    <value>File name is too long.</value>
+  </data>
+  <data name="UploadTypeNotAllowed" xml:space="preserve">
+    <value>"{0}": file type not allowed. Allowed types: PDF, PPTX, DOCX.</value>
+  </data>
+  <data name="UploadEmpty" xml:space="preserve">
+    <value>"{0}": the file is empty.</value>
+  </data>
+  <data name="UploadTooLarge" xml:space="preserve">
+    <value>"{0}": larger than {1} MB.</value>
+  </data>
+  <data name="UploadUnsafeArchive" xml:space="preserve">
+    <value>"{0}": the file expands to an unsafe size when unpacked and can't be accepted.</value>
+  </data>
+  <data name="UploadMismatch" xml:space="preserve">
+    <value>"{0}": the content does not match the extension — not a valid {1} file.</value>
+  </data>
+  <data name="UploadNoPermission" xml:space="preserve">
+    <value>You do not have permission to upload files to this course</value>
+  </data>
+  <data name="DescriptionTooLong" xml:space="preserve">
+    <value>The description must be 1000 characters or fewer</value>
+  </data>
+  <data name="UploadUnreadable" xml:space="preserve">
+    <value>"{0}": could not read the file's content; it may be corrupt.</value>
+  </data>
+  <data name="FileSaveFailed" xml:space="preserve">
+    <value>Could not save the file "{0}"</value>
+  </data>
+  <data name="FileUploaded" xml:space="preserve">
+    <value>Uploaded: {0}</value>
+  </data>
+  <data name="FileDeleteNoPermission" xml:space="preserve">
+    <value>You do not have permission to delete files in this course</value>
+  </data>
+  <data name="FileNotFound" xml:space="preserve">
+    <value>The file is not in this course</value>
+  </data>
+  <data name="FileDeleteFailed" xml:space="preserve">
+    <value>Could not delete the file</value>
+  </data>
+  <data name="FileDeleted" xml:space="preserve">
+    <value>File deleted</value>
+  </data>
+  <data name="QuizTitleRequired" xml:space="preserve">
+    <value>Enter the quiz title</value>
+  </data>
+  <data name="QuizTitleTooLong" xml:space="preserve">
+    <value>The quiz title must be 200 characters or fewer</value>
+  </data>
+  <data name="QuizEndBeforeStart" xml:space="preserve">
+    <value>The end time must be after the start time</value>
+  </data>
+  <data name="QuizDurationRange" xml:space="preserve">
+    <value>The duration must be between 1 and 600 minutes</value>
+  </data>
+  <data name="QuizQuestionCountRange" xml:space="preserve">
+    <value>A quiz needs between 1 and 100 questions</value>
+  </data>
+  <data name="QuizQuestionTextMissing" xml:space="preserve">
+    <value>Question {0}: enter the question text</value>
+  </data>
+  <data name="QuizQuestionOptionsMin" xml:space="preserve">
+    <value>Question {0}: at least two options are needed</value>
+  </data>
+  <data name="QuizQuestionOptionsDuplicate" xml:space="preserve">
+    <value>Question {0}: the options are duplicated</value>
+  </data>
+  <data name="QuizQuestionCorrectMissing" xml:space="preserve">
+    <value>Question {0}: the correct answer is not one of the options</value>
+  </data>
+  <data name="QuizCreateNoPermission" xml:space="preserve">
+    <value>You do not have permission to create a quiz in this course</value>
+  </data>
+  <data name="QuizSaveFailed" xml:space="preserve">
+    <value>Could not save the quiz</value>
+  </data>
+  <data name="QuizCreated" xml:space="preserve">
+    <value>Quiz created: {0}</value>
+  </data>
+  <data name="QuizNotFound" xml:space="preserve">
+    <value>Quiz not found</value>
+  </data>
+  <data name="QuizDeleteNoPermission" xml:space="preserve">
+    <value>You do not have permission to delete this quiz</value>
+  </data>
+  <data name="QuizDeleteFailed" xml:space="preserve">
+    <value>Could not delete the quiz</value>
+  </data>
+  <data name="QuizDeleted" xml:space="preserve">
+    <value>Quiz deleted</value>
+  </data>
+  <data name="QuizEditNoPermission" xml:space="preserve">
+    <value>You do not have permission to edit this quiz</value>
+  </data>
+  <data name="QuizUpdateFailed" xml:space="preserve">
+    <value>Could not update the quiz</value>
+  </data>
+  <data name="ResultsPublished" xml:space="preserve">
+    <value>Results published: {0} ✅</value>
+  </data>
+  <data name="ResultsHidden" xml:space="preserve">
+    <value>Results hidden: {0}</value>
+  </data>
+  <data name="SubmitNotAllowed" xml:space="preserve">
+    <value>This quiz can't be submitted</value>
+  </data>
+  <data name="SubmitNotEnrolled" xml:space="preserve">
+    <value>You are not enrolled in this course</value>
+  </data>
+  <data name="SubmitNotStarted" xml:space="preserve">
+    <value>The quiz has not started yet</value>
+  </data>
+  <data name="SubmitAlreadyDone" xml:space="preserve">
+    <value>This quiz has already been submitted</value>
+  </data>
+  <data name="SubmitWindowClosed" xml:space="preserve">
+    <value>The quiz window has closed</value>
+  </data>
+  <data name="SubmitAttemptOver" xml:space="preserve">
+    <value>Your attempt time is over — the submission was not accepted</value>
+  </data>
+  <data name="SubmitSaveFailed" xml:space="preserve">
+    <value>Your answers could not be saved — the quiz was not submitted, please try again</value>
+  </data>
+  <data name="SubmittedLate" xml:space="preserve">
+    <value>Time is up — your saved answers were submitted ✓ Score: {0}/{1}</value>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>Quiz submitted ✓ Score: {0}/{1}</value>
+  </data>
+  <data name="UserAdminOnly" xml:space="preserve">
+    <value>Only the admin can add users</value>
+  </data>
+  <data name="UserNameRequired" xml:space="preserve">
+    <value>The name is required (up to 200 characters)</value>
+  </data>
+  <data name="UsernameInvalid" xml:space="preserve">
+    <value>The username is required, without spaces, up to 100 characters</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>The password must be at least {0} characters</value>
+  </data>
+  <data name="RoleInvalid" xml:space="preserve">
+    <value>Invalid role</value>
+  </data>
+  <data name="UsernameExists" xml:space="preserve">
+    <value>This username already exists</value>
+  </data>
+  <data name="UserSaveFailed" xml:space="preserve">
+    <value>Could not save the user</value>
+  </data>
+  <data name="UserAdded" xml:space="preserve">
+    <value>User added: {0}</value>
+  </data>
+  <data name="UserDeleteAdminOnly" xml:space="preserve">
+    <value>Only the admin can delete users</value>
+  </data>
+  <data name="UserDeleteSelf" xml:space="preserve">
+    <value>You cannot delete your own account</value>
+  </data>
+  <data name="UserDeleteFailed" xml:space="preserve">
+    <value>Could not delete the user</value>
+  </data>
+  <data name="UserDeleted" xml:space="preserve">
+    <value>User deleted</value>
+  </data>
+  <data name="EnrollAdminOnly" xml:space="preserve">
+    <value>Only the admin can manage enrollment</value>
+  </data>
+  <data name="EnrollInvalid" xml:space="preserve">
+    <value>Invalid student or course</value>
+  </data>
+  <data name="UnenrollFailed" xml:space="preserve">
+    <value>Could not remove the enrollment</value>
+  </data>
+  <data name="EnrollFailed" xml:space="preserve">
+    <value>Could not enroll the student</value>
+  </data>
+  <data name="AnnouncementNoPermission" xml:space="preserve">
+    <value>You do not have permission to post in this course</value>
+  </data>
+  <data name="AnnouncementTitleRequired" xml:space="preserve">
+    <value>The announcement title is required (up to 200 characters)</value>
+  </data>
+  <data name="AnnouncementContentRequired" xml:space="preserve">
+    <value>The announcement content is required (up to 4000 characters)</value>
+  </data>
+  <data name="AnnouncementSaveFailed" xml:space="preserve">
+    <value>Could not post the announcement</value>
+  </data>
+  <data name="AnnouncementPosted" xml:space="preserve">
+    <value>Announcement posted: {0} 📢</value>
+  </data>
+  <data name="AnnouncementDeleteNoPermission" xml:space="preserve">
+    <value>You do not have permission to delete this announcement</value>
+  </data>
+  <data name="AnnouncementDeleteFailed" xml:space="preserve">
+    <value>Could not delete the announcement</value>
+  </data>
+  <data name="AnnouncementDeleted" xml:space="preserve">
+    <value>Announcement deleted</value>
+  </data>
+  <data name="SectionAdminOnly" xml:space="preserve">
+    <value>Only the admin can manage sections</value>
+  </data>
+  <data name="SectionCourseRequired" xml:space="preserve">
+    <value>Choose the course</value>
+  </data>
+  <data name="SectionTeacherInvalid" xml:space="preserve">
+    <value>Choose a valid teacher</value>
+  </data>
+  <data name="SectionNumberRange" xml:space="preserve">
+    <value>The section number must be between 1 and 99</value>
+  </data>
+  <data name="SectionYearFormat" xml:space="preserve">
+    <value>The academic year must look like 2026/2027</value>
+  </data>
+  <data name="SectionNameTooLong" xml:space="preserve">
+    <value>The section name is too long</value>
+  </data>
+  <data name="SectionExists" xml:space="preserve">
+    <value>Section {0} already exists for this year</value>
+  </data>
+  <data name="SectionSaveFailed" xml:space="preserve">
+    <value>Could not save the section</value>
+  </data>
+  <data name="SectionAdded" xml:space="preserve">
+    <value>Section {0} added</value>
+  </data>
+  <data name="SectionDeleteFailed" xml:space="preserve">
+    <value>Could not delete the section</value>
+  </data>
+  <data name="SectionDeleted" xml:space="preserve">
+    <value>Section deleted</value>
+  </data>
+  <data name="SectionEnrollInvalid" xml:space="preserve">
+    <value>Invalid student or section</value>
+  </data>
+  <data name="SectionUpdateFailed" xml:space="preserve">
+    <value>Could not update the section</value>
+  </data>
+</root>

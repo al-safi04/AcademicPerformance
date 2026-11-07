@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>لوحة الإدارة</value>
+  </data>
+  <data name="AdminOnly" xml:space="preserve">
+    <value>هذه الصفحة للمدير فقط</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← الرئيسية</value>
+  </data>
+  <data name="Subtitle" xml:space="preserve">
+    <value>إدارة المستخدمين والمواد والتسجيل</value>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>📊 نظرة عامة</value>
+  </data>
+  <data name="KpiStudents" xml:space="preserve">
+    <value>طالب</value>
+  </data>
+  <data name="KpiTeachers" xml:space="preserve">
+    <value>معلم</value>
+  </data>
+  <data name="KpiCourses" xml:space="preserve">
+    <value>مادة</value>
+  </data>
+  <data name="KpiQuizzes" xml:space="preserve">
+    <value>اختبار</value>
+  </data>
+  <data name="KpiEnrollments" xml:space="preserve">
+    <value>تسجيل</value>
+  </data>
+  <data name="CourseSummary" xml:space="preserve">
+    <value>📚 ملخص المواد</value>
+  </data>
+  <data name="NoCourses" xml:space="preserve">
+    <value>لا توجد مواد</value>
+  </data>
+  <data name="ColCourse" xml:space="preserve">
+    <value>المادة</value>
+  </data>
+  <data name="ColCode" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="ColTeacher" xml:space="preserve">
+    <value>المعلم</value>
+  </data>
+  <data name="ColStudents" xml:space="preserve">
+    <value>الطلاب</value>
+  </data>
+  <data name="ColFiles" xml:space="preserve">
+    <value>الملفات</value>
+  </data>
+  <data name="ColQuizzes" xml:space="preserve">
+    <value>الاختبارات</value>
+  </data>
+  <data name="ColAverage" xml:space="preserve">
+    <value>متوسط الدرجات</value>
+  </data>
+  <data name="TabUsers" xml:space="preserve">
+    <value>👥 المستخدمون</value>
+  </data>
+  <data name="AddUser" xml:space="preserve">
+    <value>➕ إضافة مستخدم</value>
+  </data>
+  <data name="FullName" xml:space="preserve">
+    <value>الاسم الكامل</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="RoleStudent" xml:space="preserve">
+    <value>طالب</value>
+  </data>
+  <data name="RoleTeacher" xml:space="preserve">
+    <value>معلم</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>مدير</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="UserList" xml:space="preserve">
+    <value>قائمة المستخدمين ({0})</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>🔎 بحث</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="FilterStudents" xml:space="preserve">
+    <value>طلاب</value>
+  </data>
+  <data name="FilterTeachers" xml:space="preserve">
+    <value>معلمون</value>
+  </data>
+  <data name="FilterAdmins" xml:space="preserve">
+    <value>مدراء</value>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="ColUsername" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="ColRole" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="ColCreated" xml:space="preserve">
+    <value>تاريخ الإنشاء</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>أنت</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>تأكيد</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="TabCourses" xml:space="preserve">
+    <value>📚 المواد</value>
+  </data>
+  <data name="AddCourse" xml:space="preserve">
+    <value>➕ إضافة مادة</value>
+  </data>
+  <data name="CourseName" xml:space="preserve">
+    <value>اسم المادة</value>
+  </data>
+  <data name="CourseCode" xml:space="preserve">
+    <value>رمز المادة</value>
+  </data>
+  <data name="Teacher" xml:space="preserve">
+    <value>المعلم</value>
+  </data>
+  <data name="PickTeacher" xml:space="preserve">
+    <value>— اختر معلماً —</value>
+  </data>
+  <data name="Icon" xml:space="preserve">
+    <value>الأيقونة</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>اللون</value>
+  </data>
+  <data name="AddCourseButton" xml:space="preserve">
+    <value>إضافة المادة</value>
+  </data>
+  <data name="TabEnrollment" xml:space="preserve">
+    <value>🔗 التسجيل</value>
+  </data>
+  <data name="EnrollmentMatrix" xml:space="preserve">
+    <value>مصفوفة تسجيل الطلاب في المواد</value>
+  </data>
+  <data name="SearchStudent" xml:space="preserve">
+    <value>🔎 بحث عن طالب</value>
+  </data>
+  <data name="AddStudentsCoursesFirst" xml:space="preserve">
+    <value>أضف طلاباً ومواد أولاً</value>
+  </data>
+  <data name="ColStudent" xml:space="preserve">
+    <value>الطالب</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>المجموع</value>
+  </data>
+  <data name="TabSections" xml:space="preserve">
+    <value>🏫 الشُّعب</value>
+  </data>
+  <data name="AddSection" xml:space="preserve">
+    <value>➕ إضافة شعبة</value>
+  </data>
+  <data name="Course" xml:space="preserve">
+    <value>المادة</value>
+  </data>
+  <data name="PickCourse" xml:space="preserve">
+    <value>— اختر المادة —</value>
+  </data>
+  <data name="PickTeacherShort" xml:space="preserve">
+    <value>— اختر المعلم —</value>
+  </data>
+  <data name="SectionNumber" xml:space="preserve">
+    <value>رقم الشعبة</value>
+  </data>
+  <data name="AcademicYear" xml:space="preserve">
+    <value>العام الأكاديمي</value>
+  </data>
+  <data name="SectionName" xml:space="preserve">
+    <value>اسم الشعبة (اختياري)</value>
+  </data>
+  <data name="SectionNamePlaceholder" xml:space="preserve">
+    <value>مثال: شعبة الصباح</value>
+  </data>
+  <data name="AddSectionButton" xml:space="preserve">
+    <value>إضافة الشعبة</value>
+  </data>
+  <data name="CurrentSections" xml:space="preserve">
+    <value>📋 الشُّعب الحالية ({0})</value>
+  </data>
+  <data name="NoSections" xml:space="preserve">
+    <value>لا توجد شُعب بعد</value>
+  </data>
+  <data name="ColSection" xml:space="preserve">
+    <value>الشعبة</value>
+  </data>
+  <data name="ColYear" xml:space="preserve">
+    <value>العام</value>
+  </data>
+  <data name="StudentDistribution" xml:space="preserve">
+    <value>👥 توزيع الطلاب على الشُّعب</value>
+  </data>
+  <data name="PickCourseToShow" xml:space="preserve">
+    <value>اختر مادة لعرض طلابها</value>
+  </data>
+  <data name="CreateSectionFirst" xml:space="preserve">
+    <value>أنشئ شعبة لهذه المادة أولاً</value>
+  </data>
+  <data name="ColEnrolledInCourse" xml:space="preserve">
+    <value>التسجيل في المادة</value>
+  </data>
+  <data name="Enrolled" xml:space="preserve">
+    <value>✅ مسجّل</value>
+  </data>
+  <data name="NoSectionOption" xml:space="preserve">
+    <value>— بدون شعبة —</value>
+  </data>
+  <data name="SectionN" xml:space="preserve">
+    <value>شعبة {0}</value>
+  </data>
+  <data name="SectionHint" xml:space="preserve">
+    <value>اختيار شعبة لطالب غير مسجّل في المادة يسجّله فيها تلقائياً. يمكن للطالب الانتماء لشعبة واحدة فقط في كل مادة.</value>
+  </data>
+  <data name="ErrChooseCourse" xml:space="preserve">
+    <value>اختر المادة</value>
+  </data>
+  <data name="ErrChooseTeacher" xml:space="preserve">
+    <value>اختر المعلم</value>
+  </data>
+  <data name="ErrSectionNumber" xml:space="preserve">
+    <value>رقم الشعبة يجب أن يكون 1 أو أكثر</value>
+  </data>
+  <data name="ErrAcademicYear" xml:space="preserve">
+    <value>العام الأكاديمي بالصيغة 2026/2027</value>
+  </data>
+  <data name="ErrAllFieldsRequired" xml:space="preserve">
+    <value>جميع الحقول مطلوبة</value>
+  </data>
+  <data name="ErrUsernameSpaces" xml:space="preserve">
+    <value>اسم المستخدم لا يجب أن يحتوي على مسافات</value>
+  </data>
+  <data name="ErrPasswordTooShort" xml:space="preserve">
+    <value>كلمة المرور {0} أحرف على الأقل</value>
+  </data>
+  <data name="ErrUsernameExists" xml:space="preserve">
+    <value>اسم المستخدم موجود مسبقاً</value>
+  </data>
+  <data name="ErrCourseNameCode" xml:space="preserve">
+    <value>اسم المادة ورمزها مطلوبان</value>
+  </data>
+  <data name="ErrCourseTeacher" xml:space="preserve">
+    <value>اختر معلماً للمادة</value>
+  </data>
+  <data name="ErrCourseCodeExists" xml:space="preserve">
+    <value>رمز المادة مستخدم مسبقاً</value>
+  </data>
+</root>

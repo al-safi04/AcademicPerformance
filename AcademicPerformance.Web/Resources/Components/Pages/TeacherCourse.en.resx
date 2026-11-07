@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Manage: {0}</value>
+  </data>
+  <data name="PageTitleFallback" xml:space="preserve">
+    <value>Course</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Course not found, or you are not allowed to manage it</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← Home</value>
+  </data>
+  <data name="BackToCourses" xml:space="preserve">
+    <value>← My courses</value>
+  </data>
+  <data name="BannerStats" xml:space="preserve">
+    <value>👥 {0} students · 📄 {1} files · 🧠 {2} quizzes</value>
+  </data>
+  <data name="AiAnalytics" xml:space="preserve">
+    <value>🤖 AI analytics</value>
+  </data>
+  <data name="TabFiles" xml:space="preserve">
+    <value>📁 Files</value>
+  </data>
+  <data name="UploadFiles" xml:space="preserve">
+    <value>⬆️ Upload files</value>
+  </data>
+  <data name="DropHint" xml:space="preserve">
+    <value>Drag files here or click to choose</value>
+  </data>
+  <data name="DropTypes" xml:space="preserve">
+    <value>PDF · PPTX · DOCX — up to 10 MB per file</value>
+  </data>
+  <data name="DescLabel" xml:space="preserve">
+    <value>Description (optional)</value>
+  </data>
+  <data name="DescPlaceholder" xml:space="preserve">
+    <value>A short description shown to students</value>
+  </data>
+  <data name="Uploading" xml:space="preserve">
+    <value>⏳ Uploading...</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="UploadCount" xml:space="preserve">
+    <value>Upload ({0})</value>
+  </data>
+  <data name="CourseFiles" xml:space="preserve">
+    <value>📚 Course files ({0})</value>
+  </data>
+  <data name="NoFiles" xml:space="preserve">
+    <value>No files uploaded yet</value>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Confirm delete</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="FileSaveFailed" xml:space="preserve">
+    <value>Could not save the file</value>
+  </data>
+  <data name="FileReadFailed" xml:space="preserve">
+    <value>Could not read the file: {0}</value>
+  </data>
+  <data name="TabQuizzes" xml:space="preserve">
+    <value>🧠 Quizzes</value>
+  </data>
+  <data name="CourseQuizzes" xml:space="preserve">
+    <value>Course quizzes</value>
+  </data>
+  <data name="NewQuiz" xml:space="preserve">
+    <value>➕ New quiz</value>
+  </data>
+  <data name="NoQuizzes" xml:space="preserve">
+    <value>No quizzes yet</value>
+  </data>
+  <data name="QuizMeta" xml:space="preserve">
+    <value>❓ {0} questions · ⏱️ {1} min · 📅 {2} → {3}</value>
+  </data>
+  <data name="Submissions" xml:space="preserve">
+    <value>👥 {0} / {1} submitted</value>
+  </data>
+  <data name="Analytics" xml:space="preserve">
+    <value>📊 Analytics</value>
+  </data>
+  <data name="ConfirmDeleteQuiz" xml:space="preserve">
+    <value>Confirm deleting the quiz and its attempts</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Active now</value>
+  </data>
+  <data name="StatusUpcoming" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="StatusEnded" xml:space="preserve">
+    <value>Ended</value>
+  </data>
+  <data name="CreateQuiz" xml:space="preserve">
+    <value>➕ Create a new quiz</value>
+  </data>
+  <data name="CancelX" xml:space="preserve">
+    <value>✕ Cancel</value>
+  </data>
+  <data name="QuizTitle" xml:space="preserve">
+    <value>Quiz title</value>
+  </data>
+  <data name="QuizTitlePlaceholder" xml:space="preserve">
+    <value>e.g. Unit 1 quiz</value>
+  </data>
+  <data name="StartsAt" xml:space="preserve">
+    <value>Starts at</value>
+  </data>
+  <data name="EndsAt" xml:space="preserve">
+    <value>Ends at</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>Duration (minutes)</value>
+  </data>
+  <data name="Questions" xml:space="preserve">
+    <value>Questions ({0})</value>
+  </data>
+  <data name="QuestionN" xml:space="preserve">
+    <value>Question {0}</value>
+  </data>
+  <data name="DeleteQuestion" xml:space="preserve">
+    <value>Delete question</value>
+  </data>
+  <data name="QuestionText" xml:space="preserve">
+    <value>Question text</value>
+  </data>
+  <data name="CorrectAnswer" xml:space="preserve">
+    <value>Correct answer</value>
+  </data>
+  <data name="OptionN" xml:space="preserve">
+    <value>Option {0}</value>
+  </data>
+  <data name="MarkCorrectHint" xml:space="preserve">
+    <value>🔘 Mark the correct option with the circle</value>
+  </data>
+  <data name="AddQuestion" xml:space="preserve">
+    <value>➕ Add question</value>
+  </data>
+  <data name="SaveQuiz" xml:space="preserve">
+    <value>💾 Save quiz</value>
+  </data>
+  <data name="ErrTitle" xml:space="preserve">
+    <value>Enter the quiz title</value>
+  </data>
+  <data name="ErrEndBeforeStart" xml:space="preserve">
+    <value>The end time must be after the start time</value>
+  </data>
+  <data name="ErrDuration" xml:space="preserve">
+    <value>The duration must be at least 1 minute</value>
+  </data>
+  <data name="ErrNoQuestions" xml:space="preserve">
+    <value>Add at least one question</value>
+  </data>
+  <data name="ErrQuestionText" xml:space="preserve">
+    <value>Question {0}: enter the question text</value>
+  </data>
+  <data name="ErrTwoOptions" xml:space="preserve">
+    <value>Question {0}: enter at least two options</value>
+  </data>
+  <data name="ErrDuplicateOptions" xml:space="preserve">
+    <value>Question {0}: the options are duplicated</value>
+  </data>
+  <data name="ErrPickCorrect" xml:space="preserve">
+    <value>Question {0}: mark the correct answer</value>
+  </data>
+  <data name="NoAnalytics" xml:space="preserve">
+    <value>Create a quiz to see analytics</value>
+  </data>
+  <data name="QuizLabel" xml:space="preserve">
+    <value>Quiz:</value>
+  </data>
+  <data name="KpiParticipation" xml:space="preserve">
+    <value>Participation ({0} of {1})</value>
+  </data>
+  <data name="KpiPassRate" xml:space="preserve">
+    <value>Pass rate ({0} passed / {1} failed)</value>
+  </data>
+  <data name="KpiAverage" xml:space="preserve">
+    <value>Average score</value>
+  </data>
+  <data name="MinutesShort" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="KpiAvgTime" xml:space="preserve">
+    <value>Average time out of {0} min</value>
+  </data>
+  <data name="KpiMin" xml:space="preserve">
+    <value>Lowest score</value>
+  </data>
+  <data name="KpiMax" xml:space="preserve">
+    <value>Highest score</value>
+  </data>
+  <data name="NoSubmissions" xml:space="preserve">
+    <value>No student has submitted this quiz yet</value>
+  </data>
+  <data name="GradeDistribution" xml:space="preserve">
+    <value>🎓 Grade distribution</value>
+  </data>
+  <data name="GradeBarTitle" xml:space="preserve">
+    <value>{0}: {1} students ({2}%)</value>
+  </data>
+  <data name="Hardest" xml:space="preserve">
+    <value>🔥 Hardest question — {0}% answered correctly</value>
+  </data>
+  <data name="Easiest" xml:space="preserve">
+    <value>⭐ Easiest question — {0}% answered correctly</value>
+  </data>
+  <data name="QShort" xml:space="preserve">
+    <value>Q{0}:</value>
+  </data>
+  <data name="CorrectAnswerIs" xml:space="preserve">
+    <value>Correct answer:</value>
+  </data>
+  <data name="CommonWrong" xml:space="preserve">
+    <value>Most common wrong answer:</value>
+  </data>
+  <data name="StudentsN" xml:space="preserve">
+    <value>{0} students</value>
+  </data>
+  <data name="QuestionDifficulty" xml:space="preserve">
+    <value>❓ Question difficulty</value>
+  </data>
+  <data name="HardestFirst" xml:space="preserve">
+    <value>(hardest to easiest)</value>
+  </data>
+  <data name="ColQuestion" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="ColCorrect" xml:space="preserve">
+    <value>Correct</value>
+  </data>
+  <data name="ColWrong" xml:space="preserve">
+    <value>Wrong</value>
+  </data>
+  <data name="ColCommonWrong" xml:space="preserve">
+    <value>Most common wrong answer</value>
+  </data>
+  <data name="StudentResults" xml:space="preserve">
+    <value>👥 Student results</value>
+  </data>
+  <data name="ClickStudentHint" xml:space="preserve">
+    <value>(click a student to see their attempts)</value>
+  </data>
+  <data name="ColStudent" xml:space="preserve">
+    <value>Student</value>
+  </data>
+  <data name="ColScore" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="ColPercent" xml:space="preserve">
+    <value>Percentage</value>
+  </data>
+  <data name="ColStarted" xml:space="preserve">
+    <value>Started</value>
+  </data>
+  <data name="ColSubmitted" xml:space="preserve">
+    <value>Submitted</value>
+  </data>
+  <data name="ColDuration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="DidNotTake" xml:space="preserve">
+    <value>Did not take part</value>
+  </data>
+  <data name="NotSubmittedYet" xml:space="preserve">
+    <value>Not submitted yet</value>
+  </data>
+  <data name="AttemptHistory" xml:space="preserve">
+    <value>📜 Attempts in this course</value>
+  </data>
+  <data name="NoAttempts" xml:space="preserve">
+    <value>No attempts yet</value>
+  </data>
+  <data name="ColQuiz" xml:space="preserve">
+    <value>Quiz</value>
+  </data>
+  <data name="ColDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="HistoryAverage" xml:space="preserve">
+    <value>Average:</value>
+  </data>
+  <data name="TabStudents" xml:space="preserve">
+    <value>👥 Students</value>
+  </data>
+  <data name="CourseStudents" xml:space="preserve">
+    <value>Course students ({0})</value>
+  </data>
+  <data name="NoSections" xml:space="preserve">
+    <value>No sections for this course yet (they are created in the admin panel)</value>
+  </data>
+  <data name="ColUsername" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="ColSection" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="ColAttempts" xml:space="preserve">
+    <value>Attempts</value>
+  </data>
+  <data name="ColAverage" xml:space="preserve">
+    <value>Average</value>
+  </data>
+  <data name="SectionN" xml:space="preserve">
+    <value>Section {0}</value>
+  </data>
+  <data name="NoSection" xml:space="preserve">
+    <value>No section</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0}s</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+</root>

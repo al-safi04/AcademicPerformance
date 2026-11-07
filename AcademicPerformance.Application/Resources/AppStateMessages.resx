@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Welcome" xml:space="preserve">
+    <value>أهلاً {0}! 👋</value>
+  </data>
+  <data name="CourseAdminOnly" xml:space="preserve">
+    <value>إضافة المواد للمدير فقط</value>
+  </data>
+  <data name="CourseTitleRequired" xml:space="preserve">
+    <value>اسم المادة مطلوب ولا يتجاوز 200 حرف</value>
+  </data>
+  <data name="CourseCodeRequired" xml:space="preserve">
+    <value>رمز المادة مطلوب ولا يتجاوز 20 حرفاً</value>
+  </data>
+  <data name="CourseTeacherInvalid" xml:space="preserve">
+    <value>اختر معلماً صحيحاً للمادة</value>
+  </data>
+  <data name="CourseCodeExists" xml:space="preserve">
+    <value>رمز المادة مستخدم مسبقاً</value>
+  </data>
+  <data name="CourseSaveFailed" xml:space="preserve">
+    <value>تعذّر حفظ المادة</value>
+  </data>
+  <data name="CourseAdded" xml:space="preserve">
+    <value>تمت إضافة المادة: {0}</value>
+  </data>
+  <data name="UploadNameMissing" xml:space="preserve">
+    <value>اسم الملف مفقود.</value>
+  </data>
+  <data name="UploadNameTooLong" xml:space="preserve">
+    <value>اسم الملف طويل جداً.</value>
+  </data>
+  <data name="UploadTypeNotAllowed" xml:space="preserve">
+    <value>«{0}»: نوع غير مسموح. الأنواع المسموحة: PDF و PPTX و DOCX.</value>
+  </data>
+  <data name="UploadEmpty" xml:space="preserve">
+    <value>«{0}»: الملف فارغ.</value>
+  </data>
+  <data name="UploadTooLarge" xml:space="preserve">
+    <value>«{0}»: الحجم يتجاوز {1} ميجابايت.</value>
+  </data>
+  <data name="UploadUnsafeArchive" xml:space="preserve">
+    <value>«{0}»: الملف يتضخم بشكل غير آمن عند فك ضغطه، ولا يمكن قبوله.</value>
+  </data>
+  <data name="UploadMismatch" xml:space="preserve">
+    <value>«{0}»: محتوى الملف لا يطابق امتداده — ليس ملف {1} صالحاً.</value>
+  </data>
+  <data name="UploadNoPermission" xml:space="preserve">
+    <value>لا تملك صلاحية الرفع في هذه المادة</value>
+  </data>
+  <data name="DescriptionTooLong" xml:space="preserve">
+    <value>الوصف لا يتجاوز 1000 حرف</value>
+  </data>
+  <data name="UploadUnreadable" xml:space="preserve">
+    <value>«{0}»: تعذّرت قراءة محتوى الملف، قد يكون تالفاً.</value>
+  </data>
+  <data name="FileSaveFailed" xml:space="preserve">
+    <value>تعذّر حفظ الملف «{0}»</value>
+  </data>
+  <data name="FileUploaded" xml:space="preserve">
+    <value>تم رفع: {0}</value>
+  </data>
+  <data name="FileDeleteNoPermission" xml:space="preserve">
+    <value>لا تملك صلاحية الحذف في هذه المادة</value>
+  </data>
+  <data name="FileNotFound" xml:space="preserve">
+    <value>الملف غير موجود في هذه المادة</value>
+  </data>
+  <data name="FileDeleteFailed" xml:space="preserve">
+    <value>تعذّر حذف الملف</value>
+  </data>
+  <data name="FileDeleted" xml:space="preserve">
+    <value>تم حذف الملف</value>
+  </data>
+  <data name="QuizTitleRequired" xml:space="preserve">
+    <value>أدخل عنوان الاختبار</value>
+  </data>
+  <data name="QuizTitleTooLong" xml:space="preserve">
+    <value>عنوان الاختبار لا يتجاوز 200 حرف</value>
+  </data>
+  <data name="QuizEndBeforeStart" xml:space="preserve">
+    <value>يجب أن يكون وقت الانتهاء بعد وقت البدء</value>
+  </data>
+  <data name="QuizDurationRange" xml:space="preserve">
+    <value>المدة بين دقيقة و600 دقيقة</value>
+  </data>
+  <data name="QuizQuestionCountRange" xml:space="preserve">
+    <value>عدد الأسئلة بين 1 و100</value>
+  </data>
+  <data name="QuizQuestionTextMissing" xml:space="preserve">
+    <value>السؤال {0}: أدخل نص السؤال</value>
+  </data>
+  <data name="QuizQuestionOptionsMin" xml:space="preserve">
+    <value>السؤال {0}: خياران على الأقل</value>
+  </data>
+  <data name="QuizQuestionOptionsDuplicate" xml:space="preserve">
+    <value>السؤال {0}: الخيارات مكررة</value>
+  </data>
+  <data name="QuizQuestionCorrectMissing" xml:space="preserve">
+    <value>السؤال {0}: الإجابة الصحيحة ليست من الخيارات</value>
+  </data>
+  <data name="QuizCreateNoPermission" xml:space="preserve">
+    <value>لا تملك صلاحية إنشاء اختبار في هذه المادة</value>
+  </data>
+  <data name="QuizSaveFailed" xml:space="preserve">
+    <value>تعذّر حفظ الاختبار</value>
+  </data>
+  <data name="QuizCreated" xml:space="preserve">
+    <value>تم إنشاء الاختبار: {0}</value>
+  </data>
+  <data name="QuizNotFound" xml:space="preserve">
+    <value>الاختبار غير موجود</value>
+  </data>
+  <data name="QuizDeleteNoPermission" xml:space="preserve">
+    <value>لا تملك صلاحية حذف هذا الاختبار</value>
+  </data>
+  <data name="QuizDeleteFailed" xml:space="preserve">
+    <value>تعذّر حذف الاختبار</value>
+  </data>
+  <data name="QuizDeleted" xml:space="preserve">
+    <value>تم حذف الاختبار</value>
+  </data>
+  <data name="QuizEditNoPermission" xml:space="preserve">
+    <value>لا تملك صلاحية تعديل هذا الاختبار</value>
+  </data>
+  <data name="QuizUpdateFailed" xml:space="preserve">
+    <value>تعذّر تحديث الاختبار</value>
+  </data>
+  <data name="ResultsPublished" xml:space="preserve">
+    <value>تم نشر نتائج: {0} ✅</value>
+  </data>
+  <data name="ResultsHidden" xml:space="preserve">
+    <value>تم إخفاء نتائج: {0}</value>
+  </data>
+  <data name="SubmitNotAllowed" xml:space="preserve">
+    <value>لا يمكن تسليم هذا الاختبار</value>
+  </data>
+  <data name="SubmitNotEnrolled" xml:space="preserve">
+    <value>لست مسجّلاً في هذه المادة</value>
+  </data>
+  <data name="SubmitNotStarted" xml:space="preserve">
+    <value>لم يبدأ الاختبار بعد</value>
+  </data>
+  <data name="SubmitAlreadyDone" xml:space="preserve">
+    <value>تم تسليم هذا الاختبار مسبقاً</value>
+  </data>
+  <data name="SubmitWindowClosed" xml:space="preserve">
+    <value>انتهت فترة الاختبار</value>
+  </data>
+  <data name="SubmitAttemptOver" xml:space="preserve">
+    <value>انتهى وقت محاولتك — لم يُقبل التسليم</value>
+  </data>
+  <data name="SubmitSaveFailed" xml:space="preserve">
+    <value>تعذّر حفظ إجاباتك — لم يتم التسليم، حاول مرة أخرى</value>
+  </data>
+  <data name="SubmittedLate" xml:space="preserve">
+    <value>انتهى الوقت، وتم تسليم إجاباتك المحفوظة ✓ نتيجتك: {0}/{1}</value>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>تم تسليم الاختبار ✓ نتيجتك: {0}/{1}</value>
+  </data>
+  <data name="UserAdminOnly" xml:space="preserve">
+    <value>إضافة المستخدمين للمدير فقط</value>
+  </data>
+  <data name="UserNameRequired" xml:space="preserve">
+    <value>الاسم مطلوب ولا يتجاوز 200 حرف</value>
+  </data>
+  <data name="UsernameInvalid" xml:space="preserve">
+    <value>اسم المستخدم مطلوب، بدون مسافات، ولا يتجاوز 100 حرف</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>كلمة المرور {0} أحرف على الأقل</value>
+  </data>
+  <data name="RoleInvalid" xml:space="preserve">
+    <value>دور غير صالح</value>
+  </data>
+  <data name="UsernameExists" xml:space="preserve">
+    <value>اسم المستخدم موجود مسبقاً</value>
+  </data>
+  <data name="UserSaveFailed" xml:space="preserve">
+    <value>تعذّر حفظ المستخدم</value>
+  </data>
+  <data name="UserAdded" xml:space="preserve">
+    <value>تمت إضافة المستخدم: {0}</value>
+  </data>
+  <data name="UserDeleteAdminOnly" xml:space="preserve">
+    <value>حذف المستخدمين للمدير فقط</value>
+  </data>
+  <data name="UserDeleteSelf" xml:space="preserve">
+    <value>لا يمكنك حذف حسابك الحالي</value>
+  </data>
+  <data name="UserDeleteFailed" xml:space="preserve">
+    <value>تعذّر حذف المستخدم</value>
+  </data>
+  <data name="UserDeleted" xml:space="preserve">
+    <value>تم حذف المستخدم</value>
+  </data>
+  <data name="EnrollAdminOnly" xml:space="preserve">
+    <value>إدارة التسجيل للمدير فقط</value>
+  </data>
+  <data name="EnrollInvalid" xml:space="preserve">
+    <value>طالب أو مادة غير صالحة</value>
+  </data>
+  <data name="UnenrollFailed" xml:space="preserve">
+    <value>تعذّر إلغاء التسجيل</value>
+  </data>
+  <data name="EnrollFailed" xml:space="preserve">
+    <value>تعذّر التسجيل</value>
+  </data>
+  <data name="AnnouncementNoPermission" xml:space="preserve">
+    <value>لا تملك صلاحية النشر في هذه المادة</value>
+  </data>
+  <data name="AnnouncementTitleRequired" xml:space="preserve">
+    <value>عنوان الإعلان مطلوب ولا يتجاوز 200 حرف</value>
+  </data>
+  <data name="AnnouncementContentRequired" xml:space="preserve">
+    <value>محتوى الإعلان مطلوب ولا يتجاوز 4000 حرف</value>
+  </data>
+  <data name="AnnouncementSaveFailed" xml:space="preserve">
+    <value>تعذّر نشر الإعلان</value>
+  </data>
+  <data name="AnnouncementPosted" xml:space="preserve">
+    <value>تم نشر الإعلان: {0} 📢</value>
+  </data>
+  <data name="AnnouncementDeleteNoPermission" xml:space="preserve">
+    <value>لا تملك صلاحية حذف هذا الإعلان</value>
+  </data>
+  <data name="AnnouncementDeleteFailed" xml:space="preserve">
+    <value>تعذّر حذف الإعلان</value>
+  </data>
+  <data name="AnnouncementDeleted" xml:space="preserve">
+    <value>تم حذف الإعلان</value>
+  </data>
+  <data name="SectionAdminOnly" xml:space="preserve">
+    <value>إدارة الشُّعب للمدير فقط</value>
+  </data>
+  <data name="SectionCourseRequired" xml:space="preserve">
+    <value>اختر المادة</value>
+  </data>
+  <data name="SectionTeacherInvalid" xml:space="preserve">
+    <value>اختر معلماً صحيحاً</value>
+  </data>
+  <data name="SectionNumberRange" xml:space="preserve">
+    <value>رقم الشعبة بين 1 و99</value>
+  </data>
+  <data name="SectionYearFormat" xml:space="preserve">
+    <value>العام الأكاديمي بالصيغة 2026/2027</value>
+  </data>
+  <data name="SectionNameTooLong" xml:space="preserve">
+    <value>اسم الشعبة طويل جداً</value>
+  </data>
+  <data name="SectionExists" xml:space="preserve">
+    <value>الشعبة {0} موجودة مسبقاً لهذا العام</value>
+  </data>
+  <data name="SectionSaveFailed" xml:space="preserve">
+    <value>تعذّر حفظ الشعبة</value>
+  </data>
+  <data name="SectionAdded" xml:space="preserve">
+    <value>تمت إضافة الشعبة {0}</value>
+  </data>
+  <data name="SectionDeleteFailed" xml:space="preserve">
+    <value>تعذّر حذف الشعبة</value>
+  </data>
+  <data name="SectionDeleted" xml:space="preserve">
+    <value>تم حذف الشعبة</value>
+  </data>
+  <data name="SectionEnrollInvalid" xml:space="preserve">
+    <value>طالب أو شعبة غير صالحة</value>
+  </data>
+  <data name="SectionUpdateFailed" xml:space="preserve">
+    <value>تعذّر تحديث الشعبة</value>
+  </data>
+</root>

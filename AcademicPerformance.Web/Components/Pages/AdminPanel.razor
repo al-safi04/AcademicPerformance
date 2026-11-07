@@ -2,54 +2,55 @@
 @rendermode InteractiveServer
 @inject AppState AppState
 @inject NavigationManager Nav
+@inject IStringLocalizer<AdminPanel> L
 @implements IDisposable
 
-<PageTitle>لوحة الإدارة</PageTitle>
+<PageTitle>@L["PageTitle"]</PageTitle>
 
 @if (AppState.CurrentUser?.Role != UserRole.Admin)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>هذه الصفحة للمدير فقط</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>@L["AdminOnly"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else
 {
-    <div class="pg" dir="rtl">
+    <div class="pg">
         <div class="pg-head">
             <div class="pg-icon" style="background:var(--grad-accent)">⚙️</div>
             <div>
-                <h1 class="pg-title">لوحة الإدارة</h1>
-                <p class="pg-sub">إدارة المستخدمين والمواد والتسجيل</p>
+                <h1 class="pg-title">@L["PageTitle"]</h1>
+                <p class="pg-sub">@L["Subtitle"]</p>
             </div>
         </div>
 
         <MudTabs @bind-ActivePanelIndex="activeTab" Elevation="0" TabPanelsClass="pt-4">
             @* ═════════════ Overview ═════════════ *@
-            <MudTabPanel Text="📊 نظرة عامة">
+            <MudTabPanel Text="@L["TabOverview"]">
                 <div class="kpi-grid">
-                    <div class="kpi kpi-blue"><div class="kpi-icon">🎓</div><div><div class="kpi-val">@students.Count</div><div class="kpi-lbl">طالب</div></div></div>
-                    <div class="kpi kpi-purple"><div class="kpi-icon">👨‍🏫</div><div><div class="kpi-val">@teachers.Count</div><div class="kpi-lbl">معلم</div></div></div>
-                    <div class="kpi kpi-green"><div class="kpi-icon">📚</div><div><div class="kpi-val">@AppState.Courses.Count</div><div class="kpi-lbl">مادة</div></div></div>
-                    <div class="kpi kpi-orange"><div class="kpi-icon">🧠</div><div><div class="kpi-val">@AppState.Quizzes.Count</div><div class="kpi-lbl">اختبار</div></div></div>
-                    <div class="kpi kpi-red"><div class="kpi-icon">🔗</div><div><div class="kpi-val">@AppState.Enrollments.Count</div><div class="kpi-lbl">تسجيل</div></div></div>
+                    <div class="kpi kpi-blue"><div class="kpi-icon">🎓</div><div><div class="kpi-val">@students.Count</div><div class="kpi-lbl">@L["KpiStudents"]</div></div></div>
+                    <div class="kpi kpi-purple"><div class="kpi-icon">👨‍🏫</div><div><div class="kpi-val">@teachers.Count</div><div class="kpi-lbl">@L["KpiTeachers"]</div></div></div>
+                    <div class="kpi kpi-green"><div class="kpi-icon">📚</div><div><div class="kpi-val">@AppState.Courses.Count</div><div class="kpi-lbl">@L["KpiCourses"]</div></div></div>
+                    <div class="kpi kpi-orange"><div class="kpi-icon">🧠</div><div><div class="kpi-val">@AppState.Quizzes.Count</div><div class="kpi-lbl">@L["KpiQuizzes"]</div></div></div>
+                    <div class="kpi kpi-red"><div class="kpi-icon">🔗</div><div><div class="kpi-val">@AppState.Enrollments.Count</div><div class="kpi-lbl">@L["KpiEnrollments"]</div></div></div>
                 </div>
 
                 <div class="card">
-                    <h3 class="card-title mb">📚 ملخص المواد</h3>
+                    <h3 class="card-title mb">@L["CourseSummary"]</h3>
                     @if (!courseStats.Any())
                     {
-                        <div class="empty"><span class="empty-icon">📭</span><span>لا توجد مواد</span></div>
+                        <div class="empty"><span class="empty-icon">📭</span><span>@L["NoCourses"]</span></div>
                     }
                     else
                     {
                         <div class="table-wrap">
                             <table class="tbl">
-                                <thead><tr><th>المادة</th><th>الرمز</th><th>المعلم</th><th class="center">الطلاب</th><th class="center">الملفات</th><th class="center">الاختبارات</th><th style="min-width:150px">متوسط الدرجات</th></tr></thead>
+                                <thead><tr><th>@L["ColCourse"]</th><th>@L["ColCode"]</th><th>@L["ColTeacher"]</th><th class="center">@L["ColStudents"]</th><th class="center">@L["ColFiles"]</th><th class="center">@L["ColQuizzes"]</th><th style="min-width:150px">@L["ColAverage"]</th></tr></thead>
                                 <tbody>
                                     @foreach (var s in courseStats)
                                     {
                                         <tr @key="s.Course.Id">
-                                            <td class="bold">@s.Course.Icon @s.Course.Title</td>
+                                            <td class="bold">@s.Course.Icon <span dir="auto">@s.Course.Title</span></td>
                                             <td class="ltr">@s.Course.Code</td>
-                                            <td>@AppState.GetTeacherName(s.Course.TeacherId)</td>
+                                            <td dir="auto">@AppState.GetTeacherName(s.Course.TeacherId)</td>
                                             <td class="center">@AppState.EnrolledCount(s.Course.Id)</td>
                                             <td class="center">@s.Files</td>
                                             <td class="center">@s.Quizzes</td>
@@ -69,60 +70,60 @@ else
             </MudTabPanel>
 
             @* ═════════════ Users ═════════════ *@
-            <MudTabPanel Text="👥 المستخدمون">
+            <MudTabPanel Text="@L["TabUsers"]">
                 <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
                     <div class="card">
-                        <h3 class="card-title mb">➕ إضافة مستخدم</h3>
-                        <div class="field"><label>الاسم الكامل</label><input class="inp" @bind="newUser.Name" /></div>
-                        <div class="field"><label>اسم المستخدم</label><input class="inp ltr" @bind="newUser.Username" /></div>
-                        <div class="field"><label>كلمة المرور</label><input class="inp ltr" type="password" @bind="newUser.Password" /></div>
+                        <h3 class="card-title mb">@L["AddUser"]</h3>
+                        <div class="field"><label>@L["FullName"]</label><input class="inp" @bind="newUser.Name" dir="auto" /></div>
+                        <div class="field"><label>@L["Username"]</label><input class="inp ltr" @bind="newUser.Username" /></div>
+                        <div class="field"><label>@L["Password"]</label><input class="inp ltr" type="password" @bind="newUser.Password" /></div>
                         <div class="field">
-                            <label>الدور</label>
+                            <label>@L["Role"]</label>
                             <select class="sel" @bind="newUser.Role">
-                                <option value="@UserRole.Student">طالب</option>
-                                <option value="@UserRole.Teacher">معلم</option>
-                                <option value="@UserRole.Admin">مدير</option>
+                                <option value="@UserRole.Student">@L["RoleStudent"]</option>
+                                <option value="@UserRole.Teacher">@L["RoleTeacher"]</option>
+                                <option value="@UserRole.Admin">@L["RoleAdmin"]</option>
                             </select>
                         </div>
                         @if (userError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @userError</div> }
-                        <button class="btn btn-primary btn-block" @onclick="AddUser">إضافة</button>
+                        <button class="btn btn-primary btn-block" @onclick="AddUser">@L["Add"]</button>
                     </div>
 
                     <div class="card">
                         <div class="row mb">
-                            <h3 class="card-title">قائمة المستخدمين (@FilteredUsers.Count())</h3>
+                            <h3 class="card-title">@L["UserList", FilteredUsers.Count()]</h3>
                             <span class="spacer"></span>
-                            <input class="inp" style="max-width:200px" placeholder="🔎 بحث" @bind="userSearch" @bind:event="oninput" />
+                            <input class="inp" style="max-width:200px" placeholder="@L["Search"]" @bind="userSearch" @bind:event="oninput" />
                             <select class="sel" style="max-width:130px" @bind="roleFilter">
-                                <option value="">الكل</option>
-                                <option value="@UserRole.Student">طلاب</option>
-                                <option value="@UserRole.Teacher">معلمون</option>
-                                <option value="@UserRole.Admin">مدراء</option>
+                                <option value="">@L["FilterAll"]</option>
+                                <option value="@UserRole.Student">@L["FilterStudents"]</option>
+                                <option value="@UserRole.Teacher">@L["FilterTeachers"]</option>
+                                <option value="@UserRole.Admin">@L["FilterAdmins"]</option>
                             </select>
                         </div>
                         <div class="table-wrap virtual-scroll">
                             <table class="tbl">
-                                <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>تاريخ الإنشاء</th><th></th></tr></thead>
+                                <thead><tr><th>@L["ColName"]</th><th>@L["ColUsername"]</th><th>@L["ColRole"]</th><th>@L["ColCreated"]</th><th></th></tr></thead>
                                 <tbody>
                                     <Virtualize Items="@(FilteredUsers.ToList())" Context="u" SpacerElement="tr" ItemSize="49" OverscanCount="10">
                                         <tr @key="u.Id">
-                                            <td class="bold">@u.Name</td>
+                                            <td class="bold" dir="auto">@u.Name</td>
                                             <td class="ltr">@u.Username</td>
                                             <td><span class="role-pill role-@u.Role">@RoleLabel(u.Role)</span></td>
                                             <td class="small muted">@u.CreatedAt.ToString("yyyy/MM/dd")</td>
                                             <td style="text-align:end;white-space:nowrap">
                                                 @if (u.Id == AppState.CurrentUser.Id)
                                                 {
-                                                    <span class="badge">أنت</span>
+                                                    <span class="badge">@L["You"]</span>
                                                 }
                                                 else if (confirmDeleteUser == u.Id)
                                                 {
-                                                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteUser(u.Id)">تأكيد</button>
-                                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteUser = null">إلغاء</button>
+                                                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteUser(u.Id)">@L["Confirm"]</button>
+                                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteUser = null">@L["Cancel"]</button>
                                                 }
                                                 else
                                                 {
-                                                    <button class="btn btn-danger btn-sm icon-btn" title="حذف" @onclick="() => confirmDeleteUser = u.Id">🗑</button>
+                                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["Delete"]" @onclick="() => confirmDeleteUser = u.Id">🗑</button>
                                                 }
                                             </td>
                                         </tr>
@@ -135,21 +136,21 @@ else
             </MudTabPanel>
 
             @* ═════════════ Courses ═════════════ *@
-            <MudTabPanel Text="📚 المواد">
+            <MudTabPanel Text="@L["TabCourses"]">
                 <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
                     <div class="card">
-                        <h3 class="card-title mb">➕ إضافة مادة</h3>
-                        <div class="field"><label>اسم المادة</label><input class="inp" @bind="newCourse.Title" /></div>
-                        <div class="field"><label>رمز المادة</label><input class="inp ltr" @bind="newCourse.Code" placeholder="CS101" /></div>
+                        <h3 class="card-title mb">@L["AddCourse"]</h3>
+                        <div class="field"><label>@L["CourseName"]</label><input class="inp" @bind="newCourse.Title" dir="auto" /></div>
+                        <div class="field"><label>@L["CourseCode"]</label><input class="inp ltr" @bind="newCourse.Code" placeholder="CS101" /></div>
                         <div class="field">
-                            <label>المعلم</label>
+                            <label>@L["Teacher"]</label>
                             <select class="sel" @bind="newCourse.TeacherId">
-                                <option value="0">— اختر معلماً —</option>
-                                @foreach (var t in teachers) { <option @key="t.Id" value="@t.Id">@t.Name</option> }
+                                <option value="0">@L["PickTeacher"]</option>
+                                @foreach (var t in teachers) { <option @key="t.Id" value="@t.Id" dir="auto">@t.Name</option> }
                             </select>
                         </div>
                         <div class="field">
-                            <label>الأيقونة</label>
+                            <label>@L["Icon"]</label>
                             <div class="row">
                                 @foreach (var ic in Icons)
                                 {
@@ -158,7 +159,7 @@ else
                             </div>
                         </div>
                         <div class="field">
-                            <label>اللون</label>
+                            <label>@L["Color"]</label>
                             <div class="row">
                                 @foreach (var c in Colors)
                                 {
@@ -167,7 +168,7 @@ else
                             </div>
                         </div>
                         @if (courseError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @courseError</div> }
-                        <button class="btn btn-primary btn-block" @onclick="AddCourse">إضافة المادة</button>
+                        <button class="btn btn-primary btn-block" @onclick="AddCourse">@L["AddCourseButton"]</button>
                     </div>
 
                     <div>
@@ -178,8 +179,8 @@ else
                                     <div style="background:@c.Color;height:70px;display:grid;place-items:center;font-size:32px">@c.Icon</div>
                                     <div style="padding:14px">
                                         <div class="small muted ltr" style="text-align:start">@c.Code</div>
-                                        <div class="bold">@c.Title</div>
-                                        <div class="small muted">👤 @AppState.GetTeacherName(c.TeacherId) · 👥 @AppState.EnrolledCount(c.Id)</div>
+                                        <div class="bold" dir="auto">@c.Title</div>
+                                        <div class="small muted">👤 <span dir="auto">@AppState.GetTeacherName(c.TeacherId)</span> · 👥 @AppState.EnrolledCount(c.Id)</div>
                                     </div>
                                 </div>
                             }
@@ -189,16 +190,16 @@ else
             </MudTabPanel>
 
             @* ═════════════ Assignments ═════════════ *@
-            <MudTabPanel Text="🔗 التسجيل">
+            <MudTabPanel Text="@L["TabEnrollment"]">
                 <div class="card">
                     <div class="row mb">
-                        <h3 class="card-title">مصفوفة تسجيل الطلاب في المواد</h3>
+                        <h3 class="card-title">@L["EnrollmentMatrix"]</h3>
                         <span class="spacer"></span>
-                        <input class="inp" style="max-width:220px" placeholder="🔎 بحث عن طالب" @bind="matrixSearch" @bind:event="oninput" />
+                        <input class="inp" style="max-width:220px" placeholder="@L["SearchStudent"]" @bind="matrixSearch" @bind:event="oninput" />
                     </div>
                     @if (!students.Any() || !AppState.Courses.Any())
                     {
-                        <div class="empty"><span class="empty-icon">🔗</span><span>أضف طلاباً ومواد أولاً</span></div>
+                        <div class="empty"><span class="empty-icon">🔗</span><span>@L["AddStudentsCoursesFirst"]</span></div>
                     }
                     else
                     {
@@ -206,18 +207,18 @@ else
                             <table class="tbl matrix">
                                 <thead>
                                     <tr>
-                                        <th>الطالب</th>
+                                        <th>@L["ColStudent"]</th>
                                         @foreach (var c in AppState.Courses)
                                         {
                                             <th @key="c.Id" class="center" title="@c.Title"><div>@c.Icon</div><div class="small ltr">@c.Code</div></th>
                                         }
-                                        <th class="center">المجموع</th>
+                                        <th class="center">@L["Total"]</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <Virtualize Items="@(students.Where(s => string.IsNullOrWhiteSpace(matrixSearch) || s.Name.Contains(matrixSearch, StringComparison.OrdinalIgnoreCase)).ToList())" Context="s" SpacerElement="tr" ItemSize="49" OverscanCount="10">
                                         <tr @key="s.Id">
-                                            <td class="bold">@s.Name <span class="small muted ltr">@@@s.Username</span></td>
+                                            <td class="bold"><span dir="auto">@s.Name</span> <span class="small muted ltr">@@@s.Username</span></td>
                                             @foreach (var c in AppState.Courses)
                                             {
                                                 var on = AppState.IsEnrolled(s.Id, c.Id);
@@ -231,7 +232,7 @@ else
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td class="bold">المجموع</td>
+                                        <td class="bold">@L["Total"]</td>
                                         @foreach (var c in AppState.Courses) { <td @key="c.Id" class="center bold">@AppState.EnrolledCount(c.Id)</td> }
                                         <td></td>
                                     </tr>
@@ -243,63 +244,63 @@ else
             </MudTabPanel>
 
             @* ═════════════ Sections ═════════════ *@
-            <MudTabPanel Text="🏫 الشُّعب">
+            <MudTabPanel Text="@L["TabSections"]">
                 <div class="grid-2 mb" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
                     <div class="card">
-                        <h3 class="card-title mb">➕ إضافة شعبة</h3>
+                        <h3 class="card-title mb">@L["AddSection"]</h3>
                         <div class="field">
-                            <label>المادة</label>
+                            <label>@L["Course"]</label>
                             <select class="sel" value="@newSection.CourseId" @onchange="OnSectionCourseChanged">
-                                <option value="0">— اختر المادة —</option>
-                                @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id">@c.Icon @c.Title (@c.Code)</option> }
+                                <option value="0">@L["PickCourse"]</option>
+                                @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id" dir="auto">@c.Icon @c.Title (@c.Code)</option> }
                             </select>
                         </div>
                         <div class="field">
-                            <label>المعلم</label>
+                            <label>@L["Teacher"]</label>
                             <select class="sel" @bind="newSection.TeacherId">
-                                <option value="0">— اختر المعلم —</option>
-                                @foreach (var t in teachers) { <option @key="t.Id" value="@t.Id">@t.Name</option> }
+                                <option value="0">@L["PickTeacherShort"]</option>
+                                @foreach (var t in teachers) { <option @key="t.Id" value="@t.Id" dir="auto">@t.Name</option> }
                             </select>
                         </div>
                         <div class="form-grid">
-                            <div class="field"><label>رقم الشعبة</label><input class="inp" type="number" min="1" @bind="newSection.SectionNumber" /></div>
-                            <div class="field"><label>العام الأكاديمي</label><input class="inp ltr" @bind="newSection.AcademicYear" placeholder="2026/2027" /></div>
+                            <div class="field"><label>@L["SectionNumber"]</label><input class="inp" type="number" min="1" @bind="newSection.SectionNumber" /></div>
+                            <div class="field"><label>@L["AcademicYear"]</label><input class="inp ltr" @bind="newSection.AcademicYear" placeholder="2026/2027" /></div>
                         </div>
-                        <div class="field"><label>اسم الشعبة (اختياري)</label><input class="inp" @bind="newSection.SectionName" placeholder="مثال: شعبة الصباح" /></div>
+                        <div class="field"><label>@L["SectionName"]</label><input class="inp" @bind="newSection.SectionName" placeholder="@L["SectionNamePlaceholder"]" dir="auto" /></div>
                         @if (sectionError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @sectionError</div> }
-                        <button class="btn btn-primary btn-block" @onclick="AddSection">إضافة الشعبة</button>
+                        <button class="btn btn-primary btn-block" @onclick="AddSection">@L["AddSectionButton"]</button>
                     </div>
 
                     <div class="card">
-                        <h3 class="card-title mb">📋 الشُّعب الحالية (@allSections.Count)</h3>
+                        <h3 class="card-title mb">@L["CurrentSections", allSections.Count]</h3>
                         @if (!allSections.Any())
                         {
-                            <div class="empty"><span class="empty-icon">🏫</span><span>لا توجد شُعب بعد</span></div>
+                            <div class="empty"><span class="empty-icon">🏫</span><span>@L["NoSections"]</span></div>
                         }
                         else
                         {
                             <div class="table-wrap">
                                 <table class="tbl">
-                                    <thead><tr><th>المادة</th><th>الشعبة</th><th>العام</th><th>المعلم</th><th class="center">الطلاب</th><th></th></tr></thead>
+                                    <thead><tr><th>@L["ColCourse"]</th><th>@L["ColSection"]</th><th>@L["ColYear"]</th><th>@L["ColTeacher"]</th><th class="center">@L["ColStudents"]</th><th></th></tr></thead>
                                     <tbody>
                                         @foreach (var sec in allSections)
                                         {
                                             var c = AppState.GetCourse(sec.CourseId);
                                             <tr @key="sec.Id">
-                                                <td>@c?.Icon @c?.Title</td>
-                                                <td class="bold">@sec.SectionNumber @(string.IsNullOrWhiteSpace(sec.SectionName) ? "" : $"— {sec.SectionName}")</td>
+                                                <td>@c?.Icon <span dir="auto">@c?.Title</span></td>
+                                                <td class="bold">@sec.SectionNumber @if (!string.IsNullOrWhiteSpace(sec.SectionName)) { <text>— </text><span dir="auto">@sec.SectionName</span> }</td>
                                                 <td class="ltr small">@sec.AcademicYear</td>
-                                                <td>@AppState.GetTeacherName(sec.TeacherId)</td>
+                                                <td dir="auto">@AppState.GetTeacherName(sec.TeacherId)</td>
                                                 <td class="center">@sectionCounts.GetValueOrDefault(sec.Id)</td>
                                                 <td style="text-align:end;white-space:nowrap">
                                                     @if (confirmDeleteSection == sec.Id)
                                                     {
-                                                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteSection(sec.Id)">تأكيد</button>
-                                                        <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteSection = null">إلغاء</button>
+                                                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteSection(sec.Id)">@L["Confirm"]</button>
+                                                        <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteSection = null">@L["Cancel"]</button>
                                                     }
                                                     else
                                                     {
-                                                        <button class="btn btn-danger btn-sm icon-btn" title="حذف" @onclick="() => confirmDeleteSection = sec.Id">🗑</button>
+                                                        <button class="btn btn-danger btn-sm icon-btn" title="@L["Delete"]" @onclick="() => confirmDeleteSection = sec.Id">🗑</button>
                                                     }
                                                 </td>
                                             </tr>
@@ -313,38 +314,38 @@ else
 
                 <div class="card">
                     <div class="row mb">
-                        <h3 class="card-title">👥 توزيع الطلاب على الشُّعب</h3>
+                        <h3 class="card-title">@L["StudentDistribution"]</h3>
                         <span class="spacer"></span>
                         <select class="sel" style="max-width:320px" value="@assignCourseId" @onchange="OnAssignCourseChanged">
-                            <option value="0">— اختر المادة —</option>
-                            @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id">@c.Icon @c.Title</option> }
+                            <option value="0">@L["PickCourse"]</option>
+                            @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id" dir="auto">@c.Icon @c.Title</option> }
                         </select>
                     </div>
                     @if (assignCourseId == 0)
                     {
-                        <div class="empty"><span>اختر مادة لعرض طلابها</span></div>
+                        <div class="empty"><span>@L["PickCourseToShow"]</span></div>
                     }
                     else if (!assignSections.Any())
                     {
-                        <div class="empty"><span>أنشئ شعبة لهذه المادة أولاً</span></div>
+                        <div class="empty"><span>@L["CreateSectionFirst"]</span></div>
                     }
                     else
                     {
                         var enrolledIds = AppState.Enrollments.Where(e => e.CourseId == assignCourseId).Select(e => e.StudentId).ToHashSet();
                         <div class="table-wrap virtual-scroll">
                             <table class="tbl">
-                                <thead><tr><th>الطالب</th><th>اسم المستخدم</th><th>التسجيل في المادة</th><th style="min-width:220px">الشعبة</th></tr></thead>
+                                <thead><tr><th>@L["ColStudent"]</th><th>@L["ColUsername"]</th><th>@L["ColEnrolledInCourse"]</th><th style="min-width:220px">@L["ColSection"]</th></tr></thead>
                                 <tbody>
                                     <Virtualize Items="@(students.OrderByDescending(st => enrolledIds.Contains(st.Id)).ThenBy(st => st.Name).ToList())" Context="st" SpacerElement="tr" ItemSize="49" OverscanCount="10">
                                         @{ var current = assignMap.GetValueOrDefault(st.Id); }
                                         <tr @key="st.Id">
-                                            <td class="bold">@st.Name</td>
+                                            <td class="bold" dir="auto">@st.Name</td>
                                             <td class="ltr small">@st.Username</td>
-                                            <td>@(enrolledIds.Contains(st.Id) ? "✅ مسجّل" : "—")</td>
+                                            <td>@(enrolledIds.Contains(st.Id) ? L["Enrolled"] : "—")</td>
                                             <td>
                                                 <select class="sel" value="@(current?.Id ?? 0)" @onchange="e => AssignSection(st.Id, e)">
-                                                    <option value="0" disabled>— بدون شعبة —</option>
-                                                    @foreach (var sec in assignSections) { <option @key="sec.Id" value="@sec.Id">شعبة @sec.SectionNumber @sec.SectionName (@sec.AcademicYear)</option> }
+                                                    <option value="0" disabled>@L["NoSectionOption"]</option>
+                                                    @foreach (var sec in assignSections) { <option @key="sec.Id" value="@sec.Id" dir="auto">@L["SectionN", sec.SectionNumber] @sec.SectionName (@sec.AcademicYear)</option> }
                                                 </select>
                                             </td>
                                         </tr>
@@ -352,7 +353,7 @@ else
                                 </tbody>
                             </table>
                         </div>
-                        <div class="small muted mt">اختيار شعبة لطالب غير مسجّل في المادة يسجّله فيها تلقائياً. يمكن للطالب الانتماء لشعبة واحدة فقط في كل مادة.</div>
+                        <div class="small muted mt">@L["SectionHint"]</div>
                     }
                 </div>
             </MudTabPanel>
@@ -452,10 +453,10 @@ else
 
     private void AddSection()
     {
-        sectionError = newSection.CourseId == 0 ? "اختر المادة"
-            : newSection.TeacherId == 0 ? "اختر المعلم"
-            : newSection.SectionNumber < 1 ? "رقم الشعبة يجب أن يكون 1 أو أكثر"
-            : !System.Text.RegularExpressions.Regex.IsMatch(newSection.AcademicYear.Trim(), @"^\d{4}/\d{4}$") ? "العام الأكاديمي بالصيغة 2026/2027"
+        sectionError = newSection.CourseId == 0 ? L["ErrChooseCourse"]
+            : newSection.TeacherId == 0 ? L["ErrChooseTeacher"]
+            : newSection.SectionNumber < 1 ? L["ErrSectionNumber"]
+            : !System.Text.RegularExpressions.Regex.IsMatch(newSection.AcademicYear.Trim(), @"^\d{4}/\d{4}$") ? L["ErrAcademicYear"]
             : "";
         if (sectionError != "") return;
         if (AppState.AddSection(newSection))
@@ -488,17 +489,17 @@ else
 
     private static CourseModel NewCourseModel() => new() { Icon = Icons[0], Color = Colors[0] };
 
-    private static string RoleLabel(UserRole r) => r switch
-    { UserRole.Student => "طالب", UserRole.Teacher => "معلم", _ => "مدير" };
+    private string RoleLabel(UserRole r) => r switch
+    { UserRole.Student => L["RoleStudent"], UserRole.Teacher => L["RoleTeacher"], _ => L["RoleAdmin"] };
 
     private void AddUser()
     {
         userError = "";
         if (string.IsNullOrWhiteSpace(newUser.Name) || string.IsNullOrWhiteSpace(newUser.Username) || string.IsNullOrWhiteSpace(newUser.Password))
-        { userError = "جميع الحقول مطلوبة"; return; }
-        if (newUser.Username.Trim().Contains(' ')) { userError = "اسم المستخدم لا يجب أن يحتوي على مسافات"; return; }
-        if (newUser.Password.Length < AppState.MinPasswordLength) { userError = $"كلمة المرور {AppState.MinPasswordLength} أحرف على الأقل"; return; }
-        if (AppState.UsernameExists(newUser.Username)) { userError = "اسم المستخدم موجود مسبقاً"; return; }
+        { userError = L["ErrAllFieldsRequired"]; return; }
+        if (newUser.Username.Trim().Contains(' ')) { userError = L["ErrUsernameSpaces"]; return; }
+        if (newUser.Password.Length < AppState.MinPasswordLength) { userError = L["ErrPasswordTooShort", AppState.MinPasswordLength]; return; }
+        if (AppState.UsernameExists(newUser.Username)) { userError = L["ErrUsernameExists"]; return; }
 
         if (AppState.AddUser(newUser)) newUser = new() { Role = newUser.Role };
     }
@@ -512,9 +513,9 @@ else
     private void AddCourse()
     {
         courseError = "";
-        if (string.IsNullOrWhiteSpace(newCourse.Title) || string.IsNullOrWhiteSpace(newCourse.Code)) { courseError = "اسم المادة ورمزها مطلوبان"; return; }
-        if (newCourse.TeacherId == 0) { courseError = "اختر معلماً للمادة"; return; }
-        if (AppState.Courses.Any(c => c.Code.Equals(newCourse.Code.Trim(), StringComparison.OrdinalIgnoreCase))) { courseError = "رمز المادة مستخدم مسبقاً"; return; }
+        if (string.IsNullOrWhiteSpace(newCourse.Title) || string.IsNullOrWhiteSpace(newCourse.Code)) { courseError = L["ErrCourseNameCode"]; return; }
+        if (newCourse.TeacherId == 0) { courseError = L["ErrCourseTeacher"]; return; }
+        if (AppState.Courses.Any(c => c.Code.Equals(newCourse.Code.Trim(), StringComparison.OrdinalIgnoreCase))) { courseError = L["ErrCourseCodeExists"]; return; }
 
         newCourse.Title = newCourse.Title.Trim();
         newCourse.Code = newCourse.Code.Trim().ToUpperInvariant();

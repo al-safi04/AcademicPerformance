@@ -13,16 +13,19 @@ namespace AcademicPerformance.Tests;
 public class LocalizationTests
 {
     private static readonly System.Reflection.Assembly Web = typeof(AppCultures).Assembly;
+    private static readonly System.Reflection.Assembly Application = typeof(AcademicPerformance.Application.Services.AppState).Assembly;
 
-    /// <summary>Base names of the compiled Resources/*.resx files (the Arabic, culture-neutral ones).</summary>
-    private static List<string> BaseNames() => Web.GetManifestResourceNames()
-        .Where(n => n.StartsWith("AcademicPerformance.Web.Resources.") && n.EndsWith(".resources"))
+    /// <summary>Base names of the compiled Resources/*.resx files (the Arabic, culture-neutral ones) in Web and Application.</summary>
+    private static List<string> BaseNames() => new[] { Web, Application }
+        .SelectMany(a => a.GetManifestResourceNames())
+        .Where(n => n.Contains(".Resources.") && n.EndsWith(".resources"))
         .Select(n => n[..^".resources".Length]).ToList();
 
     public static TheoryData<string> ResourceBaseNames() => new(BaseNames());
 
     private static Dictionary<string, string> Read(string baseName, CultureInfo culture) =>
-        new ResourceManager(baseName, Web).GetResourceSet(culture, createIfNotExists: true, tryParents: false)!
+        new ResourceManager(baseName, baseName.StartsWith("AcademicPerformance.Application.") ? Application : Web)
+            .GetResourceSet(culture, createIfNotExists: true, tryParents: false)!
             .Cast<DictionaryEntry>().ToDictionary(e => (string)e.Key, e => (string)e.Value!);
 
     [Fact]
@@ -37,7 +40,10 @@ public class LocalizationTests
             "AcademicPerformance.Web.Resources.Components.Pages.StudentDashboard",
             "AcademicPerformance.Web.Resources.Components.Pages.TakeQuiz",
             "AcademicPerformance.Web.Resources.Components.Pages.Announcements",
-            "AcademicPerformance.Web.Resources.Components.Pages.Course"
+            "AcademicPerformance.Web.Resources.Components.Pages.Course",
+            "AcademicPerformance.Web.Resources.Components.Pages.TeacherCourse",
+            "AcademicPerformance.Web.Resources.Components.Pages.AdminPanel",
+            "AcademicPerformance.Application.Resources.AppStateMessages"
         });
     }
 

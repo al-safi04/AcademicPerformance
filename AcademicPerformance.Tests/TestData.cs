@@ -53,3 +53,14 @@ internal sealed class TestClock : TimeProvider
     public override DateTimeOffset GetUtcNow() => _now;
     public void Advance(TimeSpan by) => _now += by;
 }
+
+/// <summary>
+/// Sets the UI culture that AppState messages are read in, and restores the previous one on Dispose.
+/// Test classes set Arabic in their constructor so results don't depend on the machine's culture.
+/// </summary>
+internal sealed class UiCulture : IDisposable
+{
+    private readonly System.Globalization.CultureInfo _before = System.Globalization.CultureInfo.CurrentUICulture;
+    public UiCulture(string name) => System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo(name);
+    public void Dispose() => System.Globalization.CultureInfo.CurrentUICulture = _before;
+}

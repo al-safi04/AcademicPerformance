@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using AcademicPerformance.Application.Services;
@@ -9,8 +10,9 @@ using Moq;
 
 namespace AcademicPerformance.Tests;
 
-public class UploadValidationTests
+public class UploadValidationTests : IDisposable
 {
+    private readonly UiCulture _culture = new("ar-JO");
     private readonly Mock<IFileRepository> _files = new();
     private readonly Mock<IDocumentTextExtractor> _extractor = new();
     private readonly AppState _state;
@@ -29,6 +31,8 @@ public class UploadValidationTests
             _extractor.Object, new LoginThrottle());
         _state.Login("admin", "123").Should().BeTrue(); // admin may upload to any course
     }
+
+    public void Dispose() => _culture.Dispose();
 
     private static readonly byte[] Pdf = Encoding.ASCII.GetBytes("%PDF-1.4\n1 0 obj << >> endobj\n%%EOF\n");
 
@@ -111,7 +115,7 @@ public class UploadValidationTests
     [Fact]
     public void Messages_FollowTheUiLanguage()
     {
-        _state.ToggleLanguage();
+        CultureInfo.CurrentUICulture = new CultureInfo("en");
 
         _state.ValidateUpload("notes.pdf", Encoding.UTF8.GetBytes("text")).Should().Contain("does not match");
         _state.ValidateUpload("virus.exe", Pdf).Should().Contain("not allowed");
@@ -179,7 +183,7 @@ public class UploadValidationTests
     [Fact]
     public void ZipBombMessage_FollowsTheUiLanguage()
     {
-        _state.ToggleLanguage();
+        CultureInfo.CurrentUICulture = new CultureInfo("en");
 
         _state.ValidateUpload("bomb.pptx", ZipBomb(5L * 1024 * 1024)).Should().Contain("unsafe size");
     }

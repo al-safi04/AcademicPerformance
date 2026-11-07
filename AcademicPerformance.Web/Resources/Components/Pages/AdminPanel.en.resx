@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Admin panel</value>
+  </data>
+  <data name="AdminOnly" xml:space="preserve">
+    <value>This page is for the admin only</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← Home</value>
+  </data>
+  <data name="Subtitle" xml:space="preserve">
+    <value>Manage users, courses and enrollment</value>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>📊 Overview</value>
+  </data>
+  <data name="KpiStudents" xml:space="preserve">
+    <value>Students</value>
+  </data>
+  <data name="KpiTeachers" xml:space="preserve">
+    <value>Teachers</value>
+  </data>
+  <data name="KpiCourses" xml:space="preserve">
+    <value>Courses</value>
+  </data>
+  <data name="KpiQuizzes" xml:space="preserve">
+    <value>Quizzes</value>
+  </data>
+  <data name="KpiEnrollments" xml:space="preserve">
+    <value>Enrollments</value>
+  </data>
+  <data name="CourseSummary" xml:space="preserve">
+    <value>📚 Course summary</value>
+  </data>
+  <data name="NoCourses" xml:space="preserve">
+    <value>No courses</value>
+  </data>
+  <data name="ColCourse" xml:space="preserve">
+    <value>Course</value>
+  </data>
+  <data name="ColCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="ColTeacher" xml:space="preserve">
+    <value>Teacher</value>
+  </data>
+  <data name="ColStudents" xml:space="preserve">
+    <value>Students</value>
+  </data>
+  <data name="ColFiles" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="ColQuizzes" xml:space="preserve">
+    <value>Quizzes</value>
+  </data>
+  <data name="ColAverage" xml:space="preserve">
+    <value>Average score</value>
+  </data>
+  <data name="TabUsers" xml:space="preserve">
+    <value>👥 Users</value>
+  </data>
+  <data name="AddUser" xml:space="preserve">
+    <value>➕ Add user</value>
+  </data>
+  <data name="FullName" xml:space="preserve">
+    <value>Full name</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="RoleStudent" xml:space="preserve">
+    <value>Student</value>
+  </data>
+  <data name="RoleTeacher" xml:space="preserve">
+    <value>Teacher</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="UserList" xml:space="preserve">
+    <value>Users ({0})</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>🔎 Search</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="FilterStudents" xml:space="preserve">
+    <value>Students</value>
+  </data>
+  <data name="FilterTeachers" xml:space="preserve">
+    <value>Teachers</value>
+  </data>
+  <data name="FilterAdmins" xml:space="preserve">
+    <value>Admins</value>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ColUsername" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="ColRole" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="ColCreated" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="TabCourses" xml:space="preserve">
+    <value>📚 Courses</value>
+  </data>
+  <data name="AddCourse" xml:space="preserve">
+    <value>➕ Add course</value>
+  </data>
+  <data name="CourseName" xml:space="preserve">
+    <value>Course name</value>
+  </data>
+  <data name="CourseCode" xml:space="preserve">
+    <value>Course code</value>
+  </data>
+  <data name="Teacher" xml:space="preserve">
+    <value>Teacher</value>
+  </data>
+  <data name="PickTeacher" xml:space="preserve">
+    <value>— Choose a teacher —</value>
+  </data>
+  <data name="Icon" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="AddCourseButton" xml:space="preserve">
+    <value>Add course</value>
+  </data>
+  <data name="TabEnrollment" xml:space="preserve">
+    <value>🔗 Enrollment</value>
+  </data>
+  <data name="EnrollmentMatrix" xml:space="preserve">
+    <value>Student enrollment matrix</value>
+  </data>
+  <data name="SearchStudent" xml:space="preserve">
+    <value>🔎 Search for a student</value>
+  </data>
+  <data name="AddStudentsCoursesFirst" xml:space="preserve">
+    <value>Add students and courses first</value>
+  </data>
+  <data name="ColStudent" xml:space="preserve">
+    <value>Student</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="TabSections" xml:space="preserve">
+    <value>🏫 Sections</value>
+  </data>
+  <data name="AddSection" xml:space="preserve">
+    <value>➕ Add section</value>
+  </data>
+  <data name="Course" xml:space="preserve">
+    <value>Course</value>
+  </data>
+  <data name="PickCourse" xml:space="preserve">
+    <value>— Choose a course —</value>
+  </data>
+  <data name="PickTeacherShort" xml:space="preserve">
+    <value>— Choose the teacher —</value>
+  </data>
+  <data name="SectionNumber" xml:space="preserve">
+    <value>Section number</value>
+  </data>
+  <data name="AcademicYear" xml:space="preserve">
+    <value>Academic year</value>
+  </data>
+  <data name="SectionName" xml:space="preserve">
+    <value>Section name (optional)</value>
+  </data>
+  <data name="SectionNamePlaceholder" xml:space="preserve">
+    <value>e.g. Morning section</value>
+  </data>
+  <data name="AddSectionButton" xml:space="preserve">
+    <value>Add section</value>
+  </data>
+  <data name="CurrentSections" xml:space="preserve">
+    <value>📋 Current sections ({0})</value>
+  </data>
+  <data name="NoSections" xml:space="preserve">
+    <value>No sections yet</value>
+  </data>
+  <data name="ColSection" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="ColYear" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="StudentDistribution" xml:space="preserve">
+    <value>👥 Assign students to sections</value>
+  </data>
+  <data name="PickCourseToShow" xml:space="preserve">
+    <value>Choose a course to see its students</value>
+  </data>
+  <data name="CreateSectionFirst" xml:space="preserve">
+    <value>Create a section for this course first</value>
+  </data>
+  <data name="ColEnrolledInCourse" xml:space="preserve">
+    <value>Enrolled in course</value>
+  </data>
+  <data name="Enrolled" xml:space="preserve">
+    <value>✅ Enrolled</value>
+  </data>
+  <data name="NoSectionOption" xml:space="preserve">
+    <value>— No section —</value>
+  </data>
+  <data name="SectionN" xml:space="preserve">
+    <value>Section {0}</value>
+  </data>
+  <data name="SectionHint" xml:space="preserve">
+    <value>Choosing a section for a student who is not enrolled in the course enrolls them automatically. A student can belong to only one section per course.</value>
+  </data>
+  <data name="ErrChooseCourse" xml:space="preserve">
+    <value>Choose the course</value>
+  </data>
+  <data name="ErrChooseTeacher" xml:space="preserve">
+    <value>Choose the teacher</value>
+  </data>
+  <data name="ErrSectionNumber" xml:space="preserve">
+    <value>The section number must be 1 or more</value>
+  </data>
+  <data name="ErrAcademicYear" xml:space="preserve">
+    <value>The academic year must look like 2026/2027</value>
+  </data>
+  <data name="ErrAllFieldsRequired" xml:space="preserve">
+    <value>All fields are required</value>
+  </data>
+  <data name="ErrUsernameSpaces" xml:space="preserve">
+    <value>The username must not contain spaces</value>
+  </data>
+  <data name="ErrPasswordTooShort" xml:space="preserve">
+    <value>The password must be at least {0} characters</value>
+  </data>
+  <data name="ErrUsernameExists" xml:space="preserve">
+    <value>This username already exists</value>
+  </data>
+  <data name="ErrCourseNameCode" xml:space="preserve">
+    <value>The course name and code are required</value>
+  </data>
+  <data name="ErrCourseTeacher" xml:space="preserve">
+    <value>Choose a teacher for the course</value>
+  </data>
+  <data name="ErrCourseCodeExists" xml:space="preserve">
+    <value>This course code is already in use</value>
+  </data>
+</root>

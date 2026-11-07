@@ -1,5 +1,7 @@
 ﻿using AcademicPerformance.Domain.Entities;
 using System.IO.Compression;
+using System.Globalization;
+using System.Resources;
 using AcademicPerformance.Domain.Enums;
 using AcademicPerformance.Domain.Interfaces;
 using AcademicPerformance.Application.DTOs;
@@ -108,6 +110,19 @@ public class AppState
     public void ToggleLanguage() { Language = IsArabic ? AppLanguage.English : AppLanguage.Arabic; OnThemeChange?.Invoke(); Notify_State(); }
     public string T(string ar, string en) => IsArabic ? ar : en;
 
+    private static readonly ResourceManager MessageResources =
+        new("AcademicPerformance.Application.Resources.AppStateMessages", typeof(AppState).Assembly);
+
+    /// <summary>
+    /// A user-facing message from Resources/AppStateMessages*.resx in the current UI culture, which the Web layer
+    /// sets per circuit from the culture cookie (the same culture its IStringLocalizer uses). Arabic is the neutral resource.
+    /// </summary>
+    private static string Msg(string key, params object[] args)
+    {
+        var text = MessageResources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+        return args.Length == 0 ? text : string.Format(CultureInfo.CurrentCulture, text, args);
+    }
+
     public void Notify(string msg, string type = "success")
     {
         string icon = type switch { "success" => "✅", "error" => "❌", "warning" => "⚠️", _ => "ℹ️" };
@@ -125,7 +140,7 @@ public class AppState
 
     private bool IsAdmin => CurrentUser?.Role == UserRole.Admin;
 
-    /// <summary>Runs a write; on a database error logs it, shows an Arabic toast and returns false.</summary>
+    /// <summary>Runs a write; on a database error logs it, shows a localized toast and returns false.</summary>
     private bool TrySave(Action save, string failureMessage)
     {
         try
@@ -162,7 +177,7 @@ public class AppState
         InvalidateCache();
         CurrentUser = user;
         SessionIssuedAtUtc = DateTime.UtcNow;
-        Notify($"أهلاً {user.Name}! 👋");
+        Notify(Msg("Welcome", user.Name));
         Notify_State();
         return true;
     }
@@ -211,17 +226,17 @@ public class AppState
     public bool AddCourse(CourseModel c)
     {
         ArgumentNullException.ThrowIfNull(c);
-        if (!IsAdmin) return Fail("إضافة المواد للمدير فقط");
+        if (!IsAdmin) return Fail(Msg("CourseAdminOnly"));
         c.Title = c.Title?.Trim() ?? "";
         c.Code = c.Code?.Trim() ?? "";
-        if (c.Title.Length == 0 || c.Title.Length > MaxNameLength) return Fail("اسم المادة مطلوب ولا يتجاوز 200 حرف");
-        if (c.Code.Length == 0 || c.Code.Length > 20) return Fail("رمز المادة مطلوب ولا يتجاوز 20 حرفاً");
-        if (!Users.Any(u => u.Id == c.TeacherId && u.Role == UserRole.Teacher)) return Fail("اختر معلماً صحيحاً للمادة");
-        if (Courses.Any(x => x.Code.Equals(c.Code, StringComparison.OrdinalIgnoreCase))) return Fail("رمز المادة مستخدم مسبقاً");
+        if (c.Title.Length == 0 || c.Title.Length > MaxNameLength) return Fail(Msg("CourseTitleRequired"));
+        if (c.Code.Length == 0 || c.Code.Length > 20) return Fail(Msg("CourseCodeRequired"));
+        if (!Users.Any(u => u.Id == c.TeacherId && u.Role == UserRole.Teacher)) return Fail(Msg("CourseTeacherInvalid"));
+        if (Courses.Any(x => x.Code.Equals(c.Code, StringComparison.OrdinalIgnoreCase))) return Fail(Msg("CourseCodeExists"));
 
         c.CreatedAt = DateTime.Now;
-        if (!TrySave(() => _courses.Add(c), "تعذّر حفظ المادة")) return false;
-        Notify($"تمت إضافة المادة: {c.Title}");
+        if (!TrySave(() => _courses.Add(c), Msg("CourseSaveFailed"))) return false;
+        Notify(Msg("CourseAdded", c.Title));
         Notify_State();
         return true;
     }
@@ -252,14 +267,13 @@ public class AppState
     /// <summary>Checks name, type and size before the file is read. Returns a localized error, or null when it may be uploaded.</summary>
     public string? ValidateUpload(string fileName, long size)
     {
-        if (string.IsNullOrWhiteSpace(fileName)) return T("اسم الملف مفقود.", "File name is missing.");
-        if (fileName.Length > MaxNameLength) return T("اسم الملف طويل جداً.", "File name is too long.");
+        if (string.IsNullOrWhiteSpace(fileName)) return Msg("UploadNameMissing");
+        if (fileName.Length > MaxNameLength) return Msg("UploadNameTooLong");
         if (!AllowedUploadTypes.ContainsKey(Path.GetExtension(fileName).ToLowerInvariant()))
-            return T($"«{fileName}»: نوع غير مسموح. الأنواع المسموحة: PDF و PPTX و DOCX.",
-                     $"\"{fileName}\": file type not allowed. Allowed types: PDF, PPTX, DOCX.");
-        if (size <= 0) return T($"«{fileName}»: الملف فارغ.", $"\"{fileName}\": the file is empty.");
+            return Msg("UploadTypeNotAllowed", fileName);
+        if (size <= 0) return Msg("UploadEmpty", fileName);
         var maxMb = MaxUploadBytes / (1024 * 1024);
-        if (size > MaxUploadBytes) return T($"«{fileName}»: الحجم يتجاوز {maxMb} ميجابايت.", $"\"{fileName}\": larger than {maxMb} MB.");
+        if (size > MaxUploadBytes) return Msg("UploadTooLarge", fileName, maxMb);
         return null;
     }
 
@@ -272,10 +286,8 @@ public class AppState
         return CheckContent(fileName, data) switch
         {
             ContentCheck.Ok => null,
-            ContentCheck.UnsafeArchive => T($"«{fileName}»: الملف يتضخم بشكل غير آمن عند فك ضغطه، ولا يمكن قبوله.",
-                                            $"\"{fileName}\": the file expands to an unsafe size when unpacked and can't be accepted."),
-            _ => T($"«{fileName}»: محتوى الملف لا يطابق امتداده — ليس ملف {kind} صالحاً.",
-                   $"\"{fileName}\": the content does not match the extension — not a valid {kind} file.")
+            ContentCheck.UnsafeArchive => Msg("UploadUnsafeArchive", fileName),
+            _ => Msg("UploadMismatch", fileName, kind)
         };
     }
 
@@ -325,8 +337,8 @@ public class AppState
         ArgumentNullException.ThrowIfNull(data);
         var error = ValidateUpload(name, data);
         if (error != null) return Fail(error);
-        if (!CanManageCourse(courseId)) return Fail("لا تملك صلاحية الرفع في هذه المادة");
-        if ((desc ?? "").Length > 1000) return Fail("الوصف لا يتجاوز 1000 حرف");
+        if (!CanManageCourse(courseId)) return Fail(Msg("UploadNoPermission"));
+        if ((desc ?? "").Length > 1000) return Fail(Msg("DescriptionTooLong"));
 
         // A file can pass the content check and still be damaged inside; reject it instead of crashing the circuit.
         string content;
@@ -334,7 +346,7 @@ public class AppState
         catch (Exception ex)
         {
             _log.LogWarning(ex, "Text extraction failed for upload {FileName}", name);
-            return Fail(T($"«{name}»: تعذّرت قراءة محتوى الملف، قد يكون تالفاً.", $"\"{name}\": could not read the file's content; it may be corrupt."));
+            return Fail(Msg("UploadUnreadable", name));
         }
 
         var ext = Path.GetExtension(name).ToLowerInvariant();
@@ -351,18 +363,18 @@ public class AppState
             UploadedBy = CurrentUser!.Id,   // CanManageCourse above guarantees a logged-in user
             UploadedAt = DateTime.Now
         };
-        if (!TrySave(() => _files.Add(f), $"تعذّر حفظ الملف «{name}»")) return false;
-        Notify($"تم رفع: {name}");
+        if (!TrySave(() => _files.Add(f), Msg("FileSaveFailed", name))) return false;
+        Notify(Msg("FileUploaded", name));
         Notify_State();
         return true;
     }
 
     public bool DeleteFile(int courseId, int fileId)
     {
-        if (!CanManageCourse(courseId)) return Fail("لا تملك صلاحية الحذف في هذه المادة");
-        if (!_files.GetForCourse(courseId).Any(f => f.Id == fileId)) return Fail("الملف غير موجود في هذه المادة");
-        if (!TrySave(() => _files.Delete(fileId), "تعذّر حذف الملف")) return false;
-        Notify("تم حذف الملف", "warning");
+        if (!CanManageCourse(courseId)) return Fail(Msg("FileDeleteNoPermission"));
+        if (!_files.GetForCourse(courseId).Any(f => f.Id == fileId)) return Fail(Msg("FileNotFound"));
+        if (!TrySave(() => _files.Delete(fileId), Msg("FileDeleteFailed"))) return false;
+        Notify(Msg("FileDeleted"), "warning");
         Notify_State();
         return true;
     }
@@ -371,21 +383,21 @@ public class AppState
     public List<Quiz> GetQuizzesForCourse(int courseId) => courseId <= 0 ? new() : _quizzes.GetForCourse(courseId);
     public Quiz? GetQuiz(int quizId) => quizId <= 0 ? null : _quizzes.GetById(quizId);
 
-    /// <summary>Returns an Arabic error message, or null when the quiz is valid.</summary>
+    /// <summary>Returns a localized error message, or null when the quiz is valid.</summary>
     public static string? ValidateQuiz(Quiz q)
     {
-        if (string.IsNullOrWhiteSpace(q.Title)) return "أدخل عنوان الاختبار";
-        if (q.Title.Length > MaxNameLength) return "عنوان الاختبار لا يتجاوز 200 حرف";
-        if (q.EndDate <= q.StartDate) return "يجب أن يكون وقت الانتهاء بعد وقت البدء";
-        if (q.DurationMinutes is < 1 or > 600) return "المدة بين دقيقة و600 دقيقة";
-        if (q.Questions.Count is < 1 or > 100) return "عدد الأسئلة بين 1 و100";
+        if (string.IsNullOrWhiteSpace(q.Title)) return Msg("QuizTitleRequired");
+        if (q.Title.Length > MaxNameLength) return Msg("QuizTitleTooLong");
+        if (q.EndDate <= q.StartDate) return Msg("QuizEndBeforeStart");
+        if (q.DurationMinutes is < 1 or > 600) return Msg("QuizDurationRange");
+        if (q.Questions.Count is < 1 or > 100) return Msg("QuizQuestionCountRange");
         for (int i = 0; i < q.Questions.Count; i++)
         {
             var x = q.Questions[i];
-            if (string.IsNullOrWhiteSpace(x.Text)) return $"السؤال {i + 1}: أدخل نص السؤال";
-            if (x.Options.Count < 2 || x.Options.Any(string.IsNullOrWhiteSpace)) return $"السؤال {i + 1}: خياران على الأقل";
-            if (x.Options.Distinct().Count() != x.Options.Count) return $"السؤال {i + 1}: الخيارات مكررة";
-            if (!x.Options.Contains(x.CorrectAnswer)) return $"السؤال {i + 1}: الإجابة الصحيحة ليست من الخيارات";
+            if (string.IsNullOrWhiteSpace(x.Text)) return Msg("QuizQuestionTextMissing", i + 1);
+            if (x.Options.Count < 2 || x.Options.Any(string.IsNullOrWhiteSpace)) return Msg("QuizQuestionOptionsMin", i + 1);
+            if (x.Options.Distinct().Count() != x.Options.Count) return Msg("QuizQuestionOptionsDuplicate", i + 1);
+            if (!x.Options.Contains(x.CorrectAnswer)) return Msg("QuizQuestionCorrectMissing", i + 1);
         }
         return null;
     }
@@ -393,13 +405,13 @@ public class AppState
     public bool AddQuiz(Quiz q)
     {
         ArgumentNullException.ThrowIfNull(q);
-        if (!CanManageCourse(q.CourseId)) return Fail("لا تملك صلاحية إنشاء اختبار في هذه المادة");
+        if (!CanManageCourse(q.CourseId)) return Fail(Msg("QuizCreateNoPermission"));
         var error = ValidateQuiz(q);
         if (error != null) return Fail(error);
         q.CreatedById = CurrentUser!.Id;   // the author is whoever is logged in, not what the form says
         q.CreatedAt = DateTime.Now;
-        if (!TrySave(() => _quizzes.Add(q), "تعذّر حفظ الاختبار")) return false;
-        Notify($"تم إنشاء الاختبار: {q.Title}");
+        if (!TrySave(() => _quizzes.Add(q), Msg("QuizSaveFailed"))) return false;
+        Notify(Msg("QuizCreated", q.Title));
         Notify_State();
         return true;
     }
@@ -407,10 +419,10 @@ public class AppState
     public bool DeleteQuiz(int quizId)
     {
         var q = GetQuiz(quizId);
-        if (q == null) return Fail("الاختبار غير موجود");
-        if (!CanManageCourse(q.CourseId)) return Fail("لا تملك صلاحية حذف هذا الاختبار");
-        if (!TrySave(() => _quizzes.Delete(quizId), "تعذّر حذف الاختبار")) return false;
-        Notify("تم حذف الاختبار", "warning");
+        if (q == null) return Fail(Msg("QuizNotFound"));
+        if (!CanManageCourse(q.CourseId)) return Fail(Msg("QuizDeleteNoPermission"));
+        if (!TrySave(() => _quizzes.Delete(quizId), Msg("QuizDeleteFailed"))) return false;
+        Notify(Msg("QuizDeleted"), "warning");
         Notify_State();
         return true;
     }
@@ -421,10 +433,10 @@ public class AppState
     private void SetResultsPublished(int quizId, bool published)
     {
         var q = GetQuiz(quizId);
-        if (q == null || !CanManageCourse(q.CourseId)) { Fail("لا تملك صلاحية تعديل هذا الاختبار"); return; }
+        if (q == null || !CanManageCourse(q.CourseId)) { Fail(Msg("QuizEditNoPermission")); return; }
         q.ResultsPublished = published;
-        if (!TrySave(() => _quizzes.Update(q), "تعذّر تحديث الاختبار")) return;
-        Notify(published ? $"تم نشر نتائج: {q.Title} ✅" : $"تم إخفاء نتائج: {q.Title}", published ? "success" : "warning");
+        if (!TrySave(() => _quizzes.Update(q), Msg("QuizUpdateFailed"))) return;
+        Notify(Msg(published ? "ResultsPublished" : "ResultsHidden", q.Title), published ? "success" : "warning");
         Notify_State();
     }
 
@@ -456,13 +468,13 @@ public class AppState
     public bool SubmitAttempt(QuizAttempt a)
     {
         ArgumentNullException.ThrowIfNull(a);
-        if (CurrentUser?.Role != UserRole.Student || CurrentUser.Id != a.StudentId) return Fail(T("لا يمكن تسليم هذا الاختبار", "This quiz can't be submitted"));
+        if (CurrentUser?.Role != UserRole.Student || CurrentUser.Id != a.StudentId) return Fail(Msg("SubmitNotAllowed"));
         var quiz = GetQuiz(a.QuizId);
-        if (quiz == null) return Fail(T("الاختبار غير موجود", "Quiz not found"));
-        if (!IsEnrolled(a.StudentId, quiz.CourseId)) return Fail(T("لست مسجّلاً في هذه المادة", "You are not enrolled in this course"));
+        if (quiz == null) return Fail(Msg("QuizNotFound"));
+        if (!IsEnrolled(a.StudentId, quiz.CourseId)) return Fail(Msg("SubmitNotEnrolled"));
         var now = DateTime.Now;
-        if (now < quiz.StartDate) return Fail(T("انتهت فترة الاختبار", "The quiz is not open"));
-        if (HasAttempted(a.QuizId, a.StudentId)) return Fail(T("تم تسليم هذا الاختبار مسبقاً", "This quiz has already been submitted"));
+        if (now < quiz.StartDate) return Fail(Msg("SubmitNotStarted"));
+        if (HasAttempted(a.QuizId, a.StudentId)) return Fail(Msg("SubmitAlreadyDone"));
 
         // The server-side draft holds the real start time, so a caller can't claim a later start to gain time.
         bool hasDraft = _drafts.TryGetValue((a.QuizId, a.StudentId), out var draft);
@@ -474,8 +486,8 @@ public class AppState
         {
             // Without a server draft there is no trustworthy start time or answer set to grade.
             if (!hasDraft) return Fail(now > quiz.EndDate + SubmitGrace
-                ? T("انتهت فترة الاختبار", "The quiz window has closed")
-                : T("انتهى وقت محاولتك — لم يُقبل التسليم", "Your attempt time is over — the submission was not accepted"));
+                ? Msg("SubmitWindowClosed")
+                : Msg("SubmitAttemptOver"));
             a.Answers = new(draft!.Answers);   // ignore whatever the late request carries
         }
 
@@ -484,13 +496,8 @@ public class AppState
         a.Score = ScoreAnswers(quiz, a.Answers);
         a.SubmittedAt = now;
 
-        if (!TrySave(() => _attempts.Add(a), T("تعذّر حفظ إجاباتك — لم يتم التسليم، حاول مرة أخرى",
-                "Your answers could not be saved — the quiz was not submitted, please try again"))) return false;
-        Notify(late
-            ? T($"انتهى الوقت، وتم تسليم إجاباتك المحفوظة ✓ نتيجتك: {a.Score}/{a.TotalQuestions}",
-                $"Time is up — your saved answers were submitted ✓ Score: {a.Score}/{a.TotalQuestions}")
-            : T($"تم تسليم الاختبار ✓ نتيجتك: {a.Score}/{a.TotalQuestions}",
-                $"Quiz submitted ✓ Score: {a.Score}/{a.TotalQuestions}"));
+        if (!TrySave(() => _attempts.Add(a), Msg("SubmitSaveFailed"))) return false;
+        Notify(Msg(late ? "SubmittedLate" : "Submitted", a.Score, a.TotalQuestions));
         Notify_State();
         return true;
     }
@@ -529,31 +536,31 @@ public class AppState
     public bool AddUser(AppUser u)
     {
         ArgumentNullException.ThrowIfNull(u);
-        if (!IsAdmin) return Fail("إضافة المستخدمين للمدير فقط");
+        if (!IsAdmin) return Fail(Msg("UserAdminOnly"));
         u.Username = u.Username?.Trim() ?? "";
         u.Name = u.Name?.Trim() ?? "";
-        if (u.Name.Length == 0 || u.Name.Length > MaxNameLength) return Fail("الاسم مطلوب ولا يتجاوز 200 حرف");
+        if (u.Name.Length == 0 || u.Name.Length > MaxNameLength) return Fail(Msg("UserNameRequired"));
         if (u.Username.Length is 0 or > MaxUsernameLength || u.Username.Any(char.IsWhiteSpace))
-            return Fail("اسم المستخدم مطلوب، بدون مسافات، ولا يتجاوز 100 حرف");
+            return Fail(Msg("UsernameInvalid"));
         if (string.IsNullOrEmpty(u.Password) || u.Password.Length < MinPasswordLength)
-            return Fail($"كلمة المرور {MinPasswordLength} أحرف على الأقل");
-        if (!Enum.IsDefined(u.Role)) return Fail("دور غير صالح");
-        if (UsernameExists(u.Username)) return Fail("اسم المستخدم موجود مسبقاً");
+            return Fail(Msg("PasswordTooShort", MinPasswordLength));
+        if (!Enum.IsDefined(u.Role)) return Fail(Msg("RoleInvalid"));
+        if (UsernameExists(u.Username)) return Fail(Msg("UsernameExists"));
 
         u.CreatedAt = DateTime.Now;
         u.Password = _hasher.Hash(u.Password);
-        if (!TrySave(() => _users.Add(u), "تعذّر حفظ المستخدم")) return false;
-        Notify($"تمت إضافة المستخدم: {u.Name}");
+        if (!TrySave(() => _users.Add(u), Msg("UserSaveFailed"))) return false;
+        Notify(Msg("UserAdded", u.Name));
         Notify_State();
         return true;
     }
 
     public bool DeleteUser(int id)
     {
-        if (!IsAdmin) return Fail("حذف المستخدمين للمدير فقط");
-        if (CurrentUser?.Id == id) return Fail("لا يمكنك حذف حسابك الحالي");
-        if (!TrySave(() => _users.Delete(id), "تعذّر حذف المستخدم")) return false;
-        Notify("تم حذف المستخدم", "warning");
+        if (!IsAdmin) return Fail(Msg("UserDeleteAdminOnly"));
+        if (CurrentUser?.Id == id) return Fail(Msg("UserDeleteSelf"));
+        if (!TrySave(() => _users.Delete(id), Msg("UserDeleteFailed"))) return false;
+        Notify(Msg("UserDeleted"), "warning");
         Notify_State();
         return true;
     }
@@ -564,11 +571,11 @@ public class AppState
 
     public void ToggleEnrollment(int sid, int courseId)
     {
-        if (!IsAdmin) { Fail("إدارة التسجيل للمدير فقط"); return; }
-        if (GetCourse(courseId) == null || !Users.Any(u => u.Id == sid && u.Role == UserRole.Student)) { Fail("طالب أو مادة غير صالحة"); return; }
+        if (!IsAdmin) { Fail(Msg("EnrollAdminOnly")); return; }
+        if (GetCourse(courseId) == null || !Users.Any(u => u.Id == sid && u.Role == UserRole.Student)) { Fail(Msg("EnrollInvalid")); return; }
         bool ok = IsEnrolled(sid, courseId)
-            ? TrySave(() => _enrollments.Remove(sid, courseId), "تعذّر إلغاء التسجيل")
-            : TrySave(() => _enrollments.Add(new StudentCourse { StudentId = sid, CourseId = courseId, EnrolledAt = DateTime.Now }), "تعذّر التسجيل");
+            ? TrySave(() => _enrollments.Remove(sid, courseId), Msg("UnenrollFailed"))
+            : TrySave(() => _enrollments.Add(new StudentCourse { StudentId = sid, CourseId = courseId, EnrolledAt = DateTime.Now }), Msg("EnrollFailed"));
         if (ok) Notify_State();
     }
 
@@ -622,15 +629,15 @@ public class AppState
     public bool AddAnnouncement(Announcement a)
     {
         ArgumentNullException.ThrowIfNull(a);
-        if (CurrentUser == null || !CanManageAnnouncements(a.CourseId)) return Fail("لا تملك صلاحية النشر في هذه المادة");
+        if (CurrentUser == null || !CanManageAnnouncements(a.CourseId)) return Fail(Msg("AnnouncementNoPermission"));
         a.Title = a.Title?.Trim() ?? "";
         a.Content = a.Content?.Trim() ?? "";
-        if (a.Title.Length == 0 || a.Title.Length > MaxNameLength) return Fail("عنوان الإعلان مطلوب ولا يتجاوز 200 حرف");
-        if (a.Content.Length == 0 || a.Content.Length > MaxAnnouncementLength) return Fail("محتوى الإعلان مطلوب ولا يتجاوز 4000 حرف");
+        if (a.Title.Length == 0 || a.Title.Length > MaxNameLength) return Fail(Msg("AnnouncementTitleRequired"));
+        if (a.Content.Length == 0 || a.Content.Length > MaxAnnouncementLength) return Fail(Msg("AnnouncementContentRequired"));
         a.CreatedById = CurrentUser.Id;
         a.CreatedAt = DateTime.Now;
-        if (!TrySave(() => _announcements.Add(a), "تعذّر نشر الإعلان")) return false;
-        Notify($"تم نشر الإعلان: {a.Title} 📢");
+        if (!TrySave(() => _announcements.Add(a), Msg("AnnouncementSaveFailed"))) return false;
+        Notify(Msg("AnnouncementPosted", a.Title));
         Notify_State();
         return true;
     }
@@ -638,9 +645,9 @@ public class AppState
     public void DeleteAnnouncement(int id)
     {
         var a = _announcements.GetById(id);
-        if (a == null || !CanManageAnnouncements(a.CourseId)) { Fail("لا تملك صلاحية حذف هذا الإعلان"); return; }
-        if (!TrySave(() => _announcements.Delete(id), "تعذّر حذف الإعلان")) return;
-        Notify("تم حذف الإعلان", "warning");
+        if (a == null || !CanManageAnnouncements(a.CourseId)) { Fail(Msg("AnnouncementDeleteNoPermission")); return; }
+        if (!TrySave(() => _announcements.Delete(id), Msg("AnnouncementDeleteFailed"))) return;
+        Notify(Msg("AnnouncementDeleted"), "warning");
         Notify_State();
     }
 
@@ -651,18 +658,18 @@ public class AppState
     public bool AddSection(Section s)
     {
         ArgumentNullException.ThrowIfNull(s);
-        if (!IsAdmin) return Fail("إدارة الشُّعب للمدير فقط");
+        if (!IsAdmin) return Fail(Msg("SectionAdminOnly"));
         s.SectionName = s.SectionName?.Trim() ?? "";
         s.AcademicYear = s.AcademicYear?.Trim() ?? "";
-        if (GetCourse(s.CourseId) == null) return Fail("اختر المادة");
-        if (!Users.Any(u => u.Id == s.TeacherId && u.Role == UserRole.Teacher)) return Fail("اختر معلماً صحيحاً");
-        if (s.SectionNumber is < 1 or > 99) return Fail("رقم الشعبة بين 1 و99");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(s.AcademicYear, @"^\d{4}/\d{4}$")) return Fail("العام الأكاديمي بالصيغة 2026/2027");
-        if (s.SectionName.Length > MaxNameLength) return Fail("اسم الشعبة طويل جداً");
+        if (GetCourse(s.CourseId) == null) return Fail(Msg("SectionCourseRequired"));
+        if (!Users.Any(u => u.Id == s.TeacherId && u.Role == UserRole.Teacher)) return Fail(Msg("SectionTeacherInvalid"));
+        if (s.SectionNumber is < 1 or > 99) return Fail(Msg("SectionNumberRange"));
+        if (!System.Text.RegularExpressions.Regex.IsMatch(s.AcademicYear, @"^\d{4}/\d{4}$")) return Fail(Msg("SectionYearFormat"));
+        if (s.SectionName.Length > MaxNameLength) return Fail(Msg("SectionNameTooLong"));
         if (_sections.GetForCourse(s.CourseId).Any(x => x.SectionNumber == s.SectionNumber && x.AcademicYear == s.AcademicYear))
-            return Fail($"الشعبة {s.SectionNumber} موجودة مسبقاً لهذا العام");
-        if (!TrySave(() => _sections.Add(s), "تعذّر حفظ الشعبة")) return false;
-        Notify($"تمت إضافة الشعبة {s.SectionNumber}");
+            return Fail(Msg("SectionExists", s.SectionNumber));
+        if (!TrySave(() => _sections.Add(s), Msg("SectionSaveFailed"))) return false;
+        Notify(Msg("SectionAdded", s.SectionNumber));
         Notify_State();
         return true;
     }
@@ -670,8 +677,8 @@ public class AppState
     public void DeleteSection(int id)
     {
         if (!IsAdmin) return;
-        if (!TrySave(() => _sections.Delete(id), "تعذّر حذف الشعبة")) return;
-        Notify("تم حذف الشعبة", "warning");
+        if (!TrySave(() => _sections.Delete(id), Msg("SectionDeleteFailed"))) return;
+        Notify(Msg("SectionDeleted"), "warning");
         Notify_State();
     }
 
@@ -680,13 +687,13 @@ public class AppState
     {
         if (!IsAdmin) return;
         var section = _sections.GetById(sectionId);
-        if (section == null || !Users.Any(u => u.Id == studentId && u.Role == UserRole.Student)) { Fail("طالب أو شعبة غير صالحة"); return; }
+        if (section == null || !Users.Any(u => u.Id == studentId && u.Role == UserRole.Student)) { Fail(Msg("SectionEnrollInvalid")); return; }
         bool ok = TrySave(() =>
         {
             if (!_enrollments.Exists(studentId, section.CourseId))
                 _enrollments.Add(new StudentCourse { StudentId = studentId, CourseId = section.CourseId, EnrolledAt = DateTime.Now });
             _sections.EnrollStudent(studentId, sectionId);
-        }, "تعذّر تحديث الشعبة");
+        }, Msg("SectionUpdateFailed"));
         if (ok) Notify_State();
     }
 

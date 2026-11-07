@@ -2,13 +2,15 @@ using AcademicPerformance.Application.Services;
 using AcademicPerformance.Domain.Entities;
 using AcademicPerformance.Domain.Enums;
 using AcademicPerformance.Domain.Interfaces;
+using System.Globalization;
 using FluentAssertions;
 using Moq;
 
 namespace AcademicPerformance.Tests;
 
-public class AppStateTests
+public class AppStateTests : IDisposable
 {
+    private readonly UiCulture _culture = new("ar-JO");
     private readonly Mock<IUserRepository> _users = new();
     private readonly Mock<ICourseRepository> _courses = new();
     private readonly Mock<IFileRepository> _files = new();
@@ -44,6 +46,8 @@ public class AppStateTests
         _quizzes.Setup(r => r.GetAll()).Returns(() => new List<Quiz>());
         _hasher.Setup(h => h.Verify("123", "HASH")).Returns(true);
     }
+
+    public void Dispose() => _culture.Dispose();
 
     private AppState CreateState() => new(
         _users.Object, _courses.Object, _files.Object, _enrollments.Object, _quizzes.Object, _attempts.Object,
@@ -486,7 +490,7 @@ public class AppStateTests
     {
         var quiz = ActiveQuiz(id: 35);
         var state = StudentReadyFor(quiz);
-        state.ToggleLanguage();
+        CultureInfo.CurrentUICulture = new CultureInfo("en");
         var draft = state.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
         draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromMinutes(1);
         string? toast = null;
@@ -504,7 +508,7 @@ public class AppStateTests
     {
         var quiz = ActiveQuiz(id: 36);
         var state = StudentReadyFor(quiz);
-        state.ToggleLanguage();
+        CultureInfo.CurrentUICulture = new CultureInfo("en");
         string? toast = null;
         state.OnNotify += n => toast = n.Message;
 
@@ -579,5 +583,88 @@ public class AppStateTests
         LoggedIn("admin").AddQuiz(quiz).Should().BeTrue();
 
         _quizzes.Verify(r => r.Add(It.Is<Quiz>(q => q.CreatedById == _admin.Id)), Times.Once);
+    }
+
+    // ── Localized messages (Resources/AppStateMessages*.resx, picked by the UI culture) ──
+
+    private string? CaptureToast(AppState state, Action act)
+    {
+        string? toast = null;
+        state.OnNotify += n => toast = n.Message;
+        act();
+        return toast;
+    }
+
+    [Theory]
+    [InlineData("ar-JO", "أهلاً مدير! 👋")]
+    [InlineData("en", "Welcome, مدير! 👋")]
+    public void Login_WelcomeToast_FollowsTheUiLanguage(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        var state = CreateState();
+
+        CaptureToast(state, () => state.Login("admin", "123")).Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("ar-JO", "كلمة المرور 8 أحرف على الأقل")]
+    [InlineData("en", "The password must be at least 8 characters")]
+    public void AddUser_PasswordPolicyMessage_FollowsTheUiLanguage(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        var state = LoggedIn("admin");
+
+        CaptureToast(state, () => state.AddUser(NewUser("12345"))).Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("ar-JO", "إضافة المواد للمدير فقط")]
+    [InlineData("en", "Only the admin can add courses")]
+    public void PermissionMessage_FollowsTheUiLanguage(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        var state = LoggedIn("student");
+
+        CaptureToast(state, () => state.AddCourse(new CourseModel { Title = "مادة", Code = "X3", TeacherId = _teacher.Id }))
+            .Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("ar-JO", "أدخل عنوان الاختبار", "السؤال 2: الخيارات مكررة")]
+    [InlineData("en", "Enter the quiz title", "Question 2: the options are duplicated")]
+    public void ValidateQuiz_Messages_FollowTheUiLanguage(string culture, string noTitle, string duplicateOptions)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        var quiz = ActiveQuiz();
+        quiz.Questions[1].Options = new() { "A", "A" };
+
+        AppState.ValidateQuiz(quiz).Should().Be(duplicateOptions);
+        quiz.Title = " ";
+        AppState.ValidateQuiz(quiz).Should().Be(noTitle);
+    }
+
+    [Theory]
+    [InlineData("ar-JO", "لم يبدأ الاختبار بعد")]
+    [InlineData("en", "The quiz has not started yet")]
+    public void SubmitAttempt_BeforeTheQuizOpens_SaysItHasNotStarted(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        var quiz = ActiveQuiz(id: 37);
+        quiz.StartDate = DateTime.Now.AddHours(1);
+        quiz.EndDate = DateTime.Now.AddHours(2);
+        var state = StudentReadyFor(quiz);
+
+        CaptureToast(state, () => state.SubmitAttempt(new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id }).Should().BeFalse())
+            .Should().Be(expected);
+        _attempts.Verify(r => r.Add(It.IsAny<QuizAttempt>()), Times.Never);
+    }
+
+    [Fact]
+    public void Messages_UseArabicForAnyNonEnglishCulture()
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo("fr-FR");
+        var state = LoggedIn("admin");
+
+        CaptureToast(state, () => state.DeleteUser(_admin.Id)).Should().Be("لا يمكنك حذف حسابك الحالي");
     }
 }
