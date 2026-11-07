@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NoData_Title" xml:space="preserve">
+    <value>لا توجد بيانات كافية</value>
+  </data>
+  <data name="NoData_Text" xml:space="preserve">
+    <value>لم تُسجَّل أي محاولات مكتملة في اختبارات هذا المقرر بعد. ستظهر التحليلات بعد أن يقدّم الطلاب اختباراً واحداً على الأقل.</value>
+  </data>
+  <data name="ListSeparator" xml:space="preserve">
+    <value>، </value>
+  </data>
+  <data name="AndOthers" xml:space="preserve">
+    <value> و{0} آخرين</value>
+  </data>
+  <data name="RecSummary_NoErrors" xml:space="preserve">
+    <value>أداء ممتاز — لا توجد أسئلة متكررة الخطأ. يُنصح بأسئلة إثرائية أصعب.</value>
+  </data>
+  <data name="RecSummary_Predicted" xml:space="preserve">
+    <value>لم يقدّم بعض الاختبارات؛ بناءً على زملاء بنمط مشابه يُتوقع أن يواجه صعوبة في {0} أسئلة.</value>
+  </data>
+  <data name="RecSummary_Observed" xml:space="preserve">
+    <value>ركّز على مراجعة {0} أسئلة أخطأت فيها، {1} منها صعبة على الصف أيضاً.</value>
+  </data>
+  <data name="Duration_Seconds" xml:space="preserve">
+    <value>{0}ث</value>
+  </data>
+  <data name="Duration_Minutes" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+  <data name="Anomaly_TooFast" xml:space="preserve">
+    <value>أنهى الاختبار في {0} ({1} ثانية لكل سؤال) — أقل من الحد الأدنى المتوقع 18 ثانية للسؤال.</value>
+  </data>
+  <data name="Anomaly_SuddenDrop" xml:space="preserve">
+    <value>انخفضت الدرجة من {0}% إلى {1}% (هبوط {2} نقطة، والحد {3}).</value>
+  </data>
+  <data name="Anomaly_SuddenSpike" xml:space="preserve">
+    <value>درجة {0}% (Z = {1}) بينما متوسطه السابق {2}% أقل من متوسط الصف بأكثر من 10 نقاط.</value>
+  </data>
+  <data name="Anomaly_LowParticipation" xml:space="preserve">
+    <value>شارك في {0} من {1} اختبارات متاحة ({2}%).</value>
+  </data>
+  <data name="Anomaly_Similarity" xml:space="preserve">
+    <value>تطابق في إجابات خاطئة غير شائعة (Jaccard = {0}) مع: {1}.</value>
+  </data>
+  <data name="Anomaly_SimilarityCloseInTime" xml:space="preserve">
+    <value>تطابق في إجابات خاطئة غير شائعة (Jaccard = {0}) مع: {1} — وسُلّمت خلال 20 دقيقة من بعضها.</value>
+  </data>
+  <data name="Difficulty_Advanced" xml:space="preserve">
+    <value>أسئلة صعبة وإثرائية</value>
+  </data>
+  <data name="Difficulty_AboveAverage" xml:space="preserve">
+    <value>متوسطة إلى صعبة</value>
+  </data>
+  <data name="Difficulty_Average" xml:space="preserve">
+    <value>متوسطة الصعوبة</value>
+  </data>
+  <data name="Difficulty_Beginner" xml:space="preserve">
+    <value>سهلة مع تدرّج</value>
+  </data>
+  <data name="Trend_Up" xml:space="preserve">
+    <value>تصاعدي</value>
+  </data>
+  <data name="Trend_Down" xml:space="preserve">
+    <value>تنازلي</value>
+  </data>
+  <data name="Trend_Flat" xml:space="preserve">
+    <value>مستقر</value>
+  </data>
+  <data name="Hetero_Low" xml:space="preserve">
+    <value>متجانس</value>
+  </data>
+  <data name="Hetero_Mid" xml:space="preserve">
+    <value>متوسط التباين</value>
+  </data>
+  <data name="Hetero_High" xml:space="preserve">
+    <value>عالي التباين</value>
+  </data>
+  <data name="Health_Excellent" xml:space="preserve">
+    <value>ممتازة</value>
+  </data>
+  <data name="Health_Good" xml:space="preserve">
+    <value>جيدة</value>
+  </data>
+  <data name="Health_Fair" xml:space="preserve">
+    <value>مقبولة</value>
+  </data>
+  <data name="Health_NeedsAction" xml:space="preserve">
+    <value>تحتاج تدخلاً</value>
+  </data>
+  <data name="Sec_Summary" xml:space="preserve">
+    <value>الملخص التنفيذي</value>
+  </data>
+  <data name="Summary_Overview" xml:space="preserve">
+    <value>يضم مقرر «{0}» {1} طالباً شملهم التحليل، وعُقد فيه {2} اختبارات بإجمالي {3} محاولة مكتملة. بلغ المتوسط المرجّح بالمشاركة {4}% (متوسط المحاولات {5}%) بانحراف معياري {6} نقطة، ونسبة مشاركة {7}%.</value>
+  </data>
+  <data name="Summary_Trend" xml:space="preserve">
+    <value>اتجاه الأداء العام {0} بسرعة تعلّم {1} نقطة لكل اختبار. رُصدت {2} حالة شذوذ، منها {3} عالية الخطورة. مؤشر صحة الصف {4} من 100 — حالة {5}.</value>
+  </data>
+  <data name="Sec_Strengths" xml:space="preserve">
+    <value>نقاط القوة</value>
+  </data>
+  <data name="Str_Excellent" xml:space="preserve">
+    <value>{0} طالباً متميزاً (المتوسط المرجّح ≥ {1}%) يمثلون {2}% من الصف.</value>
+  </data>
+  <data name="Str_TopCluster" xml:space="preserve">
+    <value>مجموعة «المتميزون» في التصنيف العنقودي تضم {0} طلاب بمتوسط {1}% ونسبة مشاركة {2}%.</value>
+  </data>
+  <data name="Str_Easiest" xml:space="preserve">
+    <value>أعلى إتقان في سؤال «{0}» من {1} بنسبة إجابة صحيحة {2}%.</value>
+  </data>
+  <data name="Str_Improving" xml:space="preserve">
+    <value>{0} طلاب يظهرون اتجاه تحسّن واضحاً في درجاتهم.</value>
+  </data>
+  <data name="Str_Advanced" xml:space="preserve">
+    <value>{0} طلاب في مستوى القدرة «متقدم» حسب نموذج راش.</value>
+  </data>
+  <data name="Sec_Weaknesses" xml:space="preserve">
+    <value>نقاط الضعف</value>
+  </data>
+  <data name="Weak_NoAtRisk" xml:space="preserve">
+    <value>لا يوجد طلاب في دائرة الخطر حالياً.</value>
+  </data>
+  <data name="Weak_AtRisk" xml:space="preserve">
+    <value>{0} طلاب في دائرة الخطر (المتوسط المرجّح &lt; {1}%): {2}.</value>
+  </data>
+  <data name="Weak_Topic" xml:space="preserve">
+    <value>أكثر المواضيع ضعفاً: «{0}» ({1}) — أخطأ فيه {2}% من الصف، والخيار الخاطئ الأكثر شيوعاً «{3}».</value>
+  </data>
+  <data name="Weak_TopicCount" xml:space="preserve">
+    <value>إجمالي الأسئلة التي تجاوزت نسبة الخطأ فيها {0}%: {1} سؤالاً.</value>
+  </data>
+  <data name="Weak_Hetero" xml:space="preserve">
+    <value>تباين الأداء: الصف {0} (معامل الاختلاف {1}).</value>
+  </data>
+  <data name="Weak_LowPart" xml:space="preserve">
+    <value>{0} طلاب شاركوا في أقل من نصف الاختبارات المتاحة.</value>
+  </data>
+  <data name="Sec_Recommendations" xml:space="preserve">
+    <value>التوصيات</value>
+  </data>
+  <data name="Rec_Anomalies" xml:space="preserve">
+    <value>🔴 عاجل: مراجعة {0} حالة شذوذ عالية الخطورة في تبويب «كشف الشذوذ» (تشابه إجابات، سرعة غير طبيعية، أو غياب).</value>
+  </data>
+  <data name="Rec_AtRisk" xml:space="preserve">
+    <value>🔴 عاجل: جلسات دعم فردية للطلاب في دائرة الخطر، بدءاً بـ {0}.</value>
+  </data>
+  <data name="Rec_WeakTopic" xml:space="preserve">
+    <value>🟠 مهم: إعادة شرح «{0}» وتصحيح المفهوم الخاطئ «{1}»، وتكوين مجموعة مراجعة من {2} طلاب.</value>
+  </data>
+  <data name="Rec_LowPart" xml:space="preserve">
+    <value>🟠 مهم: التواصل مع {0} طلاب منخفضي المشاركة وتذكيرهم بالاختبارات القادمة.</value>
+  </data>
+  <data name="Rec_Declining" xml:space="preserve">
+    <value>🟠 مهم: متابعة {0} طلاب يظهرون تراجعاً: {1}.</value>
+  </data>
+  <data name="Rec_Advanced" xml:space="preserve">
+    <value>🟢 مقترح: تقديم أنشطة إثرائية وأسئلة أعلى صعوبة لـ {0} طلاب في المستوى المتقدم.</value>
+  </data>
+  <data name="Rec_Share" xml:space="preserve">
+    <value>🟢 مقترح: مشاركة توصيات المراجعة الفردية (تبويب «التوصيات») مع كل طالب قبل الاختبار القادم.</value>
+  </data>
+  <data name="Sec_Forecast" xml:space="preserve">
+    <value>التوقعات</value>
+  </data>
+  <data name="Fc_Next" xml:space="preserve">
+    <value>يُتوقع أن يبلغ متوسط الصف في الاختبار القادم نحو {0}%، </value>
+  </data>
+  <data name="Fc_Near" xml:space="preserve">
+    <value>وهو قريب من المستوى الحالي.</value>
+  </data>
+  <data name="Fc_Up" xml:space="preserve">
+    <value>أي بارتفاع {0} نقطة عن المتوسط الحالي.</value>
+  </data>
+  <data name="Fc_Down" xml:space="preserve">
+    <value>أي بانخفاض {0} نقطة عن المتوسط الحالي.</value>
+  </data>
+  <data name="Fc_Trend" xml:space="preserve">
+    <value>اتجاه الأداء المتوقع: {0}.</value>
+  </data>
+  <data name="Fc_AtRisk" xml:space="preserve">
+    <value>عدد الطلاب المتوقع حصولهم على أقل من {0}%: {1}.</value>
+  </data>
+  <data name="Fc_Mae" xml:space="preserve">
+    <value>دقة النموذج في الاختبار الرجعي: متوسط الخطأ المطلق {0} نقطة.</value>
+  </data>
+  <data name="Fc_NoMae" xml:space="preserve">
+    <value>لم تُحسب دقة النموذج بعد — تحتاج إلى طلاب لديهم محاولتان على الأقل.</value>
+  </data>
+</root>

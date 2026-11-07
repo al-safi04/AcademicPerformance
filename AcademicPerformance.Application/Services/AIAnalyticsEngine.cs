@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Resources;
 using AcademicPerformance.Application.DTOs;
 using AcademicPerformance.Domain.Entities;
 
@@ -7,7 +8,7 @@ namespace AcademicPerformance.Application.Services;
 /// <summary>
 /// Course-level learning analytics in plain C# (no ML libraries). Seven algorithms:
 /// K-Means clustering, collaborative filtering + weak-topic groups, a predictive grade model,
-/// anomaly detection, Rasch 1PL ability estimation, an Arabic report generator and topic mastery.
+/// anomaly detection, Rasch 1PL ability estimation, a report generator (Arabic or English) and topic mastery.
 /// The engine is stateless and deterministic (fixed random seeds), so the same data gives the same report.
 /// </summary>
 public sealed class AIAnalyticsEngine
@@ -16,7 +17,33 @@ public sealed class AIAnalyticsEngine
     public const double AtRiskThreshold = 55;
     public const double WeakTopicErrorRate = 0.40;
 
-    private static readonly string[] ClusterNames = { "المتميزون", "المتوسطون", "يحتاجون دعم" };
+    /// <summary>
+    /// Report sentences from Resources/AnalyticsReport*.resx in one culture (Arabic is the neutral resource).
+    /// Arguments are formatted with the invariant culture so numbers read the same in both languages.
+    /// </summary>
+    private sealed class ReportText(CultureInfo culture)
+    {
+        private static readonly ResourceManager Resources =
+            new("AcademicPerformance.Application.Resources.AnalyticsReport", typeof(AIAnalyticsEngine).Assembly);
+
+        public string this[string key, params object[] args]
+        {
+            get
+            {
+                var text = Resources.GetString(key, culture) ?? key;
+                return args.Length == 0 ? text : string.Format(CultureInfo.InvariantCulture, text, args);
+            }
+        }
+
+        public string Join(IEnumerable<string> items) => string.Join(this["ListSeparator"], items);
+
+        /// <summary>Up to five names, then "and N more".</summary>
+        public string Names(IEnumerable<string> names)
+        {
+            var list = names.ToList();
+            return list.Count <= 5 ? Join(list) : Join(list.Take(5)) + this["AndOthers", list.Count - 5];
+        }
+    }
 
     /// <summary>Per-student aggregates shared by all algorithms.</summary>
     private sealed class StudentData
@@ -42,10 +69,12 @@ public sealed class AIAnalyticsEngine
         public QuizQuestion Question => Quiz.Questions[Index];
     }
 
+    /// <param name="culture">Language of the generated text (report, summaries, descriptions); defaults to the current UI culture.</param>
     public AIAnalyticsReport Analyze(int courseId, string courseTitle, IReadOnlyList<Quiz> quizzes,
-        IReadOnlyList<QuizAttempt> attempts, IReadOnlyList<AppUser> students, DateTime? now = null)
+        IReadOnlyList<QuizAttempt> attempts, IReadOnlyList<AppUser> students, DateTime? now = null, CultureInfo? culture = null)
     {
         var at = now ?? DateTime.Now;
+        var t = new ReportText(culture ?? CultureInfo.CurrentUICulture);
         var orderedQuizzes = quizzes.OrderBy(q => q.StartDate).ThenBy(q => q.Id).ToList();
         var quizOrder = orderedQuizzes.Select((q, i) => (q.Id, i)).ToDictionary(x => x.Id, x => x.i);
         var studentIds = students.Select(s => s.Id).ToHashSet();
@@ -88,8 +117,8 @@ public sealed class AIAnalyticsEngine
         {
             report.Sections.Add(new ReportSection
             {
-                Icon = "ℹ️", Title = "لا توجد بيانات كافية",
-                Paragraphs = { "لم تُسجَّل أي محاولات مكتملة في اختبارات هذا المقرر بعد. ستظهر التحليلات بعد أن يقدّم الطلاب اختباراً واحداً على الأقل." }
+                Icon = "ℹ️", Title = t["NoData_Title"],
+                Paragraphs = { t["NoData_Text"] }
             });
             return report;
         }
@@ -109,24 +138,24 @@ public sealed class AIAnalyticsEngine
 
         // 2 ─ Collaborative filtering + weak topics
         var classErr = ColumnErrorRates(errors, columns.Count);
-        report.Recommendations = RunCollaborativeFiltering(population, columns, errors, classErr);
+        report.Recommendations = RunCollaborativeFiltering(population, columns, errors, classErr, t);
         report.WeakTopicGroups = FindWeakTopicGroups(population, columns, errors, classErr, valid);
 
         // 3 ─ Predictions
         report.Predictions = RunPredictions(population, classStd);
 
         // 4 ─ Anomalies
-        report.Anomalies = DetectAnomalies(population, orderedQuizzes, valid, at);
+        report.Anomalies = DetectAnomalies(population, orderedQuizzes, valid, at, t);
 
         // 5 ─ IRT Rasch
-        report.Abilities = RunRasch(population, columns, errors);
+        report.Abilities = RunRasch(population, columns, errors, t);
 
         // 7 ─ Topic mastery
         report.Mastery = BuildMastery(population, orderedQuizzes, valid);
 
-        // 6 ─ Indicators + Arabic report (uses everything above)
+        // 6 ─ Indicators + report text (uses everything above)
         report.Indicators = ComputeIndicators(population, orderedQuizzes, valid, report.Predictions, classStd);
-        report.Sections = GenerateReport(report, population, columns, classErr);
+        report.Sections = GenerateReport(report, population, columns, classErr, t);
         return report;
     }
 
@@ -140,11 +169,11 @@ public sealed class AIAnalyticsEngine
     {
         // Students with no attempts all sit at the same zero point and would dominate the geometry
         // (k-means would just split "took a quiz" vs "didn't"). They have no performance to cluster,
-        // so they go straight to "يحتاجون دعم" and k-means runs on the students who have attempts.
+        // so they go straight to NeedsSupport and k-means runs on the students who have attempts.
         var pop = all.Where(s => s.Attempts.Any()).ToList();
         var inactive = all.Where(s => !s.Attempts.Any()).Select(s => new StudentCluster
         {
-            StudentId = s.Id, StudentName = s.Name, Cluster = ClusterNames[2], ClusterRank = 2,
+            StudentId = s.Id, StudentName = s.Name, Cluster = ClusterGroup.NeedsSupport,
             ParticipationRate = R1(s.Part * 100)
         }).ToList();
         int n = pop.Count;
@@ -185,7 +214,7 @@ public sealed class AIAnalyticsEngine
             }
         }
 
-        // Name clusters by the mean PwAvg of their members (highest = المتميزون).
+        // Name clusters by the mean PwAvg of their members (highest = Excellent).
         var rankOfLabel = new Dictionary<int, int>();
         if (k > 1)
         {
@@ -211,13 +240,13 @@ public sealed class AIAnalyticsEngine
                 : s.PwAvg >= ExcellentThreshold ? 0 : s.PwAvg < AtRiskThreshold ? 2 : 1;
             result.Add(new StudentCluster
             {
-                StudentId = s.Id, StudentName = s.Name, Cluster = ClusterNames[rank], ClusterRank = rank,
+                StudentId = s.Id, StudentName = s.Name, Cluster = (ClusterGroup)rank,
                 AvgScore = R1(s.Avg), StdDev = R1(s.Std), ParticipationRate = R1(s.Part * 100),
                 PwAvgScore = R1(s.PwAvg), Attempts = s.Attempts.Count
             });
         }
         result.AddRange(inactive);
-        return (result.OrderBy(c => c.ClusterRank).ThenByDescending(c => c.PwAvgScore).ToList(), k, bestSil);
+        return (result.OrderBy(c => c.Cluster).ThenByDescending(c => c.PwAvgScore).ToList(), k, bestSil);
     }
 
     private static (int[] labels, double inertia) KMeansBest(double[][] points, int k, int restarts)
@@ -355,7 +384,7 @@ public sealed class AIAnalyticsEngine
     }
 
     private List<PersonalRecommendation> RunCollaborativeFiltering(List<StudentData> pop, List<Column> columns,
-        Dictionary<int, double?[]> e, double[] classErr)
+        Dictionary<int, double?[]> e, double[] classErr, ReportText text)
     {
         var result = new List<PersonalRecommendation>();
         var takers = pop.Where(s => s.Attempts.Any()).ToList();
@@ -415,10 +444,10 @@ public sealed class AIAnalyticsEngine
                 Items = items,
                 SimilarStudents = neighbours.Where(x => x.sim >= 0.5).Take(3).Select(x => x.t.Name).ToList(),
                 Summary = items.Count == 0
-                    ? "أداء ممتاز — لا توجد أسئلة متكررة الخطأ. يُنصح بأسئلة إثرائية أصعب."
+                    ? text["RecSummary_NoErrors"]
                     : items.All(i => i.IsPredicted)
-                        ? $"لم يقدّم بعض الاختبارات؛ بناءً على زملاء بنمط مشابه يُتوقع أن يواجه صعوبة في {items.Count} أسئلة."
-                        : $"ركّز على مراجعة {items.Count} أسئلة أخطأت فيها، {items.Count(i => i.ClassErrorRate >= 40)} منها صعبة على الصف أيضاً."
+                        ? text["RecSummary_Predicted", items.Count]
+                        : text["RecSummary_Observed", items.Count, items.Count(i => i.ClassErrorRate >= 40)]
             });
         }
         return result.OrderByDescending(r => r.Items.Count).ThenBy(r => r.StudentName).ToList();
@@ -475,7 +504,7 @@ public sealed class AIAnalyticsEngine
                 LowerBound = R1(Clamp(pred - margin, 0, 100)),
                 UpperBound = R1(Clamp(pred + margin, 0, 100)),
                 ConfidencePct = R1(Clamp(100 - margin * 1.5, 0, 100)),
-                Trend = trend > 2 ? "تحسن" : trend < -2 ? "تراجع" : "استقرار",
+                Trend = trend > 2 ? ScoreTrend.Improving : trend < -2 ? ScoreTrend.Declining : ScoreTrend.Stable,
                 Level = R1(level), TrendPerQuiz = R2(trend),
                 AttemptCount = scores.Count, LastScore = R1(scores[^1])
             });
@@ -518,7 +547,7 @@ public sealed class AIAnalyticsEngine
     // Algorithm 4 — Anomaly detection
     // ════════════════════════════════════════════════════════════════════
 
-    private List<AnomalyAlert> DetectAnomalies(List<StudentData> pop, List<Quiz> quizzes, List<QuizAttempt> attempts, DateTime at)
+    private List<AnomalyAlert> DetectAnomalies(List<StudentData> pop, List<Quiz> quizzes, List<QuizAttempt> attempts, DateTime at, ReportText t)
     {
         var alerts = new List<AnomalyAlert>();
         var quizById = quizzes.ToDictionary(q => q.Id);
@@ -539,7 +568,7 @@ public sealed class AIAnalyticsEngine
                 double perQ = a.TimeSpentMinutes / a.TotalQuestions;
                 if (perQ >= 0.3) continue;
                 alerts.Add(Alert(s, AnomalyType.TooFast, perQ < 0.3 * 0.4 ? AnomalySeverity.High : AnomalySeverity.Medium,
-                    $"أنهى الاختبار في {a.TimeSpentLabel} ({perQ * 60:0} ثانية لكل سؤال) — أقل من الحد الأدنى المتوقع 18 ثانية للسؤال.",
+                    t["Anomaly_TooFast", TimeSpent(a, t), (perQ * 60).ToString("0", CultureInfo.InvariantCulture)],
                     quizById[a.QuizId].Title));
             }
 
@@ -552,7 +581,7 @@ public sealed class AIAnalyticsEngine
                 double threshold = Math.Max(20, 1.8 * quizStats[cur.QuizId].std);
                 if (drop <= threshold) continue;
                 alerts.Add(Alert(s, AnomalyType.SuddenDrop, drop > 35 ? AnomalySeverity.High : AnomalySeverity.Medium,
-                    $"انخفضت الدرجة من {F(prev.Percentage)}% إلى {F(cur.Percentage)}% (هبوط {F(drop)} نقطة، والحد {F(threshold)}).",
+                    t["Anomaly_SuddenDrop", F(prev.Percentage), F(cur.Percentage), F(drop), F(threshold)],
                     quizById[cur.QuizId].Title));
             }
 
@@ -566,7 +595,7 @@ public sealed class AIAnalyticsEngine
                 double hist = Mean(others);
                 if (z <= 2.5 || hist >= classMean - 10) continue;
                 alerts.Add(Alert(s, AnomalyType.SuddenSpike, z >= 3.5 ? AnomalySeverity.High : AnomalySeverity.Medium,
-                    $"درجة {F(a.Percentage)}% (Z = {z:0.0}) بينما متوسطه السابق {F(hist)}% أقل من متوسط الصف بأكثر من 10 نقاط.",
+                    t["Anomaly_SuddenSpike", F(a.Percentage), z.ToString("0.0", CultureInfo.InvariantCulture), F(hist)],
                     quizById[a.QuizId].Title));
             }
 
@@ -576,8 +605,8 @@ public sealed class AIAnalyticsEngine
                 var attempted = s.Attempts.Select(a => a.QuizId).ToHashSet();
                 var missed = quizzes.Where(q => q.EndDate < at && !attempted.Contains(q.Id)).Select(q => q.Title).ToList();
                 alerts.Add(Alert(s, AnomalyType.LowParticipation, s.Part < 0.25 ? AnomalySeverity.High : AnomalySeverity.Medium,
-                    $"شارك في {s.Attempts.Count} من {s.Eligible} اختبارات متاحة ({F(s.Part * 100)}%).",
-                    missed.Count == 0 ? "—" : string.Join("، ", missed.Take(3))));
+                    t["Anomaly_LowParticipation", s.Attempts.Count, s.Eligible, F(s.Part * 100)],
+                    missed.Count == 0 ? "—" : t.Join(missed.Take(3))));
             }
         }
 
@@ -626,8 +655,8 @@ public sealed class AIAnalyticsEngine
                     var peers = members.Where(m => m != i).Select(m => names[sets[m].a.StudentId]);
                     var s = pop.First(p => p.Id == sets[i].a.StudentId);
                     alerts.Add(Alert(s, AnomalyType.AnswerSimilarity, closeInTime ? AnomalySeverity.High : AnomalySeverity.Medium,
-                        $"تطابق في إجابات خاطئة غير شائعة (Jaccard = {bestJ[i]:0.00}) مع: {string.Join("، ", peers)}" +
-                        (closeInTime ? " — وسُلّمت خلال 20 دقيقة من بعضها." : "."),
+                        t[closeInTime ? "Anomaly_SimilarityCloseInTime" : "Anomaly_Similarity",
+                            bestJ[i].ToString("0.00", CultureInfo.InvariantCulture), t.Join(peers)],
                         quiz.Title));
                 }
             }
@@ -636,6 +665,11 @@ public sealed class AIAnalyticsEngine
         return alerts.OrderByDescending(a => a.Severity).ThenBy(a => a.Type).ThenBy(a => a.StudentName).ToList();
     }
 
+    /// <summary>Seconds under a minute, otherwise minutes to one decimal.</summary>
+    private static string TimeSpent(QuizAttempt a, ReportText t) => a.TimeSpentMinutes < 1
+        ? t["Duration_Seconds", (int)(a.SubmittedAt - a.StartedAt).TotalSeconds]
+        : t["Duration_Minutes", F(Math.Round(a.TimeSpentMinutes, 1))];
+
     private static AnomalyAlert Alert(StudentData s, AnomalyType type, AnomalySeverity sev, string desc, string quiz) =>
         new() { StudentId = s.Id, StudentName = s.Name, Type = type, Severity = sev, Description = desc, QuizTitle = quiz };
 
@@ -643,7 +677,7 @@ public sealed class AIAnalyticsEngine
     // Algorithm 5 — IRT Rasch 1PL
     // ════════════════════════════════════════════════════════════════════
 
-    private List<StudentAbility> RunRasch(List<StudentData> pop, List<Column> columns, Dictionary<int, double?[]> e)
+    private List<StudentAbility> RunRasch(List<StudentData> pop, List<Column> columns, Dictionary<int, double?[]> e, ReportText t)
     {
         // b_j = logit(p_j) with p_j = proportion who answered the question WRONG, so harder questions get a higher b.
         var b = new double?[columns.Count];
@@ -668,12 +702,13 @@ public sealed class AIAnalyticsEngine
             if (contributions.Count == 0) continue;
             double theta = contributions.Average();
             double pct = Clamp((theta + 3) / 6 * 100, 0, 100);
+            var tier = pct >= 75 ? AbilityTier.Advanced : pct >= 50 ? AbilityTier.AboveAverage
+                : pct >= 25 ? AbilityTier.Average : AbilityTier.Beginner;
             list.Add(new StudentAbility
             {
                 StudentId = s.Id, StudentName = s.Name, Theta = R2(theta), AbilityPercentile = R1(pct),
-                Tier = pct >= 75 ? "متقدم" : pct >= 50 ? "فوق المتوسط" : pct >= 25 ? "متوسط" : "مبتدئ",
-                RecommendedDifficulty = (pct >= 75 ? "أسئلة صعبة وإثرائية" : pct >= 50 ? "متوسطة إلى صعبة"
-                    : pct >= 25 ? "متوسطة الصعوبة" : "سهلة مع تدرّج") + $" (b ≈ {theta:0.0})",
+                Tier = tier,
+                RecommendedDifficulty = t[$"Difficulty_{tier}"] + $" (b ≈ {theta.ToString("0.0", CultureInfo.InvariantCulture)})",
                 QuestionsAnswered = contributions.Count
             });
         }
@@ -708,7 +743,7 @@ public sealed class AIAnalyticsEngine
     }
 
     // ════════════════════════════════════════════════════════════════════
-    // Algorithm 6 — Key indicators + Arabic report
+    // Algorithm 6 — Key indicators + report text
     // ════════════════════════════════════════════════════════════════════
 
     private static KeyIndicators ComputeIndicators(List<StudentData> pop, List<Quiz> quizzes, List<QuizAttempt> attempts,
@@ -737,93 +772,94 @@ public sealed class AIAnalyticsEngine
         };
     }
 
-    private static List<ReportSection> GenerateReport(AIAnalyticsReport r, List<StudentData> pop, List<Column> columns, double[] classErr)
+    private static List<ReportSection> GenerateReport(AIAnalyticsReport r, List<StudentData> pop, List<Column> columns,
+        double[] classErr, ReportText t)
     {
         var ind = r.Indicators;
         int n = pop.Count;
-        string trend = ind.LearningVelocity > 1 ? "تصاعدي" : ind.LearningVelocity < -1 ? "تنازلي" : "مستقر";
+        string trend = t[ind.LearningVelocity > 1 ? "Trend_Up" : ind.LearningVelocity < -1 ? "Trend_Down" : "Trend_Flat"];
         int high = r.Anomalies.Count(a => a.Severity == AnomalySeverity.High);
         double cv = ind.ClassAverage > 0 ? ind.StandardDeviation / ind.ClassAverage : 0;
-        string heterogeneity = cv < 0.15 ? "متجانس" : cv <= 0.30 ? "متوسط التباين" : "عالي التباين";
+        string heterogeneity = t[cv < 0.15 ? "Hetero_Low" : cv <= 0.30 ? "Hetero_Mid" : "Hetero_High"];
         var atRisk = pop.Where(s => s.PwAvg < AtRiskThreshold).OrderBy(s => s.PwAvg).ToList();
         var lowPart = pop.Where(s => s.Part < 0.5).ToList();
-        var declining = r.Predictions.Where(p => p.Trend == "تراجع").ToList();
-        var improving = r.Predictions.Count(p => p.Trend == "تحسن");
-        var advanced = r.Abilities.Where(a => a.Tier == "متقدم").ToList();
-        string chsLabel = ind.ClassHealthScore >= 80 ? "ممتازة" : ind.ClassHealthScore >= 65 ? "جيدة" : ind.ClassHealthScore >= 50 ? "مقبولة" : "تحتاج تدخلاً";
+        var declining = r.Predictions.Where(p => p.Trend == ScoreTrend.Declining).ToList();
+        var improving = r.Predictions.Count(p => p.Trend == ScoreTrend.Improving);
+        var advanced = r.Abilities.Where(a => a.Tier == AbilityTier.Advanced).ToList();
+        string chsLabel = t[ind.ClassHealthScore >= 80 ? "Health_Excellent" : ind.ClassHealthScore >= 65 ? "Health_Good"
+            : ind.ClassHealthScore >= 50 ? "Health_Fair" : "Health_NeedsAction"];
 
         var sections = new List<ReportSection>();
 
         // 1. Executive summary
         sections.Add(new ReportSection
         {
-            Icon = "📋", Title = "الملخص التنفيذي",
+            Icon = "📋", Title = t["Sec_Summary"],
             Paragraphs =
             {
-                $"يضم مقرر «{r.CourseTitle}» {n} طالباً شملهم التحليل، وعُقد فيه {r.QuizCount} اختبارات بإجمالي {r.AttemptCount} محاولة مكتملة. " +
-                $"بلغ المتوسط المرجّح بالمشاركة {F(ind.ParticipationWeightedAverage)}% (متوسط المحاولات {F(ind.ClassAverage)}%) بانحراف معياري {F(ind.StandardDeviation)} نقطة، ونسبة مشاركة {F(ind.ParticipationRate)}%.",
-                $"اتجاه الأداء العام {trend} بسرعة تعلّم {Signed(ind.LearningVelocity)} نقطة لكل اختبار. رُصدت {r.Anomalies.Count} حالة شذوذ، منها {high} عالية الخطورة. " +
-                $"مؤشر صحة الصف {F(ind.ClassHealthScore)} من 100 — حالة {chsLabel}."
+                t["Summary_Overview", r.CourseTitle, n, r.QuizCount, r.AttemptCount,
+                    F(ind.ParticipationWeightedAverage), F(ind.ClassAverage), F(ind.StandardDeviation), F(ind.ParticipationRate)],
+                t["Summary_Trend", trend, Signed(ind.LearningVelocity), r.Anomalies.Count, high, F(ind.ClassHealthScore), chsLabel]
             }
         });
 
         // 2. Strengths
-        var strengths = new ReportSection { Icon = "💪", Title = "نقاط القوة" };
-        strengths.Bullets.Add($"{ind.ExcellentCount} طالباً متميزاً (المتوسط المرجّح ≥ {ExcellentThreshold}%) يمثلون {F(Pct(ind.ExcellentCount, n))}% من الصف.");
-        var top = r.Clusters.Where(c => c.ClusterRank == 0).ToList();
+        var strengths = new ReportSection { Icon = "💪", Title = t["Sec_Strengths"] };
+        strengths.Bullets.Add(t["Str_Excellent", ind.ExcellentCount, ExcellentThreshold, F(Pct(ind.ExcellentCount, n))]);
+        var top = r.Clusters.Where(c => c.Cluster == ClusterGroup.Excellent).ToList();
         if (top.Any())
-            strengths.Bullets.Add($"مجموعة «المتميزون» في التصنيف العنقودي تضم {top.Count} طلاب بمتوسط {F(top.Average(c => c.AvgScore))}% ونسبة مشاركة {F(top.Average(c => c.ParticipationRate))}%.");
+            strengths.Bullets.Add(t["Str_TopCluster", top.Count, F(top.Average(c => c.AvgScore)), F(top.Average(c => c.ParticipationRate))]);
         if (columns.Count > 0)
         {
             int easiest = Enumerable.Range(0, columns.Count).OrderBy(c => classErr[c]).First();
-            strengths.Bullets.Add($"أعلى إتقان في سؤال «{Short(columns[easiest].Question.Text)}» من {columns[easiest].Quiz.Title} بنسبة إجابة صحيحة {F((1 - classErr[easiest]) * 100)}%.");
+            strengths.Bullets.Add(t["Str_Easiest", Short(columns[easiest].Question.Text), columns[easiest].Quiz.Title, F((1 - classErr[easiest]) * 100)]);
         }
-        if (improving > 0) strengths.Bullets.Add($"{improving} طلاب يظهرون اتجاه تحسّن واضحاً في درجاتهم.");
-        if (advanced.Any()) strengths.Bullets.Add($"{advanced.Count} طلاب في مستوى القدرة «متقدم» حسب نموذج راش.");
+        if (improving > 0) strengths.Bullets.Add(t["Str_Improving", improving]);
+        if (advanced.Any()) strengths.Bullets.Add(t["Str_Advanced", advanced.Count]);
         sections.Add(strengths);
 
         // 3. Weaknesses
-        var weak = new ReportSection { Icon = "⚠️", Title = "نقاط الضعف" };
+        var weak = new ReportSection { Icon = "⚠️", Title = t["Sec_Weaknesses"] };
         weak.Bullets.Add(atRisk.Count == 0
-            ? "لا يوجد طلاب في دائرة الخطر حالياً."
-            : $"{atRisk.Count} طلاب في دائرة الخطر (المتوسط المرجّح < {AtRiskThreshold}%): {Names(atRisk.Select(s => s.Name))}.");
+            ? t["Weak_NoAtRisk"]
+            : t["Weak_AtRisk", atRisk.Count, AtRiskThreshold, t.Names(atRisk.Select(s => s.Name))]);
         if (r.WeakTopicGroups.Any())
         {
             var w = r.WeakTopicGroups[0];
-            weak.Bullets.Add($"أكثر المواضيع ضعفاً: «{Short(w.QuestionText)}» ({w.QuizTitle}) — أخطأ فيه {F(w.ClassErrorRate)}% من الصف، والخيار الخاطئ الأكثر شيوعاً «{w.MostCommonWrongAnswer}».");
-            weak.Bullets.Add($"إجمالي الأسئلة التي تجاوزت نسبة الخطأ فيها {WeakTopicErrorRate * 100}%: {r.WeakTopicGroups.Count} سؤالاً.");
+            weak.Bullets.Add(t["Weak_Topic", Short(w.QuestionText), w.QuizTitle, F(w.ClassErrorRate), w.MostCommonWrongAnswer]);
+            weak.Bullets.Add(t["Weak_TopicCount", WeakTopicErrorRate * 100, r.WeakTopicGroups.Count]);
         }
-        weak.Bullets.Add($"تباين الأداء: الصف {heterogeneity} (معامل الاختلاف {cv:0.00}).");
-        if (lowPart.Any()) weak.Bullets.Add($"{lowPart.Count} طلاب شاركوا في أقل من نصف الاختبارات المتاحة.");
+        weak.Bullets.Add(t["Weak_Hetero", heterogeneity, cv.ToString("0.00", CultureInfo.InvariantCulture)]);
+        if (lowPart.Any()) weak.Bullets.Add(t["Weak_LowPart", lowPart.Count]);
         sections.Add(weak);
 
         // 4. Recommendations (prioritised)
-        var recs = new ReportSection { Icon = "🎯", Title = "التوصيات" };
+        var recs = new ReportSection { Icon = "🎯", Title = t["Sec_Recommendations"] };
         if (high > 0)
-            recs.Bullets.Add($"🔴 عاجل: مراجعة {high} حالة شذوذ عالية الخطورة في تبويب «كشف الشذوذ» (تشابه إجابات، سرعة غير طبيعية، أو غياب).");
+            recs.Bullets.Add(t["Rec_Anomalies", high]);
         if (atRisk.Any())
-            recs.Bullets.Add($"🔴 عاجل: جلسات دعم فردية للطلاب في دائرة الخطر، بدءاً بـ {Names(atRisk.Take(3).Select(s => s.Name))}.");
+            recs.Bullets.Add(t["Rec_AtRisk", t.Names(atRisk.Take(3).Select(s => s.Name))]);
         if (r.WeakTopicGroups.Any())
-            recs.Bullets.Add($"🟠 مهم: إعادة شرح «{Short(r.WeakTopicGroups[0].QuestionText)}» وتصحيح المفهوم الخاطئ «{r.WeakTopicGroups[0].MostCommonWrongAnswer}»، وتكوين مجموعة مراجعة من {r.WeakTopicGroups[0].StudentIds.Count} طلاب.");
+            recs.Bullets.Add(t["Rec_WeakTopic", Short(r.WeakTopicGroups[0].QuestionText), r.WeakTopicGroups[0].MostCommonWrongAnswer, r.WeakTopicGroups[0].StudentIds.Count]);
         if (lowPart.Any())
-            recs.Bullets.Add($"🟠 مهم: التواصل مع {lowPart.Count} طلاب منخفضي المشاركة وتذكيرهم بالاختبارات القادمة.");
+            recs.Bullets.Add(t["Rec_LowPart", lowPart.Count]);
         if (declining.Any())
-            recs.Bullets.Add($"🟠 مهم: متابعة {declining.Count} طلاب يظهرون تراجعاً: {Names(declining.Take(3).Select(p => p.StudentName))}.");
+            recs.Bullets.Add(t["Rec_Declining", declining.Count, t.Names(declining.Take(3).Select(p => p.StudentName))]);
         if (advanced.Any())
-            recs.Bullets.Add($"🟢 مقترح: تقديم أنشطة إثرائية وأسئلة أعلى صعوبة لـ {advanced.Count} طلاب في المستوى المتقدم.");
-        recs.Bullets.Add("🟢 مقترح: مشاركة توصيات المراجعة الفردية (تبويب «التوصيات») مع كل طالب قبل الاختبار القادم.");
+            recs.Bullets.Add(t["Rec_Advanced", advanced.Count]);
+        recs.Bullets.Add(t["Rec_Share"]);
         sections.Add(recs);
 
         // 5. Forecast
         var forecastDiff = ind.PredictedNextQuizAverage - ind.ClassAverage;
-        var forecast = new ReportSection { Icon = "🔮", Title = "التوقعات" };
-        forecast.Paragraphs.Add($"يُتوقع أن يبلغ متوسط الصف في الاختبار القادم نحو {F(ind.PredictedNextQuizAverage)}%، " +
-            (Math.Abs(forecastDiff) < 2 ? "وهو قريب من المستوى الحالي." : forecastDiff > 0 ? $"أي بارتفاع {F(forecastDiff)} نقطة عن المتوسط الحالي." : $"أي بانخفاض {F(-forecastDiff)} نقطة عن المتوسط الحالي."));
-        forecast.Bullets.Add($"اتجاه الأداء المتوقع: {trend}.");
-        forecast.Bullets.Add($"عدد الطلاب المتوقع حصولهم على أقل من {AtRiskThreshold}%: {r.Predictions.Count(p => p.PredictedScore < AtRiskThreshold)}.");
+        var forecast = new ReportSection { Icon = "🔮", Title = t["Sec_Forecast"] };
+        forecast.Paragraphs.Add(t["Fc_Next", F(ind.PredictedNextQuizAverage)] +
+            (Math.Abs(forecastDiff) < 2 ? t["Fc_Near"] : forecastDiff > 0 ? t["Fc_Up", F(forecastDiff)] : t["Fc_Down", F(-forecastDiff)]));
+        forecast.Bullets.Add(t["Fc_Trend", trend]);
+        forecast.Bullets.Add(t["Fc_AtRisk", AtRiskThreshold, r.Predictions.Count(p => p.PredictedScore < AtRiskThreshold)]);
         forecast.Bullets.Add(ind.ModelAccuracyMAE.HasValue
-            ? $"دقة النموذج في الاختبار الرجعي: متوسط الخطأ المطلق {F(ind.ModelAccuracyMAE.Value)} نقطة."
-            : "لم تُحسب دقة النموذج بعد — تحتاج إلى طلاب لديهم محاولتان على الأقل.");
+            ? t["Fc_Mae", F(ind.ModelAccuracyMAE.Value)]
+            : t["Fc_NoMae"]);
         sections.Add(forecast);
 
         return sections;
@@ -862,9 +898,4 @@ public sealed class AIAnalyticsEngine
     private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
     private static string Signed(double v) => v.ToString("+0.0;-0.0;0", CultureInfo.InvariantCulture);
     private static string Short(string s) => s.Length <= 60 ? s : s[..57] + "...";
-    private static string Names(IEnumerable<string> names)
-    {
-        var list = names.ToList();
-        return list.Count <= 5 ? string.Join("، ", list) : string.Join("، ", list.Take(5)) + $" و{list.Count - 5} آخرين";
-    }
 }

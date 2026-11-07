@@ -3,27 +3,28 @@
 @inject AppState AppState
 @inject NavigationManager Nav
 @inject IJSRuntime JS
+@inject IStringLocalizer<AIAnalytics> L
 
-<PageTitle>التحليل الذكي — @(course?.Title ?? "")</PageTitle>
+<PageTitle>@L["PageTitle", course?.Title ?? ""]</PageTitle>
 
 @if (AppState.CurrentUser == null || course == null || !allowed)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>التحليل الذكي متاح لمعلم المادة والمدير فقط</p><a class="btn btn-ghost" href="/">← الرئيسية</a></div></div>
+    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>@L["NotAllowed"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else
 {
-    <div class="pg ai-page" dir="rtl">
-        <div class="no-print"><a class="back-link" href="/teacher/course/@CourseId">→ العودة لإدارة المادة</a></div>
+    <div class="pg ai-page">
+        <div class="no-print"><a class="back-link" href="/teacher/course/@CourseId">@L["BackToCourse"]</a></div>
 
         <div class="pg-head mt">
             <div class="pg-icon" style="background:var(--grad-accent)">🤖</div>
             <div>
-                <h1 class="pg-title">التحليل الذكي</h1>
-                <p class="pg-sub">@course.Icon @course.Title · <span class="ltr">@course.Code</span> @if (report != null) { <span>· آخر تحليل @UiFormat.Date(report.GeneratedAt)</span> }</p>
+                <h1 class="pg-title">@L["Title"]</h1>
+                <p class="pg-sub">@course.Icon <span dir="auto">@course.Title</span> · <span class="ltr">@course.Code</span> @if (report != null) { <span>· @L["LastRun", UiFormat.Date(report.GeneratedAt)]</span> }</p>
             </div>
             <div class="pg-actions no-print">
-                <button class="btn btn-ghost" disabled="@loading" @onclick="Run">@(loading ? "⏳ جاري التحليل..." : "🔄 إعادة التحليل")</button>
-                <button class="btn btn-primary" disabled="@(report == null)" @onclick="Print">🖨️ طباعة التقرير</button>
+                <button class="btn btn-ghost" disabled="@loading" @onclick="Run">@(loading ? L["Running"] : L["Rerun"])</button>
+                <button class="btn btn-primary" disabled="@(report == null)" @onclick="Print">@L["Print"]</button>
             </div>
         </div>
 
@@ -31,7 +32,7 @@ else
         {
             <div class="card empty" style="padding:64px">
                 <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
-                <p>جاري تشغيل الخوارزميات السبع...</p>
+                <p>@L["RunningAlgorithms"]</p>
             </div>
         }
         else if (report != null && !report.HasData)
@@ -41,14 +42,14 @@ else
         else if (report != null)
         {
             var ind = report.Indicators;
-            <nav class="ai-tabbar no-print" role="tablist" aria-label="أقسام التحليل">
+            <nav class="ai-tabbar no-print" role="tablist" aria-label="@L["TabsLabel"]">
                 @for (int t = 0; t < Tabs.Length; t++)
                 {
                     var idx = t;
                     var count = TabCount(idx);
                     <button role="tab" aria-selected="@(activeTab == idx ? "true" : "false")" class="ai-tab @(activeTab == idx ? "active" : "")" @onclick="() => activeTab = idx">
                         <span class="ai-tab-icon">@Tabs[idx].Icon</span>
-                        <span class="ai-tab-label">@Tabs[idx].Label</span>
+                        <span class="ai-tab-label">@L[$"Tab_{Tabs[idx].Key}"]</span>
                         @if (count.HasValue) { <span class="ai-tab-count">@count</span> }
                     </button>
                 }
@@ -62,12 +63,12 @@ else
                 case 0:
                     <div class="ai-overview">
                         <div class="card chs-card">
-                            <h3 class="card-title mb">💚 مؤشر صحة الصف</h3>
+                            <h3 class="card-title mb">💚 @L["HealthScore"]</h3>
                             <div class="score-ring chs-ring" style="--pct:@Css(ind.ClassHealthScore);--ring-color:@ChsColor(ind.ClassHealthScore)">
-                                <div><span>@Fmt(ind.ClassHealthScore)</span><small>من 100</small></div>
+                                <div><span>@Fmt(ind.ClassHealthScore)</span><small>@L["OutOf100"]</small></div>
                             </div>
-                            <div class="chs-label" style="color:@ChsColor(ind.ClassHealthScore)">@ChsLabel(ind.ClassHealthScore)</div>
-                            <div class="small muted chs-formula">المتوسط ×0.40 + المشاركة ×0.25 + الاستقرار ×0.20 + الثقة ×0.15</div>
+                            <div class="chs-label" style="color:@ChsColor(ind.ClassHealthScore)">@L[ChsKey(ind.ClassHealthScore)]</div>
+                            <div class="small muted chs-formula">@L["HealthFormula"]</div>
                         </div>
                         <div class="card">
                             @RenderSection(report.Sections[0])
@@ -75,14 +76,14 @@ else
                     </div>
 
                     <div class="kpi-grid mt">
-                        @Kpi("⚖️", "kpi-blue", $"{Fmt(ind.ParticipationWeightedAverage)}%", "المتوسط المرجّح بالمشاركة")
-                        @Kpi("📏", "kpi-purple", Fmt(ind.StandardDeviation), "الانحراف المعياري")
-                        @Kpi("🚀", ind.LearningVelocity >= 0 ? "kpi-green" : "kpi-red", Signed(ind.LearningVelocity), "سرعة التعلّم (نقطة/اختبار)")
-                        @Kpi("📈", ind.PerformanceImprovementRate >= 0 ? "kpi-green" : "kpi-red", $"{Signed(ind.PerformanceImprovementRate)}%", "معدل تحسّن الأداء")
-                        @Kpi("🚨", "kpi-red", ind.AtRiskCount.ToString(), $"في دائرة الخطر (< {AIAnalyticsEngine.AtRiskThreshold}%)")
-                        @Kpi("🏆", "kpi-green", ind.ExcellentCount.ToString(), $"متميزون (≥ {AIAnalyticsEngine.ExcellentThreshold}%)")
-                        @Kpi("🔮", "kpi-orange", $"{Fmt(ind.PredictedNextQuizAverage)}%", "متوسط الاختبار القادم المتوقع")
-                        @Kpi("🎯", "kpi-blue", ind.ModelAccuracyMAE.HasValue ? Fmt(ind.ModelAccuracyMAE.Value) : "—", ind.ModelAccuracyMAE.HasValue ? "دقة النموذج (MAE بالنقاط)" : "دقة النموذج (تحتاج محاولتين)")
+                        @Kpi("⚖️", "kpi-blue", $"{Fmt(ind.ParticipationWeightedAverage)}%", L["Kpi_PwAvg"])
+                        @Kpi("📏", "kpi-purple", Fmt(ind.StandardDeviation), L["Kpi_StdDev"])
+                        @Kpi("🚀", ind.LearningVelocity >= 0 ? "kpi-green" : "kpi-red", Signed(ind.LearningVelocity), L["Kpi_Velocity"])
+                        @Kpi("📈", ind.PerformanceImprovementRate >= 0 ? "kpi-green" : "kpi-red", $"{Signed(ind.PerformanceImprovementRate)}%", L["Kpi_Improvement"])
+                        @Kpi("🚨", "kpi-red", ind.AtRiskCount.ToString(), L["Kpi_AtRisk", AIAnalyticsEngine.AtRiskThreshold])
+                        @Kpi("🏆", "kpi-green", ind.ExcellentCount.ToString(), L["Kpi_Excellent", AIAnalyticsEngine.ExcellentThreshold])
+                        @Kpi("🔮", "kpi-orange", $"{Fmt(ind.PredictedNextQuizAverage)}%", L["Kpi_Predicted"])
+                        @Kpi("🎯", "kpi-blue", ind.ModelAccuracyMAE.HasValue ? Fmt(ind.ModelAccuracyMAE.Value) : "—", ind.ModelAccuracyMAE.HasValue ? L["Kpi_Mae"] : L["Kpi_MaeNeedsTwo"])
                     </div>
                 break;
 
@@ -90,23 +91,23 @@ else
                 case 1:
                     <div class="row mb">
                         <span class="badge badge-purple">K-Means++ · k = @report.ClusterCount</span>
-                        @if (report.ClusterCount > 1) { <span class="badge">معامل Silhouette = @report.SilhouetteScore.ToString("0.00", Inv)</span> }
-                        <span class="small muted">الخصائص: المتوسط ×1.5 · الانحراف ×0.8 · المتوسط المرجّح ×1.2 · المشاركة ×1.0 (بعد تطبيع Min-Max)</span>
+                        @if (report.ClusterCount > 1) { <span class="badge">@L["Silhouette", report.SilhouetteScore.ToString("0.00", Inv)]</span> }
+                        <span class="small muted">@L["ClusterFeatures"]</span>
                     </div>
                     <div class="grid-3 mb">
-                        @for (int r = 0; r < 3; r++)
+                        @foreach (var group in Groups)
                         {
-                            var members = report.Clusters.Where(c => c.ClusterRank == r).ToList();
-                            <div class="card cluster-card cluster-@r">
-                                <div class="row"><span class="badge @ClusterBadge(r)">@ClusterName(r)</span><span class="spacer"></span><span class="kpi-val">@members.Count</span></div>
+                            var members = report.Clusters.Where(c => c.Cluster == group).ToList();
+                            <div class="card cluster-card cluster-@((int)group)">
+                                <div class="row"><span class="badge @ClusterBadge(group)">@L[$"Cluster_{group}"]</span><span class="spacer"></span><span class="kpi-val">@members.Count</span></div>
                                 <div class="small muted mt">
                                     @if (members.Any())
                                     {
-                                        <span>متوسط الدرجات @Fmt(members.Average(m => m.AvgScore))% · المشاركة @Fmt(members.Average(m => m.ParticipationRate))%</span>
+                                        <span>@L["ClusterStats", Fmt(members.Average(m => m.AvgScore)), Fmt(members.Average(m => m.ParticipationRate))]</span>
                                     }
                                     else
                                     {
-                                        <span>لا يوجد طلاب في هذه المجموعة</span>
+                                        <span>@L["ClusterEmpty"]</span>
                                     }
                                 </div>
                             </div>
@@ -117,21 +118,21 @@ else
                         <table class="tbl">
                             <thead>
                                 <tr>
-                                    @SortHeader("الطالب", ClusterSort.Name)
-                                    @SortHeader("المجموعة", ClusterSort.Cluster)
-                                    @SortHeader("المتوسط", ClusterSort.Avg)
-                                    @SortHeader("الانحراف", ClusterSort.Std)
-                                    @SortHeader("المشاركة", ClusterSort.Participation)
-                                    @SortHeader("المتوسط المرجّح", ClusterSort.PwAvg, "min-width:160px")
-                                    @SortHeader("المحاولات", ClusterSort.Attempts)
+                                    @SortHeader(L["Col_Student"], ClusterSort.Name)
+                                    @SortHeader(L["Col_Group"], ClusterSort.Cluster)
+                                    @SortHeader(L["Col_Average"], ClusterSort.Avg)
+                                    @SortHeader(L["Col_StdDev"], ClusterSort.Std)
+                                    @SortHeader(L["Col_Participation"], ClusterSort.Participation)
+                                    @SortHeader(L["Col_PwAvg"], ClusterSort.PwAvg, "min-width:160px")
+                                    @SortHeader(L["Col_Attempts"], ClusterSort.Attempts)
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var c in SortedClusters())
                                 {
                                     <tr @key="c.StudentId">
-                                        <td class="bold">@c.StudentName</td>
-                                        <td><span class="badge @ClusterBadge(c.ClusterRank)">@c.Cluster</span></td>
+                                        <td class="bold"><span dir="auto">@c.StudentName</span></td>
+                                        <td><span class="badge @ClusterBadge(c.Cluster)">@L[$"Cluster_{c.Cluster}"]</span></td>
                                         <td>@Fmt(c.AvgScore)%</td>
                                         <td>@Fmt(c.StdDev)</td>
                                         <td>@Fmt(c.ParticipationRate)%</td>
@@ -148,30 +149,30 @@ else
                 @* ═════════════ 3. Recommendations ═════════════ *@
                 case 2:
                     <div class="row mb">
-                        <input class="inp" style="max-width:280px" placeholder="🔎 بحث عن طالب" @bind="recSearch" @bind:event="oninput" />
-                        <span class="small muted">مبنية على مصفوفة الأخطاء وتشابه جيب التمام (Cosine) بين الطلاب</span>
+                        <input class="inp" style="max-width:280px" placeholder="@L["SearchStudent"]" dir="auto" @bind="recSearch" @bind:event="oninput" />
+                        <span class="small muted">@L["RecBasis"]</span>
                     </div>
                     <div class="rec-grid">
                         @foreach (var rec in report.Recommendations.Where(r => string.IsNullOrWhiteSpace(recSearch) || r.StudentName.Contains(recSearch, StringComparison.OrdinalIgnoreCase)))
                         {
                             <div @key="rec.StudentId" class="card rec-card">
-                                <div class="row"><span class="bold">@rec.StudentName</span><span class="spacer"></span><span class="badge @(rec.Items.Any() ? "badge-orange" : "badge-green")">@rec.Items.Count أسئلة</span></div>
+                                <div class="row"><span class="bold" dir="auto">@rec.StudentName</span><span class="spacer"></span><span class="badge @(rec.Items.Any() ? "badge-orange" : "badge-green")">@L["QuestionsN", rec.Items.Count]</span></div>
                                 <p class="small muted" style="margin:6px 0 10px">@rec.Summary</p>
                                 @foreach (var item in rec.Items)
                                 {
                                     <div @key="@($"{item.QuizId}-{item.QuestionIndex}")" class="rec-item">
-                                        <div class="small bold">@item.QuestionText</div>
+                                        <div class="small bold" dir="auto">@item.QuestionText</div>
                                         <div class="chips" style="margin-top:6px">
-                                            <span class="chip chip-blue">📝 @item.QuizTitle</span>
-                                            <span class="chip chip-green">✅ @item.CorrectAnswer</span>
-                                            <span class="chip @(item.ClassErrorRate >= 40 ? "chip-red" : "")">👥 خطأ الصف @Fmt(item.ClassErrorRate)%</span>
-                                            @if (item.IsPredicted) { <span class="chip chip-purple">🔮 متوقَّع ~@Fmt(item.PersonalError * 100)%</span> }
+                                            <span class="chip chip-blue">📝 <span dir="auto">@item.QuizTitle</span></span>
+                                            <span class="chip chip-green">✅ <span dir="auto">@item.CorrectAnswer</span></span>
+                                            <span class="chip @(item.ClassErrorRate >= 40 ? "chip-red" : "")">👥 @L["ClassError", Fmt(item.ClassErrorRate)]</span>
+                                            @if (item.IsPredicted) { <span class="chip chip-purple">🔮 @L["Predicted", Fmt(item.PersonalError * 100)]</span> }
                                         </div>
                                     </div>
                                 }
                                 @if (rec.SimilarStudents.Any())
                                 {
-                                    <div class="small mt">👥 زملاء بنمط أخطاء مشابه: @string.Join("، ", rec.SimilarStudents)</div>
+                                    <div class="small mt">👥 @L["SimilarStudents"] @for (int i = 0; i < rec.SimilarStudents.Count; i++) { @(i > 0 ? L["ListSeparator"].Value : "")<span dir="auto">@rec.SimilarStudents[i]</span> }</div>
                                 }
                             </div>
                         }
@@ -180,25 +181,25 @@ else
 
                 @* ═════════════ 4. Weak topic groups ═════════════ *@
                 case 3:
-                    <p class="small muted mb">الأسئلة التي أخطأ فيها @(AIAnalyticsEngine.WeakTopicErrorRate * 100)% أو أكثر من الطلاب، مع الطلاب الذين يحتاجون مراجعتها.</p>
+                    <p class="small muted mb">@L["WeakIntro", Fmt(AIAnalyticsEngine.WeakTopicErrorRate * 100)]</p>
                     @if (!report.WeakTopicGroups.Any())
                     {
-                        <div class="card empty"><span class="empty-icon">🎉</span><span>لا توجد أسئلة تجاوزت نسبة الخطأ فيها الحد</span></div>
+                        <div class="card empty"><span class="empty-icon">🎉</span><span>@L["WeakNone"]</span></div>
                     }
                     <div class="stack">
                         @foreach (var g in report.WeakTopicGroups)
                         {
                             <div @key="@($"{g.QuizId}-{g.QuestionIndex}")" class="card weak-card">
                                 <div class="row">
-                                    <span class="badge badge-blue">@g.QuizTitle · س@(g.QuestionIndex + 1)</span>
+                                    <span class="badge badge-blue"><span dir="auto">@g.QuizTitle</span> · @L["QShort", g.QuestionIndex + 1]</span>
                                     <span class="spacer"></span>
-                                    <span class="badge badge-red">خطأ @Fmt(g.ClassErrorRate)%</span>
+                                    <span class="badge badge-red">@L["ErrorPct", Fmt(g.ClassErrorRate)]</span>
                                 </div>
-                                <div class="bold mt">@g.QuestionText</div>
+                                <div class="bold mt" dir="auto">@g.QuestionText</div>
                                 <div class="pbar red mt"><span style="width:@Css(g.ClassErrorRate)%"></span></div>
-                                <div class="small muted mt">✅ الإجابة الصحيحة: «@g.CorrectAnswer» · ❌ الخطأ الأكثر شيوعاً: «@g.MostCommonWrongAnswer»</div>
+                                <div class="small muted mt">✅ @L["CorrectAnswer"] «<span dir="auto">@g.CorrectAnswer</span>» · ❌ @L["CommonWrong"] «<span dir="auto">@g.MostCommonWrongAnswer</span>»</div>
                                 <div class="chips mt">
-                                    @foreach (var name in g.StudentNames) { <span class="chip">@name</span> }
+                                    @foreach (var name in g.StudentNames) { <span class="chip" dir="auto">@name</span> }
                                 </div>
                             </div>
                         }
@@ -207,15 +208,15 @@ else
 
                 @* ═════════════ 5. Predictions ═════════════ *@
                 case 4:
-                    <p class="small muted mb">نموذج Holt للاتجاه الخطي: المستوى ℓ = α·الدرجة + (1−α)(ℓ + b) · الاتجاه b = β·Δℓ + (1−β)·b · التنبؤ = ℓ + φ·b (α = 0.5، β = 0.3، φ = min(1, n/5)) · هامش الثقة = σ×1.2 + (1 − المشاركة)×10</p>
+                    <p class="small muted mb">@L["HoltFormula"]</p>
                     <div class="table-wrap">
                         <table class="tbl">
-                            <thead><tr><th>الطالب</th><th>المحاولات</th><th>آخر درجة</th><th>المتوقع</th><th style="min-width:200px">نطاق الثقة</th><th style="min-width:140px">الثقة</th><th>الاتجاه</th></tr></thead>
+                            <thead><tr><th>@L["Col_Student"]</th><th>@L["Col_Attempts"]</th><th>@L["Col_LastScore"]</th><th>@L["Col_Predicted"]</th><th style="min-width:200px">@L["Col_ConfidenceRange"]</th><th style="min-width:140px">@L["Col_Confidence"]</th><th>@L["Col_Trend"]</th></tr></thead>
                             <tbody>
                                 @foreach (var p in report.Predictions)
                                 {
                                     <tr @key="p.StudentId">
-                                        <td class="bold">@p.StudentName</td>
+                                        <td class="bold"><span dir="auto">@p.StudentName</span></td>
                                         <td>@p.AttemptCount</td>
                                         <td>@Fmt(p.LastScore)%</td>
                                         <td style="min-width:150px">@PctBar(p.PredictedScore)</td>
@@ -227,7 +228,7 @@ else
                                             <div class="small muted ltr" style="text-align:center">@Fmt(p.LowerBound) – @Fmt(p.UpperBound)</div>
                                         </td>
                                         <td>@PctBar(p.ConfidencePct)</td>
-                                        <td><span class="trend trend-@TrendClass(p.Trend)"><b class="trend-arrow">@TrendArrow(p.Trend)</b> @p.Trend</span> <span class="small muted ltr">@Signed(p.TrendPerQuiz)/اختبار</span></td>
+                                        <td><span class="trend trend-@TrendClass(p.Trend)"><b class="trend-arrow">@TrendArrow(p.Trend)</b> @L[$"Trend_{p.Trend}"]</span> <span class="small muted">@L["PerQuiz", Signed(p.TrendPerQuiz)]</span></td>
                                     </tr>
                                 }
                             </tbody>
@@ -238,32 +239,32 @@ else
                 @* ═════════════ 6. Anomalies ═════════════ *@
                 case 5:
                     <div class="row mb">
-                        <button class="btn btn-sm @(severityFilter == null ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = null">الكل (@report.Anomalies.Count)</button>
-                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.High ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.High">🔴 عالية (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.High))</button>
-                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.Medium ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.Medium">🟠 متوسطة (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.Medium))</button>
+                        <button class="btn btn-sm @(severityFilter == null ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = null">@L["FilterAll", report.Anomalies.Count]</button>
+                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.High ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.High">🔴 @L["Severity_High"] (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.High))</button>
+                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.Medium ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.Medium">🟠 @L["Severity_Medium"] (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.Medium))</button>
                         <span class="spacer"></span>
-                        @foreach (var t in report.Anomalies.GroupBy(a => a.TypeLabel))
+                        @foreach (var t in report.Anomalies.GroupBy(a => a.Type))
                         {
-                            <span class="badge">@t.Key: @t.Count()</span>
+                            <span class="badge">@L[$"Anomaly_{t.Key}"]: @t.Count()</span>
                         }
                     </div>
                     @if (!report.Anomalies.Any())
                     {
-                        <div class="card empty"><span class="empty-icon">✅</span><span>لم تُرصد أي حالات شذوذ</span></div>
+                        <div class="card empty"><span class="empty-icon">✅</span><span>@L["AnomalyNone"]</span></div>
                     }
                     else
                     {
                         <div class="table-wrap">
                             <table class="tbl">
-                                <thead><tr><th>الخطورة</th><th>النوع</th><th>الطالب</th><th>الاختبار</th><th>التفاصيل</th></tr></thead>
+                                <thead><tr><th>@L["Col_Severity"]</th><th>@L["Col_Type"]</th><th>@L["Col_Student"]</th><th>@L["Col_Quiz"]</th><th>@L["Col_Details"]</th></tr></thead>
                                 <tbody>
                                     @foreach (var a in report.Anomalies.Where(a => severityFilter == null || a.Severity == severityFilter))
                                     {
                                         <tr class="@(a.Severity == AnomalySeverity.High ? "sev-high" : "sev-medium")">
-                                            <td><span class="badge @(a.Severity == AnomalySeverity.High ? "badge-red" : "badge-orange")">@a.SeverityLabel</span></td>
-                                            <td class="bold" style="white-space:nowrap">@a.TypeLabel</td>
-                                            <td style="white-space:nowrap">@a.StudentName</td>
-                                            <td class="small">@a.QuizTitle</td>
+                                            <td><span class="badge @(a.Severity == AnomalySeverity.High ? "badge-red" : "badge-orange")">@L[$"Severity_{a.Severity}"]</span></td>
+                                            <td class="bold" style="white-space:nowrap">@L[$"Anomaly_{a.Type}"]</td>
+                                            <td style="white-space:nowrap"><span dir="auto">@a.StudentName</span></td>
+                                            <td class="small"><span dir="auto">@a.QuizTitle</span></td>
                                             <td class="small">@a.Description</td>
                                         </tr>
                                     }
@@ -275,24 +276,24 @@ else
 
                 @* ═════════════ 7. IRT ability ═════════════ *@
                 case 6:
-                    <p class="small muted mb">نموذج راش (IRT 1PL): صعوبة السؤال b = logit(نسبة الخطأ) · القدرة θ = متوسط (b+1 للصحيح، b−1 للخطأ) · المئين = (θ+3)/6</p>
+                    <p class="small muted mb">@L["RaschFormula"]</p>
                     <div class="row mb">
-                        @foreach (var tier in new[] { "متقدم", "فوق المتوسط", "متوسط", "مبتدئ" })
+                        @foreach (var tier in Enum.GetValues<AbilityTier>())
                         {
-                            <span class="badge @TierBadge(tier)">@tier: @report.Abilities.Count(a => a.Tier == tier)</span>
+                            <span class="badge @TierBadge(tier)">@L[$"Tier_{tier}"]: @report.Abilities.Count(a => a.Tier == tier)</span>
                         }
                     </div>
                     <div class="table-wrap">
                         <table class="tbl">
-                            <thead><tr><th>الطالب</th><th>θ</th><th style="min-width:170px">المئين</th><th>المستوى</th><th>الصعوبة الموصى بها</th><th>أسئلة مُجابة</th></tr></thead>
+                            <thead><tr><th>@L["Col_Student"]</th><th>θ</th><th style="min-width:170px">@L["Col_Percentile"]</th><th>@L["Col_Level"]</th><th>@L["Col_Difficulty"]</th><th>@L["Col_Answered"]</th></tr></thead>
                             <tbody>
                                 @foreach (var ab in report.Abilities)
                                 {
                                     <tr @key="ab.StudentId">
-                                        <td class="bold">@ab.StudentName</td>
+                                        <td class="bold"><span dir="auto">@ab.StudentName</span></td>
                                         <td class="ltr">@ab.Theta.ToString("0.00", Inv)</td>
                                         <td>@PctBar(ab.AbilityPercentile)</td>
-                                        <td><span class="badge @TierBadge(ab.Tier)">@ab.Tier</span></td>
+                                        <td><span class="badge @TierBadge(ab.Tier)">@L[$"Tier_{ab.Tier}"]</span></td>
                                         <td class="small">@ab.RecommendedDifficulty</td>
                                         <td>@ab.QuestionsAnswered</td>
                                     </tr>
@@ -305,34 +306,34 @@ else
                 @* ═════════════ 8. Topic mastery ═════════════ *@
                 case 7:
                     <div class="row mb small">
-                        <span><span class="legend-dot m-high"></span> متقن (≥ 80%)</span>
-                        <span><span class="legend-dot m-mid"></span> في تقدم (60–79%)</span>
-                        <span><span class="legend-dot m-low"></span> يحتاج مراجعة (&lt; 60%)</span>
-                        <span><span class="legend-dot m-none"></span> لم يُقدَّم</span>
+                        <span><span class="legend-dot m-high"></span> @L["Mastery_Mastered"] (≥ 80%)</span>
+                        <span><span class="legend-dot m-mid"></span> @L["Mastery_Progressing"] (60–79%)</span>
+                        <span><span class="legend-dot m-low"></span> @L["Mastery_NeedsReview"] (&lt; 60%)</span>
+                        <span><span class="legend-dot m-none"></span> @L["NotTaken"]</span>
                     </div>
                     @if (!report.Mastery.QuizTitles.Any())
                     {
-                        <div class="card empty"><span>لا توجد اختبارات بها محاولات</span></div>
+                        <div class="card empty"><span>@L["MasteryNone"]</span></div>
                     }
                     else
                     {
                         var m = report.Mastery;
                         <div class="heatmap-scroll">
-                            <div class="heatmap-grid" role="table" aria-label="مصفوفة الإتقان"
+                            <div class="heatmap-grid" role="table" aria-label="@L["MasteryMatrix"]"
                                  style="grid-template-columns: minmax(170px, 1.4fr) repeat(@m.QuizTitles.Length, minmax(110px, 1fr))">
-                                <div class="hm-head hm-name" role="columnheader">الطالب</div>
-                                @foreach (var t in m.QuizTitles) { <div class="hm-head" role="columnheader" title="@t">@t</div> }
+                                <div class="hm-head hm-name" role="columnheader">@L["Col_Student"]</div>
+                                @foreach (var t in m.QuizTitles) { <div class="hm-head" role="columnheader" title="@t" dir="auto">@t</div> }
 
                                 @for (int i = 0; i < m.StudentNames.Length; i++)
                                 {
-                                    <div class="hm-name" role="rowheader" @key="m.StudentIds[i]">@m.StudentNames[i]</div>
+                                    <div class="hm-name" role="rowheader" @key="m.StudentIds[i]"><span dir="auto">@m.StudentNames[i]</span></div>
                                     @foreach (var cell in m.Matrix[i])
                                     {
-                                        <div class="hm-cell @MasteryClass(cell)" role="cell" title="@(cell.HasValue ? TopicMasteryMatrix.Level(cell.Value) : "لم يُقدَّم")">@(cell.HasValue ? $"{Fmt(cell.Value)}%" : "—")</div>
+                                        <div class="hm-cell @MasteryClass(cell)" role="cell" title="@(cell.HasValue ? L[$"Mastery_{TopicMasteryMatrix.Level(cell.Value)}"] : L["NotTaken"])">@(cell.HasValue ? $"{Fmt(cell.Value)}%" : "—")</div>
                                     }
                                 }
 
-                                <div class="hm-name hm-foot" role="rowheader">متوسط الصف</div>
+                                <div class="hm-name hm-foot" role="rowheader">@L["ClassAverage"]</div>
                                 @foreach (var avg in m.ClassAvgPerQuiz)
                                 {
                                     <div class="hm-cell hm-foot @MasteryClass(avg)" role="cell">@(avg.HasValue ? $"{Fmt(avg.Value)}%" : "—")</div>
@@ -347,46 +348,46 @@ else
                     <article class="full-report">
                         <header class="fr-head">
                             <div>
-                                <h2>تقرير التحليل الذكي للأداء الأكاديمي</h2>
-                                <div>@course.Title (<span class="ltr">@course.Code</span>) · المعلم: @AppState.GetTeacherName(course.TeacherId)</div>
+                                <h2>@L["ReportTitle"]</h2>
+                                <div><span dir="auto">@course.Title</span> (<span class="ltr">@course.Code</span>) · @L["Teacher"] <span dir="auto">@AppState.GetTeacherName(course.TeacherId)</span></div>
                             </div>
-                            <div class="small">تاريخ التقرير: @UiFormat.Date(report.GeneratedAt)</div>
+                            <div class="small">@L["ReportDate", UiFormat.Date(report.GeneratedAt)]</div>
                         </header>
 
                         <section class="fr-kpis">
-                            <div><b>@Fmt(ind.ClassHealthScore)</b><span>مؤشر صحة الصف</span></div>
-                            <div><b>@Fmt(ind.ParticipationWeightedAverage)%</b><span>المتوسط المرجّح</span></div>
-                            <div><b>@Fmt(ind.StandardDeviation)</b><span>الانحراف المعياري</span></div>
-                            <div><b>@Signed(ind.LearningVelocity)</b><span>سرعة التعلّم</span></div>
-                            <div><b>@Signed(ind.PerformanceImprovementRate)%</b><span>معدل التحسن</span></div>
-                            <div><b>@ind.AtRiskCount</b><span>في دائرة الخطر</span></div>
-                            <div><b>@ind.ExcellentCount</b><span>متميزون</span></div>
-                            <div><b>@Fmt(ind.PredictedNextQuizAverage)%</b><span>المتوقع القادم</span></div>
+                            <div><b>@Fmt(ind.ClassHealthScore)</b><span>@L["HealthScore"]</span></div>
+                            <div><b>@Fmt(ind.ParticipationWeightedAverage)%</b><span>@L["Fr_PwAvg"]</span></div>
+                            <div><b>@Fmt(ind.StandardDeviation)</b><span>@L["Kpi_StdDev"]</span></div>
+                            <div><b>@Signed(ind.LearningVelocity)</b><span>@L["Fr_Velocity"]</span></div>
+                            <div><b>@Signed(ind.PerformanceImprovementRate)%</b><span>@L["Fr_Improvement"]</span></div>
+                            <div><b>@ind.AtRiskCount</b><span>@L["Fr_AtRisk"]</span></div>
+                            <div><b>@ind.ExcellentCount</b><span>@L["Fr_Excellent"]</span></div>
+                            <div><b>@Fmt(ind.PredictedNextQuizAverage)%</b><span>@L["Fr_Predicted"]</span></div>
                         </section>
 
                         @foreach (var sec in report.Sections) { @RenderSection(sec) }
 
-                        <h3 class="fr-h">🧩 توزيع المجموعات</h3>
+                        <h3 class="fr-h">🧩 @L["Fr_Clusters"]</h3>
                         <table class="tbl">
-                            <thead><tr><th>المجموعة</th><th>العدد</th><th>الطلاب</th></tr></thead>
+                            <thead><tr><th>@L["Col_Group"]</th><th>@L["Col_Count"]</th><th>@L["Col_Students"]</th></tr></thead>
                             <tbody>
-                                @for (int r = 0; r < 3; r++)
+                                @foreach (var group in Groups)
                                 {
-                                    var members = report.Clusters.Where(c => c.ClusterRank == r).ToList();
-                                    <tr><td class="bold">@ClusterName(r)</td><td>@members.Count</td><td class="small">@string.Join("، ", members.Select(x => x.StudentName))</td></tr>
+                                    var members = report.Clusters.Where(c => c.Cluster == group).ToList();
+                                    <tr><td class="bold">@L[$"Cluster_{group}"]</td><td>@members.Count</td><td class="small">@for (int i = 0; i < members.Count; i++) { @(i > 0 ? L["ListSeparator"].Value : "")<span dir="auto">@members[i].StudentName</span> }</td></tr>
                                 }
                             </tbody>
                         </table>
 
                         @if (report.WeakTopicGroups.Any())
                         {
-                            <h3 class="fr-h">🧱 الأسئلة الأضعف</h3>
+                            <h3 class="fr-h">🧱 @L["Fr_Weakest"]</h3>
                             <table class="tbl">
-                                <thead><tr><th>السؤال</th><th>الاختبار</th><th>نسبة الخطأ</th><th>عدد الطلاب</th></tr></thead>
+                                <thead><tr><th>@L["Col_Question"]</th><th>@L["Col_Quiz"]</th><th>@L["Col_ErrorRate"]</th><th>@L["Col_StudentCount"]</th></tr></thead>
                                 <tbody>
                                     @foreach (var g in report.WeakTopicGroups.Take(5))
                                     {
-                                        <tr @key="@($"{g.QuizId}-{g.QuestionIndex}")"><td>@g.QuestionText</td><td class="small">@g.QuizTitle</td><td>@Fmt(g.ClassErrorRate)%</td><td>@g.StudentIds.Count</td></tr>
+                                        <tr @key="@($"{g.QuizId}-{g.QuestionIndex}")"><td><span dir="auto">@g.QuestionText</span></td><td class="small"><span dir="auto">@g.QuizTitle</span></td><td>@Fmt(g.ClassErrorRate)%</td><td>@g.StudentIds.Count</td></tr>
                                     }
                                 </tbody>
                             </table>
@@ -394,19 +395,19 @@ else
 
                         @if (report.Anomalies.Any(a => a.Severity == AnomalySeverity.High))
                         {
-                            <h3 class="fr-h">🚨 حالات الشذوذ عالية الخطورة</h3>
+                            <h3 class="fr-h">🚨 @L["Fr_HighAnomalies"]</h3>
                             <table class="tbl">
-                                <thead><tr><th>الطالب</th><th>النوع</th><th>التفاصيل</th></tr></thead>
+                                <thead><tr><th>@L["Col_Student"]</th><th>@L["Col_Type"]</th><th>@L["Col_Details"]</th></tr></thead>
                                 <tbody>
                                     @foreach (var a in report.Anomalies.Where(a => a.Severity == AnomalySeverity.High))
                                     {
-                                        <tr><td>@a.StudentName</td><td>@a.TypeLabel</td><td class="small">@a.Description</td></tr>
+                                        <tr><td><span dir="auto">@a.StudentName</span></td><td>@L[$"Anomaly_{a.Type}"]</td><td class="small">@a.Description</td></tr>
                                     }
                                 </tbody>
                             </table>
                         }
 
-                        <footer class="fr-foot">أُعدّ هذا التقرير آلياً بواسطة محرك التحليل الذكي (K-Means · Collaborative Filtering · Holt · كشف الشذوذ · IRT Rasch · تحليل الإتقان).</footer>
+                        <footer class="fr-foot">@L["Fr_Footer"]</footer>
                     </article>
                 break;
             }
@@ -420,11 +421,14 @@ else
 
     private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
 
-    private static readonly (string Icon, string Label)[] Tabs =
+    /// <summary>Tab icon + the suffix of its "Tab_*" resource key.</summary>
+    private static readonly (string Icon, string Key)[] Tabs =
     {
-        ("📊", "نظرة عامة"), ("🧩", "تصنيف الطلاب"), ("💡", "التوصيات"), ("🧱", "المجموعات الضعيفة"),
-        ("🔮", "التنبؤ بالدرجات"), ("🚨", "كشف الشذوذ"), ("🎓", "مستوى القدرة"), ("🗺️", "إتقان المواضيع"), ("📄", "تقرير كامل")
+        ("📊", "Overview"), ("🧩", "Clusters"), ("💡", "Recommendations"), ("🧱", "WeakGroups"),
+        ("🔮", "Predictions"), ("🚨", "Anomalies"), ("🎓", "Ability"), ("🗺️", "Mastery"), ("📄", "Report")
     };
+
+    private static readonly ClusterGroup[] Groups = Enum.GetValues<ClusterGroup>();
 
     /// <summary>Small count shown on some tabs.</summary>
     private int? TabCount(int tab) => report == null ? null : tab switch
@@ -464,7 +468,7 @@ else
             ClusterSort.Participation => c => c.ParticipationRate,
             ClusterSort.PwAvg => c => c.PwAvgScore,
             ClusterSort.Attempts => c => c.Attempts,
-            _ => c => c.ClusterRank
+            _ => c => c.Cluster
         };
         var ordered = clusterSortDesc ? report.Clusters.OrderByDescending(key) : report.Clusters.OrderBy(key);
         return ordered.ThenByDescending(c => c.PwAvgScore);
@@ -493,6 +497,7 @@ else
         loading = true;
         StateHasChanged();
         // The algorithms are CPU-bound; keep the circuit responsive while they run.
+        // The report text follows the UI culture, which flows into Task.Run with the execution context.
         report = await Task.Run(() => AppState.RunAIAnalytics(CourseId));
         loading = false;
     }
@@ -510,15 +515,15 @@ else
     private static string Css(double v) => Math.Clamp(v, 0, 100).ToString("0.#", Inv);
     private static string Signed(double v) => v.ToString("+0.0;-0.0;0", Inv);
 
-    private static string ClusterName(int rank) => rank switch { 0 => "المتميزون", 1 => "المتوسطون", _ => "يحتاجون دعم" };
-    private static string ClusterBadge(int rank) => rank switch { 0 => "badge-green", 1 => "badge-yellow", _ => "badge-red" };
-    private static string TierBadge(string tier) => tier switch
-    { "متقدم" => "badge-green", "فوق المتوسط" => "badge-blue", "متوسط" => "badge-orange", _ => "badge-red" };
-    private static string TrendArrow(string t) => t == "تحسن" ? "↑" : t == "تراجع" ? "↓" : "→";
-    private static string TrendClass(string t) => t == "تحسن" ? "up" : t == "تراجع" ? "down" : "flat";
+    private static string ClusterBadge(ClusterGroup g) => g switch
+    { ClusterGroup.Excellent => "badge-green", ClusterGroup.Average => "badge-yellow", _ => "badge-red" };
+    private static string TierBadge(AbilityTier tier) => tier switch
+    { AbilityTier.Advanced => "badge-green", AbilityTier.AboveAverage => "badge-blue", AbilityTier.Average => "badge-orange", _ => "badge-red" };
+    private static string TrendArrow(ScoreTrend t) => t == ScoreTrend.Improving ? "↑" : t == ScoreTrend.Declining ? "↓" : "→";
+    private static string TrendClass(ScoreTrend t) => t == ScoreTrend.Improving ? "up" : t == ScoreTrend.Declining ? "down" : "flat";
     private static string MasteryClass(double? v) => !v.HasValue ? "m-none" : v >= 80 ? "m-high" : v >= 60 ? "m-mid" : "m-low";
     private static string ChsColor(double v) => v >= 80 ? "var(--success)" : v >= 65 ? "var(--primary)" : v >= 50 ? "var(--warning)" : "var(--danger)";
-    private static string ChsLabel(double v) => v >= 80 ? "صحة ممتازة" : v >= 65 ? "صحة جيدة" : v >= 50 ? "صحة مقبولة" : "يحتاج تدخلاً";
+    private static string ChsKey(double v) => v >= 80 ? "Health_Excellent" : v >= 65 ? "Health_Good" : v >= 50 ? "Health_Fair" : "Health_NeedsAction";
 
     private static RenderFragment Kpi(string icon, string cls, string value, string label) => __builder =>
     {

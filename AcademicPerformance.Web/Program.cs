@@ -3,14 +3,12 @@ using AcademicPerformance.Infrastructure.Persistence;
 using AcademicPerformance.Infrastructure.Repositories;
 using AcademicPerformance.Infrastructure.Security;
 using AcademicPerformance.Infrastructure.Services;
-using AcademicPerformance.Domain.Enums;
 using AcademicPerformance.Domain.Interfaces;
 using AcademicPerformance.Application.Services;
 using AcademicPerformance.Web.Components;
 using AcademicPerformance.Web.Services;
 using MudBlazor.Services;
 using Microsoft.AspNetCore.Localization;
-using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,13 +44,7 @@ builder.Services.AddHttpClient<AIService>(c => c.Timeout = TimeSpan.FromSeconds(
 builder.Services.AddSingleton<FileAccessTokens>();
 
 // ── AppState: one per circuit, so every user has their own session ──
-// Its language follows the request culture (from the culture cookie) until every page is moved to .resx.
-builder.Services.AddScoped(sp =>
-{
-    var state = ActivatorUtilities.CreateInstance<AppState>(sp);
-    state.SetLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? AppLanguage.Arabic : AppLanguage.English);
-    return state;
-});
+builder.Services.AddScoped<AppState>();
 builder.Services.AddScoped<UserSession>();
 
 // ── MudBlazor ──

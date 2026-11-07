@@ -2,16 +2,27 @@ namespace AcademicPerformance.Application.DTOs;
 
 // ═══════════════════════════════════════════════════════════
 // Output models of AIAnalyticsEngine. Scores and rates are percentages (0–100) unless noted.
+// Labels (clusters, tiers, trends, anomaly types…) are enums; the UI turns them into text.
 // ═══════════════════════════════════════════════════════════
+
+/// <summary>K-Means group, best first (the numeric value is also the display order and colour index).</summary>
+public enum ClusterGroup { Excellent = 0, Average = 1, NeedsSupport = 2 }
+
+/// <summary>Rasch ability tier, highest first.</summary>
+public enum AbilityTier { Advanced, AboveAverage, Average, Beginner }
+
+/// <summary>Direction of a student's Holt trend.</summary>
+public enum ScoreTrend { Improving, Stable, Declining }
+
+/// <summary>Mastery band of one quiz score.</summary>
+public enum MasteryLevel { Mastered, Progressing, NeedsReview }
 
 /// <summary>Algorithm 1 — K-Means cluster assignment for one student.</summary>
 public class StudentCluster
 {
     public int StudentId { get; set; }
     public string StudentName { get; set; } = "";
-    public string Cluster { get; set; } = "";
-    /// <summary>0 = المتميزون, 1 = المتوسطون, 2 = يحتاجون دعم (used for colouring).</summary>
-    public int ClusterRank { get; set; }
+    public ClusterGroup Cluster { get; set; }
     public double AvgScore { get; set; }
     public double StdDev { get; set; }
     public double ParticipationRate { get; set; }
@@ -43,6 +54,7 @@ public class PersonalRecommendation
     public List<RecommendedItem> Items { get; set; } = new();
     /// <summary>Students with the most similar error pattern (cosine similarity) — candidate study partners.</summary>
     public List<string> SimilarStudents { get; set; } = new();
+    /// <summary>One-line advice, written in the report language.</summary>
     public string Summary { get; set; } = "";
 }
 
@@ -69,11 +81,10 @@ public class StudentPrediction
     public double LowerBound { get; set; }
     public double UpperBound { get; set; }
     public double ConfidencePct { get; set; }
-    /// <summary>"تحسن" / "استقرار" / "تراجع".</summary>
-    public string Trend { get; set; } = "";
+    public ScoreTrend Trend { get; set; }
     /// <summary>Holt's smoothed level ℓ — the model's estimate of the student's current score.</summary>
     public double Level { get; set; }
-    /// <summary>Holt's smoothed trend b, in points per quiz (drives the "تحسن / تراجع" label).</summary>
+    /// <summary>Holt's smoothed trend b, in points per quiz (beyond ±2 it drives <see cref="Trend"/>).</summary>
     public double TrendPerQuiz { get; set; }
     public int AttemptCount { get; set; }
     public double LastScore { get; set; }
@@ -89,18 +100,9 @@ public class AnomalyAlert
     public string StudentName { get; set; } = "";
     public AnomalyType Type { get; set; }
     public AnomalySeverity Severity { get; set; }
+    /// <summary>Details with the numbers behind the alert, written in the report language.</summary>
     public string Description { get; set; } = "";
     public string QuizTitle { get; set; } = "";
-
-    public string TypeLabel => Type switch
-    {
-        AnomalyType.TooFast => "إجابة سريعة جداً",
-        AnomalyType.SuddenDrop => "هبوط مفاجئ",
-        AnomalyType.SuddenSpike => "ارتفاع مفاجئ",
-        AnomalyType.AnswerSimilarity => "تشابه الإجابات",
-        _ => "مشاركة منخفضة"
-    };
-    public string SeverityLabel => Severity == AnomalySeverity.High ? "عالية" : "متوسطة";
 }
 
 /// <summary>Algorithm 5 — Rasch (1PL) ability estimate.</summary>
@@ -110,8 +112,8 @@ public class StudentAbility
     public string StudentName { get; set; } = "";
     public double Theta { get; set; }
     public double AbilityPercentile { get; set; }
-    /// <summary>"متقدم" / "فوق المتوسط" / "متوسط" / "مبتدئ".</summary>
-    public string Tier { get; set; } = "";
+    public AbilityTier Tier { get; set; }
+    /// <summary>Written in the report language.</summary>
     public string RecommendedDifficulty { get; set; } = "";
     public int QuestionsAnswered { get; set; }
 }
@@ -125,7 +127,8 @@ public class TopicMasteryMatrix
     public double?[][] Matrix { get; set; } = Array.Empty<double?[]>();
     public double?[] ClassAvgPerQuiz { get; set; } = Array.Empty<double?>();
 
-    public static string Level(double pct) => pct >= 80 ? "متقن" : pct >= 60 ? "في تقدم" : "يحتاج مراجعة";
+    public static MasteryLevel Level(double pct) =>
+        pct >= 80 ? MasteryLevel.Mastered : pct >= 60 ? MasteryLevel.Progressing : MasteryLevel.NeedsReview;
 }
 
 /// <summary>Algorithm 6 — the 8 key indicators plus the Class Health Score.</summary>
@@ -147,7 +150,7 @@ public class KeyIndicators
     public double ParticipationRate { get; set; }
 }
 
-/// <summary>Algorithm 6 — one section of the generated Arabic report.</summary>
+/// <summary>Algorithm 6 — one section of the generated report (Arabic or English).</summary>
 public class ReportSection
 {
     public string Icon { get; set; } = "";

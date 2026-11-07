@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>التحليل الذكي — {0}</value>
+  </data>
+  <data name="NotAllowed" xml:space="preserve">
+    <value>التحليل الذكي متاح لمعلم المادة والمدير فقط</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← الرئيسية</value>
+  </data>
+  <data name="BackToCourse" xml:space="preserve">
+    <value>→ العودة لإدارة المادة</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>التحليل الذكي</value>
+  </data>
+  <data name="LastRun" xml:space="preserve">
+    <value>آخر تحليل {0}</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>⏳ جاري التحليل...</value>
+  </data>
+  <data name="Rerun" xml:space="preserve">
+    <value>🔄 إعادة التحليل</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>🖨️ طباعة التقرير</value>
+  </data>
+  <data name="RunningAlgorithms" xml:space="preserve">
+    <value>جاري تشغيل الخوارزميات السبع...</value>
+  </data>
+  <data name="TabsLabel" xml:space="preserve">
+    <value>أقسام التحليل</value>
+  </data>
+  <data name="Tab_Overview" xml:space="preserve">
+    <value>نظرة عامة</value>
+  </data>
+  <data name="Tab_Clusters" xml:space="preserve">
+    <value>تصنيف الطلاب</value>
+  </data>
+  <data name="Tab_Recommendations" xml:space="preserve">
+    <value>التوصيات</value>
+  </data>
+  <data name="Tab_WeakGroups" xml:space="preserve">
+    <value>المجموعات الضعيفة</value>
+  </data>
+  <data name="Tab_Predictions" xml:space="preserve">
+    <value>التنبؤ بالدرجات</value>
+  </data>
+  <data name="Tab_Anomalies" xml:space="preserve">
+    <value>كشف الشذوذ</value>
+  </data>
+  <data name="Tab_Ability" xml:space="preserve">
+    <value>مستوى القدرة</value>
+  </data>
+  <data name="Tab_Mastery" xml:space="preserve">
+    <value>إتقان المواضيع</value>
+  </data>
+  <data name="Tab_Report" xml:space="preserve">
+    <value>تقرير كامل</value>
+  </data>
+  <data name="HealthScore" xml:space="preserve">
+    <value>مؤشر صحة الصف</value>
+  </data>
+  <data name="OutOf100" xml:space="preserve">
+    <value>من 100</value>
+  </data>
+  <data name="HealthFormula" xml:space="preserve">
+    <value>المتوسط ×0.40 + المشاركة ×0.25 + الاستقرار ×0.20 + الثقة ×0.15</value>
+  </data>
+  <data name="Health_Excellent" xml:space="preserve">
+    <value>صحة ممتازة</value>
+  </data>
+  <data name="Health_Good" xml:space="preserve">
+    <value>صحة جيدة</value>
+  </data>
+  <data name="Health_Fair" xml:space="preserve">
+    <value>صحة مقبولة</value>
+  </data>
+  <data name="Health_NeedsAction" xml:space="preserve">
+    <value>يحتاج تدخلاً</value>
+  </data>
+  <data name="Kpi_PwAvg" xml:space="preserve">
+    <value>المتوسط المرجّح بالمشاركة</value>
+  </data>
+  <data name="Kpi_StdDev" xml:space="preserve">
+    <value>الانحراف المعياري</value>
+  </data>
+  <data name="Kpi_Velocity" xml:space="preserve">
+    <value>سرعة التعلّم (نقطة/اختبار)</value>
+  </data>
+  <data name="Kpi_Improvement" xml:space="preserve">
+    <value>معدل تحسّن الأداء</value>
+  </data>
+  <data name="Kpi_AtRisk" xml:space="preserve">
+    <value>في دائرة الخطر (&lt; {0}%)</value>
+  </data>
+  <data name="Kpi_Excellent" xml:space="preserve">
+    <value>متميزون (≥ {0}%)</value>
+  </data>
+  <data name="Kpi_Predicted" xml:space="preserve">
+    <value>متوسط الاختبار القادم المتوقع</value>
+  </data>
+  <data name="Kpi_Mae" xml:space="preserve">
+    <value>دقة النموذج (MAE بالنقاط)</value>
+  </data>
+  <data name="Kpi_MaeNeedsTwo" xml:space="preserve">
+    <value>دقة النموذج (تحتاج محاولتين)</value>
+  </data>
+  <data name="Silhouette" xml:space="preserve">
+    <value>معامل Silhouette = {0}</value>
+  </data>
+  <data name="ClusterFeatures" xml:space="preserve">
+    <value>الخصائص: المتوسط ×1.5 · الانحراف ×0.8 · المتوسط المرجّح ×1.2 · المشاركة ×1.0 (بعد تطبيع Min-Max)</value>
+  </data>
+  <data name="Cluster_Excellent" xml:space="preserve">
+    <value>المتميزون</value>
+  </data>
+  <data name="Cluster_Average" xml:space="preserve">
+    <value>المتوسطون</value>
+  </data>
+  <data name="Cluster_NeedsSupport" xml:space="preserve">
+    <value>يحتاجون دعم</value>
+  </data>
+  <data name="ClusterStats" xml:space="preserve">
+    <value>متوسط الدرجات {0}% · المشاركة {1}%</value>
+  </data>
+  <data name="ClusterEmpty" xml:space="preserve">
+    <value>لا يوجد طلاب في هذه المجموعة</value>
+  </data>
+  <data name="Col_Student" xml:space="preserve">
+    <value>الطالب</value>
+  </data>
+  <data name="Col_Students" xml:space="preserve">
+    <value>الطلاب</value>
+  </data>
+  <data name="Col_Group" xml:space="preserve">
+    <value>المجموعة</value>
+  </data>
+  <data name="Col_Average" xml:space="preserve">
+    <value>المتوسط</value>
+  </data>
+  <data name="Col_StdDev" xml:space="preserve">
+    <value>الانحراف</value>
+  </data>
+  <data name="Col_Participation" xml:space="preserve">
+    <value>المشاركة</value>
+  </data>
+  <data name="Col_PwAvg" xml:space="preserve">
+    <value>المتوسط المرجّح</value>
+  </data>
+  <data name="Col_Attempts" xml:space="preserve">
+    <value>المحاولات</value>
+  </data>
+  <data name="Col_LastScore" xml:space="preserve">
+    <value>آخر درجة</value>
+  </data>
+  <data name="Col_Predicted" xml:space="preserve">
+    <value>المتوقع</value>
+  </data>
+  <data name="Col_ConfidenceRange" xml:space="preserve">
+    <value>نطاق الثقة</value>
+  </data>
+  <data name="Col_Confidence" xml:space="preserve">
+    <value>الثقة</value>
+  </data>
+  <data name="Col_Trend" xml:space="preserve">
+    <value>الاتجاه</value>
+  </data>
+  <data name="Col_Severity" xml:space="preserve">
+    <value>الخطورة</value>
+  </data>
+  <data name="Col_Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Col_Quiz" xml:space="preserve">
+    <value>الاختبار</value>
+  </data>
+  <data name="Col_Details" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="Col_Percentile" xml:space="preserve">
+    <value>المئين</value>
+  </data>
+  <data name="Col_Level" xml:space="preserve">
+    <value>المستوى</value>
+  </data>
+  <data name="Col_Difficulty" xml:space="preserve">
+    <value>الصعوبة الموصى بها</value>
+  </data>
+  <data name="Col_Answered" xml:space="preserve">
+    <value>أسئلة مُجابة</value>
+  </data>
+  <data name="Col_Count" xml:space="preserve">
+    <value>العدد</value>
+  </data>
+  <data name="Col_Question" xml:space="preserve">
+    <value>السؤال</value>
+  </data>
+  <data name="Col_ErrorRate" xml:space="preserve">
+    <value>نسبة الخطأ</value>
+  </data>
+  <data name="Col_StudentCount" xml:space="preserve">
+    <value>عدد الطلاب</value>
+  </data>
+  <data name="SearchStudent" xml:space="preserve">
+    <value>🔎 بحث عن طالب</value>
+  </data>
+  <data name="RecBasis" xml:space="preserve">
+    <value>مبنية على مصفوفة الأخطاء وتشابه جيب التمام (Cosine) بين الطلاب</value>
+  </data>
+  <data name="QuestionsN" xml:space="preserve">
+    <value>{0} أسئلة</value>
+  </data>
+  <data name="ClassError" xml:space="preserve">
+    <value>خطأ الصف {0}%</value>
+  </data>
+  <data name="Predicted" xml:space="preserve">
+    <value>متوقَّع ~{0}%</value>
+  </data>
+  <data name="SimilarStudents" xml:space="preserve">
+    <value>زملاء بنمط أخطاء مشابه:</value>
+  </data>
+  <data name="ListSeparator" xml:space="preserve">
+    <value>، </value>
+  </data>
+  <data name="WeakIntro" xml:space="preserve">
+    <value>الأسئلة التي أخطأ فيها {0}% أو أكثر من الطلاب، مع الطلاب الذين يحتاجون مراجعتها.</value>
+  </data>
+  <data name="WeakNone" xml:space="preserve">
+    <value>لا توجد أسئلة تجاوزت نسبة الخطأ فيها الحد</value>
+  </data>
+  <data name="QShort" xml:space="preserve">
+    <value>س{0}</value>
+  </data>
+  <data name="ErrorPct" xml:space="preserve">
+    <value>خطأ {0}%</value>
+  </data>
+  <data name="CorrectAnswer" xml:space="preserve">
+    <value>الإجابة الصحيحة:</value>
+  </data>
+  <data name="CommonWrong" xml:space="preserve">
+    <value>الخطأ الأكثر شيوعاً:</value>
+  </data>
+  <data name="HoltFormula" xml:space="preserve">
+    <value>نموذج Holt للاتجاه الخطي: المستوى ℓ = α·الدرجة + (1−α)(ℓ + b) · الاتجاه b = β·Δℓ + (1−β)·b · التنبؤ = ℓ + φ·b (α = 0.5، β = 0.3، φ = min(1, n/5)) · هامش الثقة = σ×1.2 + (1 − المشاركة)×10</value>
+  </data>
+  <data name="Trend_Improving" xml:space="preserve">
+    <value>تحسن</value>
+  </data>
+  <data name="Trend_Stable" xml:space="preserve">
+    <value>استقرار</value>
+  </data>
+  <data name="Trend_Declining" xml:space="preserve">
+    <value>تراجع</value>
+  </data>
+  <data name="PerQuiz" xml:space="preserve">
+    <value>{0}/اختبار</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>الكل ({0})</value>
+  </data>
+  <data name="Severity_High" xml:space="preserve">
+    <value>عالية</value>
+  </data>
+  <data name="Severity_Medium" xml:space="preserve">
+    <value>متوسطة</value>
+  </data>
+  <data name="Anomaly_TooFast" xml:space="preserve">
+    <value>إجابة سريعة جداً</value>
+  </data>
+  <data name="Anomaly_SuddenDrop" xml:space="preserve">
+    <value>هبوط مفاجئ</value>
+  </data>
+  <data name="Anomaly_SuddenSpike" xml:space="preserve">
+    <value>ارتفاع مفاجئ</value>
+  </data>
+  <data name="Anomaly_AnswerSimilarity" xml:space="preserve">
+    <value>تشابه الإجابات</value>
+  </data>
+  <data name="Anomaly_LowParticipation" xml:space="preserve">
+    <value>مشاركة منخفضة</value>
+  </data>
+  <data name="AnomalyNone" xml:space="preserve">
+    <value>لم تُرصد أي حالات شذوذ</value>
+  </data>
+  <data name="RaschFormula" xml:space="preserve">
+    <value>نموذج راش (IRT 1PL): صعوبة السؤال b = logit(نسبة الخطأ) · القدرة θ = متوسط (b+1 للصحيح، b−1 للخطأ) · المئين = (θ+3)/6</value>
+  </data>
+  <data name="Tier_Advanced" xml:space="preserve">
+    <value>متقدم</value>
+  </data>
+  <data name="Tier_AboveAverage" xml:space="preserve">
+    <value>فوق المتوسط</value>
+  </data>
+  <data name="Tier_Average" xml:space="preserve">
+    <value>متوسط</value>
+  </data>
+  <data name="Tier_Beginner" xml:space="preserve">
+    <value>مبتدئ</value>
+  </data>
+  <data name="Mastery_Mastered" xml:space="preserve">
+    <value>متقن</value>
+  </data>
+  <data name="Mastery_Progressing" xml:space="preserve">
+    <value>في تقدم</value>
+  </data>
+  <data name="Mastery_NeedsReview" xml:space="preserve">
+    <value>يحتاج مراجعة</value>
+  </data>
+  <data name="NotTaken" xml:space="preserve">
+    <value>لم يُقدَّم</value>
+  </data>
+  <data name="MasteryNone" xml:space="preserve">
+    <value>لا توجد اختبارات بها محاولات</value>
+  </data>
+  <data name="MasteryMatrix" xml:space="preserve">
+    <value>مصفوفة الإتقان</value>
+  </data>
+  <data name="ClassAverage" xml:space="preserve">
+    <value>متوسط الصف</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>تقرير التحليل الذكي للأداء الأكاديمي</value>
+  </data>
+  <data name="Teacher" xml:space="preserve">
+    <value>المعلم:</value>
+  </data>
+  <data name="ReportDate" xml:space="preserve">
+    <value>تاريخ التقرير: {0}</value>
+  </data>
+  <data name="Fr_PwAvg" xml:space="preserve">
+    <value>المتوسط المرجّح</value>
+  </data>
+  <data name="Fr_Velocity" xml:space="preserve">
+    <value>سرعة التعلّم</value>
+  </data>
+  <data name="Fr_Improvement" xml:space="preserve">
+    <value>معدل التحسن</value>
+  </data>
+  <data name="Fr_AtRisk" xml:space="preserve">
+    <value>في دائرة الخطر</value>
+  </data>
+  <data name="Fr_Excellent" xml:space="preserve">
+    <value>متميزون</value>
+  </data>
+  <data name="Fr_Predicted" xml:space="preserve">
+    <value>المتوقع القادم</value>
+  </data>
+  <data name="Fr_Clusters" xml:space="preserve">
+    <value>توزيع المجموعات</value>
+  </data>
+  <data name="Fr_Weakest" xml:space="preserve">
+    <value>الأسئلة الأضعف</value>
+  </data>
+  <data name="Fr_HighAnomalies" xml:space="preserve">
+    <value>حالات الشذوذ عالية الخطورة</value>
+  </data>
+  <data name="Fr_Footer" xml:space="preserve">
+    <value>أُعدّ هذا التقرير آلياً بواسطة محرك التحليل الذكي (K-Means · Collaborative Filtering · Holt · كشف الشذوذ · IRT Rasch · تحليل الإتقان).</value>
+  </data>
+</root>

@@ -43,7 +43,9 @@ public class LocalizationTests
             "AcademicPerformance.Web.Resources.Components.Pages.Course",
             "AcademicPerformance.Web.Resources.Components.Pages.TeacherCourse",
             "AcademicPerformance.Web.Resources.Components.Pages.AdminPanel",
-            "AcademicPerformance.Application.Resources.AppStateMessages"
+            "AcademicPerformance.Web.Resources.Components.Pages.AIAnalytics",
+            "AcademicPerformance.Application.Resources.AppStateMessages",
+            "AcademicPerformance.Application.Resources.AnalyticsReport"
         });
     }
 

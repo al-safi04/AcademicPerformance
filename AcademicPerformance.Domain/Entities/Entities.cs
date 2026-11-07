@@ -74,7 +74,6 @@ public class Quiz
     public bool IsActive => DateTime.Now >= StartDate && DateTime.Now <= EndDate;
     public bool IsUpcoming => DateTime.Now < StartDate;
     public bool IsExpired => DateTime.Now > EndDate;
-    public string StatusLabel => IsActive ? "نشط الآن" : IsUpcoming ? "قادم" : "انتهى";
     public string StatusClass => IsActive ? "qs-active" : IsUpcoming ? "qs-pending" : "qs-ended";
 
     public int RemainingSecondsFromNow()
@@ -100,9 +99,6 @@ public class QuizAttempt
 
     public double Percentage => TotalQuestions > 0 ? Math.Round((double)Score / TotalQuestions * 100, 1) : 0;
     public double TimeSpentMinutes => (SubmittedAt - StartedAt).TotalMinutes;
-    public string TimeSpentLabel => TimeSpentMinutes < 1
-        ? $"{(int)(SubmittedAt - StartedAt).TotalSeconds}ث"
-        : $"{Math.Round(TimeSpentMinutes, 1)} دقيقة";
 }
 
 public class Announcement

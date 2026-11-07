@@ -70,8 +70,6 @@ public class AppState
     public event Action? OnThemeChange;
 
     public bool IsDarkMode { get; private set; } = false;
-    public AppLanguage Language { get; private set; } = AppLanguage.Arabic;
-    public bool IsArabic => Language == AppLanguage.Arabic;
 
     // ── Lazy caches of small shared tables. Read on first access, dropped by InvalidateCache() after any change. ──
     private List<AppUser>? _usersCache;
@@ -105,10 +103,6 @@ public class AppState
         OnThemeChange?.Invoke();
         Notify_State();
     }
-    /// <summary>Sets the language for <see cref="T"/>; the Web layer passes the request culture when the circuit starts.</summary>
-    public void SetLanguage(AppLanguage language) => Language = language;
-    public void ToggleLanguage() { Language = IsArabic ? AppLanguage.English : AppLanguage.Arabic; OnThemeChange?.Invoke(); Notify_State(); }
-    public string T(string ar, string en) => IsArabic ? ar : en;
 
     private static readonly ResourceManager MessageResources =
         new("AcademicPerformance.Application.Resources.AppStateMessages", typeof(AppState).Assembly);

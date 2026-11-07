@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NoData_Title" xml:space="preserve">
+    <value>Not enough data</value>
+  </data>
+  <data name="NoData_Text" xml:space="preserve">
+    <value>No completed attempts have been recorded in this course's quizzes yet. Analytics will appear once students submit at least one quiz.</value>
+  </data>
+  <data name="ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="AndOthers" xml:space="preserve">
+    <value> and {0} more</value>
+  </data>
+  <data name="RecSummary_NoErrors" xml:space="preserve">
+    <value>Excellent performance — no recurring mistakes. Harder enrichment questions are recommended.</value>
+  </data>
+  <data name="RecSummary_Predicted" xml:space="preserve">
+    <value>Missed some quizzes; based on classmates with a similar pattern, {0} questions are likely to be difficult.</value>
+  </data>
+  <data name="RecSummary_Observed" xml:space="preserve">
+    <value>Focus on reviewing {0} questions answered wrong; {1} of them are hard for the class too.</value>
+  </data>
+  <data name="Duration_Seconds" xml:space="preserve">
+    <value>{0}s</value>
+  </data>
+  <data name="Duration_Minutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Anomaly_TooFast" xml:space="preserve">
+    <value>Finished the quiz in {0} ({1} seconds per question) — below the expected minimum of 18 seconds per question.</value>
+  </data>
+  <data name="Anomaly_SuddenDrop" xml:space="preserve">
+    <value>Score fell from {0}% to {1}% (a drop of {2} points; threshold {3}).</value>
+  </data>
+  <data name="Anomaly_SuddenSpike" xml:space="preserve">
+    <value>Scored {0}% (Z = {1}) while the earlier average of {2}% is more than 10 points below the class average.</value>
+  </data>
+  <data name="Anomaly_LowParticipation" xml:space="preserve">
+    <value>Took {0} of {1} available quizzes ({2}%).</value>
+  </data>
+  <data name="Anomaly_Similarity" xml:space="preserve">
+    <value>Matching uncommon wrong answers (Jaccard = {0}) with: {1}.</value>
+  </data>
+  <data name="Anomaly_SimilarityCloseInTime" xml:space="preserve">
+    <value>Matching uncommon wrong answers (Jaccard = {0}) with: {1} — submitted within 20 minutes of each other.</value>
+  </data>
+  <data name="Difficulty_Advanced" xml:space="preserve">
+    <value>Hard and enrichment questions</value>
+  </data>
+  <data name="Difficulty_AboveAverage" xml:space="preserve">
+    <value>Medium to hard</value>
+  </data>
+  <data name="Difficulty_Average" xml:space="preserve">
+    <value>Medium difficulty</value>
+  </data>
+  <data name="Difficulty_Beginner" xml:space="preserve">
+    <value>Easy, gradually harder</value>
+  </data>
+  <data name="Trend_Up" xml:space="preserve">
+    <value>rising</value>
+  </data>
+  <data name="Trend_Down" xml:space="preserve">
+    <value>falling</value>
+  </data>
+  <data name="Trend_Flat" xml:space="preserve">
+    <value>stable</value>
+  </data>
+  <data name="Hetero_Low" xml:space="preserve">
+    <value>homogeneous</value>
+  </data>
+  <data name="Hetero_Mid" xml:space="preserve">
+    <value>moderately varied</value>
+  </data>
+  <data name="Hetero_High" xml:space="preserve">
+    <value>highly varied</value>
+  </data>
+  <data name="Health_Excellent" xml:space="preserve">
+    <value>excellent</value>
+  </data>
+  <data name="Health_Good" xml:space="preserve">
+    <value>good</value>
+  </data>
+  <data name="Health_Fair" xml:space="preserve">
+    <value>fair</value>
+  </data>
+  <data name="Health_NeedsAction" xml:space="preserve">
+    <value>needs intervention</value>
+  </data>
+  <data name="Sec_Summary" xml:space="preserve">
+    <value>Executive summary</value>
+  </data>
+  <data name="Summary_Overview" xml:space="preserve">
+    <value>The course “{0}” has {1} students in this analysis, with {2} quizzes and {3} completed attempts in total. The participation-weighted average is {4}% (attempt average {5}%) with a standard deviation of {6} points and a participation rate of {7}%.</value>
+  </data>
+  <data name="Summary_Trend" xml:space="preserve">
+    <value>The overall performance trend is {0}, with a learning velocity of {1} points per quiz. {2} anomalies were detected, {3} of them high severity. The class health score is {4} out of 100 — {5}.</value>
+  </data>
+  <data name="Sec_Strengths" xml:space="preserve">
+    <value>Strengths</value>
+  </data>
+  <data name="Str_Excellent" xml:space="preserve">
+    <value>{0} excellent students (weighted average ≥ {1}%), {2}% of the class.</value>
+  </data>
+  <data name="Str_TopCluster" xml:space="preserve">
+    <value>The “Excellent” cluster has {0} students with an average of {1}% and participation of {2}%.</value>
+  </data>
+  <data name="Str_Easiest" xml:space="preserve">
+    <value>Highest mastery on the question “{0}” from {1}, answered correctly by {2}%.</value>
+  </data>
+  <data name="Str_Improving" xml:space="preserve">
+    <value>{0} students show a clear improving trend in their scores.</value>
+  </data>
+  <data name="Str_Advanced" xml:space="preserve">
+    <value>{0} students are at the “Advanced” ability level in the Rasch model.</value>
+  </data>
+  <data name="Sec_Weaknesses" xml:space="preserve">
+    <value>Weaknesses</value>
+  </data>
+  <data name="Weak_NoAtRisk" xml:space="preserve">
+    <value>No students are currently at risk.</value>
+  </data>
+  <data name="Weak_AtRisk" xml:space="preserve">
+    <value>{0} students at risk (weighted average &lt; {1}%): {2}.</value>
+  </data>
+  <data name="Weak_Topic" xml:space="preserve">
+    <value>Weakest topic: “{0}” ({1}) — {2}% of the class got it wrong; the most common wrong choice was “{3}”.</value>
+  </data>
+  <data name="Weak_TopicCount" xml:space="preserve">
+    <value>Questions with an error rate above {0}%: {1}.</value>
+  </data>
+  <data name="Weak_Hetero" xml:space="preserve">
+    <value>Performance spread: the class is {0} (coefficient of variation {1}).</value>
+  </data>
+  <data name="Weak_LowPart" xml:space="preserve">
+    <value>{0} students took fewer than half of the available quizzes.</value>
+  </data>
+  <data name="Sec_Recommendations" xml:space="preserve">
+    <value>Recommendations</value>
+  </data>
+  <data name="Rec_Anomalies" xml:space="preserve">
+    <value>🔴 Urgent: review {0} high-severity anomalies in the “Anomalies” tab (answer similarity, unusual speed, or absence).</value>
+  </data>
+  <data name="Rec_AtRisk" xml:space="preserve">
+    <value>🔴 Urgent: one-to-one support sessions for at-risk students, starting with {0}.</value>
+  </data>
+  <data name="Rec_WeakTopic" xml:space="preserve">
+    <value>🟠 Important: re-explain “{0}”, correct the misconception “{1}”, and form a review group of {2} students.</value>
+  </data>
+  <data name="Rec_LowPart" xml:space="preserve">
+    <value>🟠 Important: contact {0} low-participation students and remind them of upcoming quizzes.</value>
+  </data>
+  <data name="Rec_Declining" xml:space="preserve">
+    <value>🟠 Important: follow up with {0} declining students: {1}.</value>
+  </data>
+  <data name="Rec_Advanced" xml:space="preserve">
+    <value>🟢 Suggested: offer enrichment activities and harder questions to {0} advanced students.</value>
+  </data>
+  <data name="Rec_Share" xml:space="preserve">
+    <value>🟢 Suggested: share the individual review recommendations (“Recommendations” tab) with each student before the next quiz.</value>
+  </data>
+  <data name="Sec_Forecast" xml:space="preserve">
+    <value>Forecast</value>
+  </data>
+  <data name="Fc_Next" xml:space="preserve">
+    <value>The class average on the next quiz is expected to be about {0}%, </value>
+  </data>
+  <data name="Fc_Near" xml:space="preserve">
+    <value>close to the current level.</value>
+  </data>
+  <data name="Fc_Up" xml:space="preserve">
+    <value>{0} points above the current average.</value>
+  </data>
+  <data name="Fc_Down" xml:space="preserve">
+    <value>{0} points below the current average.</value>
+  </data>
+  <data name="Fc_Trend" xml:space="preserve">
+    <value>Expected performance trend: {0}.</value>
+  </data>
+  <data name="Fc_AtRisk" xml:space="preserve">
+    <value>Students expected to score below {0}%: {1}.</value>
+  </data>
+  <data name="Fc_Mae" xml:space="preserve">
+    <value>Model accuracy in back-testing: mean absolute error of {0} points.</value>
+  </data>
+  <data name="Fc_NoMae" xml:space="preserve">
+    <value>Model accuracy not computed yet — it needs students with at least two attempts.</value>
+  </data>
+</root>
