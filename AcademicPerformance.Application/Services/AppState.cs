@@ -262,31 +262,58 @@ public class AppState
     }
 
     /// <summary>Full check of the uploaded bytes: the rules above plus a content check, so a renamed file is rejected.</summary>
-    public string? ValidateUpload(string fileName, byte[] data) =>
-        ValidateUpload(fileName, data.LongLength) ?? (ContentMatchesExtension(fileName, data) ? null
-            : T($"«{fileName}»: محتوى الملف لا يطابق امتداده — ليس ملف {Path.GetExtension(fileName).TrimStart('.').ToUpperInvariant()} صالحاً.",
-                $"\"{fileName}\": the content does not match the extension — not a valid {Path.GetExtension(fileName).TrimStart('.').ToUpperInvariant()} file."));
+    public string? ValidateUpload(string fileName, byte[] data)
+    {
+        var error = ValidateUpload(fileName, data.LongLength);
+        if (error != null) return error;
+        var kind = Path.GetExtension(fileName).TrimStart('.').ToUpperInvariant();
+        return CheckContent(fileName, data) switch
+        {
+            ContentCheck.Ok => null,
+            ContentCheck.UnsafeArchive => T($"«{fileName}»: الملف يتضخم بشكل غير آمن عند فك ضغطه، ولا يمكن قبوله.",
+                                            $"\"{fileName}\": the file expands to an unsafe size when unpacked and can't be accepted."),
+            _ => T($"«{fileName}»: محتوى الملف لا يطابق امتداده — ليس ملف {kind} صالحاً.",
+                   $"\"{fileName}\": the content does not match the extension — not a valid {kind} file.")
+        };
+    }
+
+    private enum ContentCheck { Ok, Mismatch, UnsafeArchive }
+
+    // ZIP-bomb limits, checked from the archive's directory headers before any entry is decompressed.
+    private const long MaxUnpackedBytes = 100L * 1024 * 1024;
+    private const int MaxCompressionRatio = 100;
+    private const int MaxZipEntries = 10_000;
 
     /// <summary>
     /// The extension is only a claim: a PDF must start with "%PDF-", and a DOCX/PPTX must be a ZIP holding
-    /// [Content_Types].xml plus its word/ or ppt/ folder.
+    /// [Content_Types].xml plus its word/ or ppt/ folder, within the ZIP-bomb limits above.
     /// </summary>
-    private static bool ContentMatchesExtension(string fileName, byte[] data)
+    private static ContentCheck CheckContent(string fileName, byte[] data)
     {
         var ext = Path.GetExtension(fileName).ToLowerInvariant();
-        if (ext == ".pdf") return data.AsSpan().StartsWith("%PDF-"u8);
+        if (ext == ".pdf") return data.AsSpan().StartsWith("%PDF-"u8) ? ContentCheck.Ok : ContentCheck.Mismatch;
 
         var folder = ext switch { ".docx" => "word/", ".pptx" => "ppt/", _ => null };
-        if (folder == null) return false;
+        if (folder == null) return ContentCheck.Mismatch;
         try
         {
+            // Opening the archive and reading Entries only parses the central directory; nothing is inflated here.
             using var zip = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
-            return zip.GetEntry("[Content_Types].xml") != null
-                && zip.Entries.Any(e => e.FullName.StartsWith(folder, StringComparison.Ordinal));
+            var entries = zip.Entries;
+            if (entries.Count > MaxZipEntries) return ContentCheck.UnsafeArchive;
+            long total = 0;
+            foreach (var e in entries)
+            {
+                total += e.Length;
+                if (total > MaxUnpackedBytes) return ContentCheck.UnsafeArchive;
+                if (e.Length > 0 && e.Length > MaxCompressionRatio * Math.Max(1, e.CompressedLength)) return ContentCheck.UnsafeArchive;
+            }
+            return zip.GetEntry("[Content_Types].xml") != null && entries.Any(e => e.FullName.StartsWith(folder, StringComparison.Ordinal))
+                ? ContentCheck.Ok : ContentCheck.Mismatch;
         }
         catch (Exception e) when (e is InvalidDataException or NotSupportedException or ArgumentException or IOException)
         {
-            return false; // not a readable ZIP
+            return ContentCheck.Mismatch; // not a readable ZIP
         }
     }
 

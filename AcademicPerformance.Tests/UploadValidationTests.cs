@@ -116,6 +116,73 @@ public class UploadValidationTests
         _state.ValidateUpload("virus.exe", Pdf).Should().Contain("not allowed");
     }
 
+    /// <summary>A real Office-shaped ZIP whose word/document.xml inflates to <paramref name="unpackedBytes"/> of zeros.</summary>
+    private static byte[] ZipBomb(long unpackedBytes)
+    {
+        using var ms = new MemoryStream();
+        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create))
+        {
+            using (var w = new StreamWriter(zip.CreateEntry("[Content_Types].xml").Open())) w.Write("<x/>");
+            using var s = zip.CreateEntry("word/document.xml", CompressionLevel.SmallestSize).Open();
+            var zeros = new byte[1024 * 1024];
+            for (long written = 0; written < unpackedBytes; written += zeros.Length) s.Write(zeros);
+        }
+        return ms.ToArray();
+    }
+
+    [Fact]
+    public void NormalDocx_PassesTheZipBombGuard()
+    {
+        // Same structure as a real document, with realistic (~4:1) compressible XML.
+        var xml = string.Concat(Enumerable.Range(0, 2000).Select(i => $"<w:p><w:r><w:t>فقرة رقم {i} من نص المحاضرة</w:t></w:r></w:p>"));
+        using var ms = new MemoryStream();
+        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create))
+        {
+            using (var w = new StreamWriter(zip.CreateEntry("[Content_Types].xml").Open())) w.Write("<Types/>");
+            using (var w = new StreamWriter(zip.CreateEntry("word/document.xml").Open())) w.Write(xml);
+        }
+
+        _state.ValidateUpload("lecture.docx", ms.ToArray()).Should().BeNull();
+    }
+
+    [Fact]
+    public void ZipBomb_IsRejectedFromHeadersWithoutInflating()
+    {
+        var bomb = ZipBomb(101L * 1024 * 1024);   // 101 MB unpacked
+        bomb.Length.Should().BeLessThan(1024 * 1024, "the bomb itself is a small upload");
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var error = _state.ValidateUpload("bomb.docx", bomb);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        error.Should().Contain("غير آمن");
+        allocated.Should().BeLessThan(5 * 1024 * 1024, "only the ZIP headers may be read");
+        _state.AddFile(5, "bomb.docx", "", 1, bomb).Should().BeFalse();
+        _extractor.Verify(x => x.Extract(It.IsAny<string>(), It.IsAny<byte[]>()), Times.Never);
+    }
+
+    [Fact]
+    public void ZipBomb_SingleEntryOverRatio_IsRejectedEvenUnderTheTotalLimit()
+    {
+        _state.ValidateUpload("bomb.docx", ZipBomb(5L * 1024 * 1024)).Should().Contain("غير آمن"); // 5 MB of zeros ≈ 1000:1
+    }
+
+    [Fact]
+    public void ZipWithTooManyEntries_IsRejected()
+    {
+        var names = new[] { "[Content_Types].xml" }.Concat(Enumerable.Range(0, 10_001).Select(i => $"word/media/{i}.xml")).ToArray();
+
+        _state.ValidateUpload("many.docx", Zip(names)).Should().Contain("غير آمن");
+    }
+
+    [Fact]
+    public void ZipBombMessage_FollowsTheUiLanguage()
+    {
+        _state.ToggleLanguage();
+
+        _state.ValidateUpload("bomb.pptx", ZipBomb(5L * 1024 * 1024)).Should().Contain("unsafe size");
+    }
+
     [Fact]
     public void ExtractionCrash_FailsTheUploadGracefully()
     {
