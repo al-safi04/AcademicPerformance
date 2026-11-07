@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitleFallback" xml:space="preserve">
+    <value>المادة</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>المادة غير موجودة أو لا تملك صلاحية الوصول</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← الرئيسية</value>
+  </data>
+  <data name="BackToCourses" xml:space="preserve">
+    <value>→ مقرراتي</value>
+  </data>
+  <data name="TabContent" xml:space="preserve">
+    <value>📚 المحتوى ({0})</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>📁 الملفات</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>🔎 بحث...</value>
+  </data>
+  <data name="NoFiles" xml:space="preserve">
+    <value>لا توجد ملفات</value>
+  </data>
+  <data name="DragToResize" xml:space="preserve">
+    <value>اسحب لتغيير الحجم</value>
+  </data>
+  <data name="Viewer" xml:space="preserve">
+    <value>👁️ عارض الملف</value>
+  </data>
+  <data name="PickFile" xml:space="preserve">
+    <value>اختر ملفاً من القائمة لعرضه</value>
+  </data>
+  <data name="FileMeta" xml:space="preserve">
+    <value>رُفع في {0} · بواسطة {1}</value>
+  </data>
+  <data name="Original" xml:space="preserve">
+    <value>📎 الملف الأصلي · {0}</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>⬇️ تنزيل</value>
+  </data>
+  <data name="NoText" xml:space="preserve">
+    <value>تعذّر استخراج نص من هذا الملف. يمكنك تنزيله وفتحه مباشرة.</value>
+  </data>
+  <data name="PagesCount" xml:space="preserve">
+    <value>{0} صفحات</value>
+  </data>
+  <data name="PageOf" xml:space="preserve">
+    <value>صفحة {0} من {1}</value>
+  </data>
+  <data name="SlidesCount" xml:space="preserve">
+    <value>{0} شرائح</value>
+  </data>
+  <data name="WordFile" xml:space="preserve">
+    <value>ملف</value>
+  </data>
+  <data name="WordHome" xml:space="preserve">
+    <value>الصفحة الرئيسية</value>
+  </data>
+  <data name="WordInsert" xml:space="preserve">
+    <value>إدراج</value>
+  </data>
+  <data name="WordLayout" xml:space="preserve">
+    <value>تخطيط</value>
+  </data>
+  <data name="WordReview" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+  <data name="WordView" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="WordStats" xml:space="preserve">
+    <value>{0} فقرات · {1} كلمة</value>
+  </data>
+  <data name="WordLang" xml:space="preserve">
+    <value>العربية (السعودية)</value>
+  </data>
+  <data name="Assistant" xml:space="preserve">
+    <value>🤖 المساعد الذكي</value>
+  </data>
+  <data name="ModeSummary" xml:space="preserve">
+    <value>📝 ملخص</value>
+  </data>
+  <data name="ModeExplain" xml:space="preserve">
+    <value>💡 شرح</value>
+  </data>
+  <data name="ModePractice" xml:space="preserve">
+    <value>🎯 تدريب</value>
+  </data>
+  <data name="ModeChat" xml:space="preserve">
+    <value>💬 محادثة</value>
+  </data>
+  <data name="AiOnline" xml:space="preserve">
+    <value>🟢 متصل بنموذج DeepSeek عبر OpenRouter</value>
+  </data>
+  <data name="AiOffline" xml:space="preserve">
+    <value>⚪ وضع محلي — لم يُضبط مفتاح OpenRouter</value>
+  </data>
+  <data name="PickFileFirst" xml:space="preserve">
+    <value>اختر ملفاً أولاً</value>
+  </data>
+  <data name="Summarizing" xml:space="preserve">
+    <value>⏳ جاري التلخيص...</value>
+  </data>
+  <data name="Summarize" xml:space="preserve">
+    <value>✨ لخّص الملف</value>
+  </data>
+  <data name="ExplainLabel" xml:space="preserve">
+    <value>ما الذي تريد شرحه؟ (اختياري)</value>
+  </data>
+  <data name="ExplainPlaceholder" xml:space="preserve">
+    <value>مثال: المفهوم الأساسي</value>
+  </data>
+  <data name="Explaining" xml:space="preserve">
+    <value>⏳ جاري الشرح...</value>
+  </data>
+  <data name="ExplainButton" xml:space="preserve">
+    <value>💡 اشرح لي</value>
+  </data>
+  <data name="ChatEmpty" xml:space="preserve">
+    <value>اسأل أي سؤال عن محتوى هذا الملف 👇</value>
+  </data>
+  <data name="Typing" xml:space="preserve">
+    <value>AI يكتب</value>
+  </data>
+  <data name="NewChat" xml:space="preserve">
+    <value>محادثة جديدة</value>
+  </data>
+  <data name="ChatPlaceholder" xml:space="preserve">
+    <value>اكتب سؤالك...</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
+  <data name="DifficultyLabel" xml:space="preserve">
+    <value>مستوى الصعوبة</value>
+  </data>
+  <data name="DiffEasy" xml:space="preserve">
+    <value>سهل</value>
+  </data>
+  <data name="DiffMedium" xml:space="preserve">
+    <value>متوسط</value>
+  </data>
+  <data name="DiffHard" xml:space="preserve">
+    <value>صعب</value>
+  </data>
+  <data name="DiffMixed" xml:space="preserve">
+    <value>مختلط</value>
+  </data>
+  <data name="QuestionCountLabel" xml:space="preserve">
+    <value>عدد الأسئلة</value>
+  </data>
+  <data name="QuestionsN" xml:space="preserve">
+    <value>{0} أسئلة</value>
+  </data>
+  <data name="Generating" xml:space="preserve">
+    <value>⏳ جاري التوليد...</value>
+  </data>
+  <data name="NewQuestions" xml:space="preserve">
+    <value>🔄 أسئلة جديدة</value>
+  </data>
+  <data name="GeneratePractice" xml:space="preserve">
+    <value>🎯 ولّد اختبار تدريبي</value>
+  </data>
+  <data name="CreatingN" xml:space="preserve">
+    <value>يتم إنشاء {0} أسئلة...</value>
+  </data>
+  <data name="PracticeOnly" xml:space="preserve">
+    <value>تدريب فقط — لا يتم حفظ النتيجة</value>
+  </data>
+  <data name="QuestionN" xml:space="preserve">
+    <value>سؤال {0}</value>
+  </data>
+  <data name="CheckAnswers" xml:space="preserve">
+    <value>✔️ تحقق من إجاباتي</value>
+  </data>
+  <data name="Excellent" xml:space="preserve">
+    <value>ممتاز! 🎉</value>
+  </data>
+  <data name="ReviewRed" xml:space="preserve">
+    <value>راجع الإجابات المظللة بالأحمر</value>
+  </data>
+  <data name="AiNote" xml:space="preserve">
+    <value>⚠️ مخرجات المساعد مولّدة آلياً من نص الملف وقد تحتوي على أخطاء.</value>
+  </data>
+  <data name="TabQuizzes" xml:space="preserve">
+    <value>🧠 الاختبارات ({0})</value>
+  </data>
+  <data name="NoQuizzes" xml:space="preserve">
+    <value>لا توجد اختبارات لهذه المادة بعد</value>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>✓ تم التسليم</value>
+  </data>
+  <data name="QuizMeta" xml:space="preserve">
+    <value>❓ {0} سؤال · ⏱️ {1} دقيقة · 📅 {2} ← {3}</value>
+  </data>
+  <data name="StartsIn" xml:space="preserve">
+    <value>يبدأ خلال</value>
+  </data>
+  <data name="EndsIn" xml:space="preserve">
+    <value>ينتهي خلال</value>
+  </data>
+  <data name="HideReview" xml:space="preserve">
+    <value>▲ إخفاء المراجعة</value>
+  </data>
+  <data name="ReviewAnswers" xml:space="preserve">
+    <value>📋 مراجعة الإجابات</value>
+  </data>
+  <data name="StartQuiz" xml:space="preserve">
+    <value>▶ ابدأ الاختبار</value>
+  </data>
+  <data name="WaitingRoom" xml:space="preserve">
+    <value>🚪 قاعة الانتظار</value>
+  </data>
+  <data name="Missed" xml:space="preserve">
+    <value>لم تشارك</value>
+  </data>
+  <data name="ReviewMeta" xml:space="preserve">
+    <value>⏱️ الوقت المستغرق: {0} · سُلّم في {1}</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0}ث</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+  <data name="NotAnswered" xml:space="preserve">
+    <value>لم تتم الإجابة على هذا السؤال</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>نشط الآن</value>
+  </data>
+  <data name="StatusUpcoming" xml:space="preserve">
+    <value>قادم</value>
+  </data>
+  <data name="StatusEnded" xml:space="preserve">
+    <value>انتهى</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>تم إلغاء الطلب.</value>
+  </data>
+  <data name="TimeoutMsg" xml:space="preserve">
+    <value>لم يصل الرد خلال 60 ثانية. قد تكون الخدمة مزدحمة — أعد المحاولة.</value>
+  </data>
+  <data name="RateLimited" xml:space="preserve">
+    <value>وصلت إلى الحد الأقصى لطلبات المساعد الذكي. حاول مرة أخرى بعد {0} دقيقة.</value>
+  </data>
+  <data name="NotifyPrefix" xml:space="preserve">
+    <value>المساعد الذكي: {0}</value>
+  </data>
+  <data name="SlowNotice" xml:space="preserve">
+    <value>⏳ الرد يستغرق وقتاً أطول من المعتاد (أكثر من 30 ثانية)...</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>🔄 إعادة المحاولة</value>
+  </data>
+  <data name="Thinking" xml:space="preserve">
+    <value>يفكر المساعد...</value>
+  </data>
+  <data name="AiErrNotConfigured" xml:space="preserve">
+    <value>لم يتم إعداد مفتاح OpenRouter بعد.</value>
+  </data>
+  <data name="AiErrNetwork" xml:space="preserve">
+    <value>تعذّر الاتصال بخدمة الذكاء الاصطناعي. تحقق من الاتصال بالإنترنت.</value>
+  </data>
+  <data name="AiErrInvalidKey" xml:space="preserve">
+    <value>مفتاح OpenRouter غير صالح.</value>
+  </data>
+  <data name="AiErrNoCredit" xml:space="preserve">
+    <value>رصيد حساب OpenRouter غير كافٍ.</value>
+  </data>
+  <data name="AiErrProviderRateLimit" xml:space="preserve">
+    <value>تم تجاوز حد الطلبات، حاول بعد قليل.</value>
+  </data>
+  <data name="AiErrBadRequest" xml:space="preserve">
+    <value>رفضت الخدمة الطلب (قد يكون محتوى الملف طويلاً جداً).</value>
+  </data>
+  <data name="AiErrUnavailable" xml:space="preserve">
+    <value>خدمة الذكاء الاصطناعي غير متاحة مؤقتاً، حاول بعد قليل.</value>
+  </data>
+  <data name="AiErrHttp" xml:space="preserve">
+    <value>خطأ من خدمة الذكاء الاصطناعي ({0}).</value>
+  </data>
+  <data name="AiErrEmptyReply" xml:space="preserve">
+    <value>أعاد النموذج رداً فارغاً.</value>
+  </data>
+  <data name="AiErrUnexpectedReply" xml:space="preserve">
+    <value>رد غير متوقع من خدمة الذكاء الاصطناعي.</value>
+  </data>
+  <data name="AiErrQuizUnreadable" xml:space="preserve">
+    <value>تعذّر قراءة الأسئلة التي أنشأها النموذج. حاول مرة أخرى.</value>
+  </data>
+  <data name="ListSep" xml:space="preserve">
+    <value>، </value>
+  </data>
+  <data name="LocalSummaryTitle" xml:space="preserve">
+    <value>📄 ملخص: {0}</value>
+  </data>
+  <data name="LocalKeyPoints" xml:space="preserve">
+    <value>أهم النقاط:</value>
+  </data>
+  <data name="LocalKeywords" xml:space="preserve">
+    <value>🔑 كلمات مفتاحية: {0}</value>
+  </data>
+  <data name="LocalLength" xml:space="preserve">
+    <value>📏 طول النص: {0} كلمة</value>
+  </data>
+  <data name="LocalExplainGeneral" xml:space="preserve">
+    <value>💡 شرح عام للملف:</value>
+  </data>
+  <data name="LocalExplainTopic" xml:space="preserve">
+    <value>💡 شرح «{0}»:</value>
+  </data>
+  <data name="LocalFileSays" xml:space="preserve">
+    <value>ما يذكره الملف:</value>
+  </data>
+  <data name="LocalSimpler" xml:space="preserve">
+    <value>بعبارة أبسط: هذه الفقرات تمثل الفكرة الأساسية. حاول إعادة صياغتها بكلماتك الخاصة، ثم اربطها بمثال من حياتك اليومية لتثبيت الفهم.</value>
+  </data>
+  <data name="LocalNotFound" xml:space="preserve">
+    <value>لم أجد ذكراً مباشراً لـ «{0}» في هذا الملف.</value>
+  </data>
+  <data name="LocalTryAnother" xml:space="preserve">
+    <value>جرّب كلمة أخرى من الكلمات المفتاحية في الملخص، أو اسأل معلم المادة.</value>
+  </data>
+  <data name="LocalFillBlank" xml:space="preserve">
+    <value>أكمل: {0}</value>
+  </data>
+  <data name="LocalFileType" xml:space="preserve">
+    <value>ما نوع الملف «{0}»؟</value>
+  </data>
+  <data name="LocalWhichCourse" xml:space="preserve">
+    <value>إلى أي مادة ينتمي هذا الملف؟</value>
+  </data>
+</root>

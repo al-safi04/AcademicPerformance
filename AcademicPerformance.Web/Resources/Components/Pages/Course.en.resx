@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitleFallback" xml:space="preserve">
+    <value>Course</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Course not found, or you do not have access to it</value>
+  </data>
+  <data name="BackHome" xml:space="preserve">
+    <value>← Home</value>
+  </data>
+  <data name="BackToCourses" xml:space="preserve">
+    <value>← My courses</value>
+  </data>
+  <data name="TabContent" xml:space="preserve">
+    <value>📚 Content ({0})</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>📁 Files</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>🔎 Search...</value>
+  </data>
+  <data name="NoFiles" xml:space="preserve">
+    <value>No files</value>
+  </data>
+  <data name="DragToResize" xml:space="preserve">
+    <value>Drag to resize</value>
+  </data>
+  <data name="Viewer" xml:space="preserve">
+    <value>👁️ File viewer</value>
+  </data>
+  <data name="PickFile" xml:space="preserve">
+    <value>Choose a file from the list to view it</value>
+  </data>
+  <data name="FileMeta" xml:space="preserve">
+    <value>Uploaded {0} · by {1}</value>
+  </data>
+  <data name="Original" xml:space="preserve">
+    <value>📎 Original file · {0}</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>⬇️ Download</value>
+  </data>
+  <data name="NoText" xml:space="preserve">
+    <value>Could not extract text from this file. You can download it and open it directly.</value>
+  </data>
+  <data name="PagesCount" xml:space="preserve">
+    <value>{0} pages</value>
+  </data>
+  <data name="PageOf" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="SlidesCount" xml:space="preserve">
+    <value>{0} slides</value>
+  </data>
+  <data name="WordFile" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="WordHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="WordInsert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="WordLayout" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="WordReview" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="WordView" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="WordStats" xml:space="preserve">
+    <value>{0} paragraphs · {1} words</value>
+  </data>
+  <data name="WordLang" xml:space="preserve">
+    <value>Arabic (Saudi Arabia)</value>
+  </data>
+  <data name="Assistant" xml:space="preserve">
+    <value>🤖 AI assistant</value>
+  </data>
+  <data name="ModeSummary" xml:space="preserve">
+    <value>📝 Summary</value>
+  </data>
+  <data name="ModeExplain" xml:space="preserve">
+    <value>💡 Explain</value>
+  </data>
+  <data name="ModePractice" xml:space="preserve">
+    <value>🎯 Practice</value>
+  </data>
+  <data name="ModeChat" xml:space="preserve">
+    <value>💬 Chat</value>
+  </data>
+  <data name="AiOnline" xml:space="preserve">
+    <value>🟢 Connected to DeepSeek via OpenRouter</value>
+  </data>
+  <data name="AiOffline" xml:space="preserve">
+    <value>⚪ Local mode — no OpenRouter key set</value>
+  </data>
+  <data name="PickFileFirst" xml:space="preserve">
+    <value>Choose a file first</value>
+  </data>
+  <data name="Summarizing" xml:space="preserve">
+    <value>⏳ Summarizing...</value>
+  </data>
+  <data name="Summarize" xml:space="preserve">
+    <value>✨ Summarize the file</value>
+  </data>
+  <data name="ExplainLabel" xml:space="preserve">
+    <value>What should be explained? (optional)</value>
+  </data>
+  <data name="ExplainPlaceholder" xml:space="preserve">
+    <value>e.g. the main concept</value>
+  </data>
+  <data name="Explaining" xml:space="preserve">
+    <value>⏳ Explaining...</value>
+  </data>
+  <data name="ExplainButton" xml:space="preserve">
+    <value>💡 Explain it</value>
+  </data>
+  <data name="ChatEmpty" xml:space="preserve">
+    <value>Ask anything about this file 👇</value>
+  </data>
+  <data name="Typing" xml:space="preserve">
+    <value>AI is typing</value>
+  </data>
+  <data name="NewChat" xml:space="preserve">
+    <value>New chat</value>
+  </data>
+  <data name="ChatPlaceholder" xml:space="preserve">
+    <value>Type your question...</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="DifficultyLabel" xml:space="preserve">
+    <value>Difficulty</value>
+  </data>
+  <data name="DiffEasy" xml:space="preserve">
+    <value>Easy</value>
+  </data>
+  <data name="DiffMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="DiffHard" xml:space="preserve">
+    <value>Hard</value>
+  </data>
+  <data name="DiffMixed" xml:space="preserve">
+    <value>Mixed</value>
+  </data>
+  <data name="QuestionCountLabel" xml:space="preserve">
+    <value>Number of questions</value>
+  </data>
+  <data name="QuestionsN" xml:space="preserve">
+    <value>{0} questions</value>
+  </data>
+  <data name="Generating" xml:space="preserve">
+    <value>⏳ Generating...</value>
+  </data>
+  <data name="NewQuestions" xml:space="preserve">
+    <value>🔄 New questions</value>
+  </data>
+  <data name="GeneratePractice" xml:space="preserve">
+    <value>🎯 Generate a practice quiz</value>
+  </data>
+  <data name="CreatingN" xml:space="preserve">
+    <value>Creating {0} questions...</value>
+  </data>
+  <data name="PracticeOnly" xml:space="preserve">
+    <value>Practice only — the score is not saved</value>
+  </data>
+  <data name="QuestionN" xml:space="preserve">
+    <value>Question {0}</value>
+  </data>
+  <data name="CheckAnswers" xml:space="preserve">
+    <value>✔️ Check my answers</value>
+  </data>
+  <data name="Excellent" xml:space="preserve">
+    <value>Excellent! 🎉</value>
+  </data>
+  <data name="ReviewRed" xml:space="preserve">
+    <value>Review the answers highlighted in red</value>
+  </data>
+  <data name="AiNote" xml:space="preserve">
+    <value>⚠️ The assistant's output is generated automatically from the file text and may contain mistakes.</value>
+  </data>
+  <data name="TabQuizzes" xml:space="preserve">
+    <value>🧠 Quizzes ({0})</value>
+  </data>
+  <data name="NoQuizzes" xml:space="preserve">
+    <value>No quizzes for this course yet</value>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>✓ Submitted</value>
+  </data>
+  <data name="QuizMeta" xml:space="preserve">
+    <value>❓ {0} questions · ⏱️ {1} min · 📅 {2} → {3}</value>
+  </data>
+  <data name="StartsIn" xml:space="preserve">
+    <value>Starts in</value>
+  </data>
+  <data name="EndsIn" xml:space="preserve">
+    <value>Ends in</value>
+  </data>
+  <data name="HideReview" xml:space="preserve">
+    <value>▲ Hide review</value>
+  </data>
+  <data name="ReviewAnswers" xml:space="preserve">
+    <value>📋 Review answers</value>
+  </data>
+  <data name="StartQuiz" xml:space="preserve">
+    <value>▶ Start quiz</value>
+  </data>
+  <data name="WaitingRoom" xml:space="preserve">
+    <value>🚪 Waiting room</value>
+  </data>
+  <data name="Missed" xml:space="preserve">
+    <value>Missed</value>
+  </data>
+  <data name="ReviewMeta" xml:space="preserve">
+    <value>⏱️ Time spent: {0} · submitted {1}</value>
+  </data>
+  <data name="TimeSeconds" xml:space="preserve">
+    <value>{0}s</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="NotAnswered" xml:space="preserve">
+    <value>This question was not answered</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Active now</value>
+  </data>
+  <data name="StatusUpcoming" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="StatusEnded" xml:space="preserve">
+    <value>Ended</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Request cancelled.</value>
+  </data>
+  <data name="TimeoutMsg" xml:space="preserve">
+    <value>No reply within 60 seconds. The service may be busy — try again.</value>
+  </data>
+  <data name="RateLimited" xml:space="preserve">
+    <value>You have reached the AI request limit. Try again in {0} min.</value>
+  </data>
+  <data name="NotifyPrefix" xml:space="preserve">
+    <value>AI assistant: {0}</value>
+  </data>
+  <data name="SlowNotice" xml:space="preserve">
+    <value>⏳ The reply is taking longer than usual (over 30 seconds)...</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>🔄 Retry</value>
+  </data>
+  <data name="Thinking" xml:space="preserve">
+    <value>The assistant is thinking...</value>
+  </data>
+  <data name="AiErrNotConfigured" xml:space="preserve">
+    <value>The OpenRouter key has not been set up yet.</value>
+  </data>
+  <data name="AiErrNetwork" xml:space="preserve">
+    <value>Could not reach the AI service. Check your internet connection.</value>
+  </data>
+  <data name="AiErrInvalidKey" xml:space="preserve">
+    <value>The OpenRouter key is invalid.</value>
+  </data>
+  <data name="AiErrNoCredit" xml:space="preserve">
+    <value>The OpenRouter account does not have enough credit.</value>
+  </data>
+  <data name="AiErrProviderRateLimit" xml:space="preserve">
+    <value>Too many requests — try again shortly.</value>
+  </data>
+  <data name="AiErrBadRequest" xml:space="preserve">
+    <value>The service rejected the request (the file content may be too long).</value>
+  </data>
+  <data name="AiErrUnavailable" xml:space="preserve">
+    <value>The AI service is temporarily unavailable — try again shortly.</value>
+  </data>
+  <data name="AiErrHttp" xml:space="preserve">
+    <value>AI service error ({0}).</value>
+  </data>
+  <data name="AiErrEmptyReply" xml:space="preserve">
+    <value>The model returned an empty reply.</value>
+  </data>
+  <data name="AiErrUnexpectedReply" xml:space="preserve">
+    <value>Unexpected reply from the AI service.</value>
+  </data>
+  <data name="AiErrQuizUnreadable" xml:space="preserve">
+    <value>Could not read the questions the model generated. Try again.</value>
+  </data>
+  <data name="ListSep" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="LocalSummaryTitle" xml:space="preserve">
+    <value>📄 Summary: {0}</value>
+  </data>
+  <data name="LocalKeyPoints" xml:space="preserve">
+    <value>Key points:</value>
+  </data>
+  <data name="LocalKeywords" xml:space="preserve">
+    <value>🔑 Keywords: {0}</value>
+  </data>
+  <data name="LocalLength" xml:space="preserve">
+    <value>📏 Text length: {0} words</value>
+  </data>
+  <data name="LocalExplainGeneral" xml:space="preserve">
+    <value>💡 General explanation of the file:</value>
+  </data>
+  <data name="LocalExplainTopic" xml:space="preserve">
+    <value>💡 Explanation of "{0}":</value>
+  </data>
+  <data name="LocalFileSays" xml:space="preserve">
+    <value>What the file says:</value>
+  </data>
+  <data name="LocalSimpler" xml:space="preserve">
+    <value>In simpler terms: these passages carry the main idea. Try restating them in your own words, then link them to an everyday example to lock in your understanding.</value>
+  </data>
+  <data name="LocalNotFound" xml:space="preserve">
+    <value>I could not find a direct mention of "{0}" in this file.</value>
+  </data>
+  <data name="LocalTryAnother" xml:space="preserve">
+    <value>Try another keyword from the summary, or ask the course teacher.</value>
+  </data>
+  <data name="LocalFillBlank" xml:space="preserve">
+    <value>Complete: {0}</value>
+  </data>
+  <data name="LocalFileType" xml:space="preserve">
+    <value>What type of file is "{0}"?</value>
+  </data>
+  <data name="LocalWhichCourse" xml:space="preserve">
+    <value>Which course does this file belong to?</value>
+  </data>
+</root>

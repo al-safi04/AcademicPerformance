@@ -10,21 +10,40 @@ using Microsoft.Extensions.Configuration;
 
 namespace AcademicPerformance.Infrastructure.Services;
 
-/// <summary>Thrown with an Arabic, user-facing message when the AI provider call fails.</summary>
+/// <summary>Why an AI call failed; the UI turns it into a message in the user's language.</summary>
+public enum AIErrorKind
+{
+    NotConfigured, Timeout, Network, InvalidKey, NoCredit, ProviderRateLimit, BadRequest, Unavailable, HttpError,
+    EmptyReply, UnexpectedReply, QuizUnreadable, RateLimited
+}
+
+/// <summary>
+/// Thrown when the AI provider call fails. <see cref="Kind"/> (plus <see cref="StatusCode"/> for
+/// <see cref="AIErrorKind.HttpError"/>) is what the UI localizes; Message is an English text for logs.
+/// </summary>
 public class AIServiceException : Exception
 {
-    public bool IsTimeout { get; }
-    public AIServiceException(string message, Exception? inner = null, bool isTimeout = false) : base(message, inner) => IsTimeout = isTimeout;
+    public AIErrorKind Kind { get; }
+    public int? StatusCode { get; }
+    public bool IsTimeout => Kind == AIErrorKind.Timeout;
+    public AIServiceException(AIErrorKind kind, string message, Exception? inner = null, int? statusCode = null) : base(message, inner)
+    {
+        Kind = kind;
+        StatusCode = statusCode;
+    }
 }
 
 /// <summary>The user is over the AI request limit; nothing was sent to OpenRouter.</summary>
-public class AIRateLimitException(TimeSpan retryAfter) : AIServiceException("تم تجاوز حد طلبات المساعد الذكي.")
+public class AIRateLimitException(TimeSpan retryAfter) : AIServiceException(AIErrorKind.RateLimited, "AI request limit reached.")
 {
     public TimeSpan RetryAfter { get; } = retryAfter;
 }
 
 /// <summary>One previous message of a chat; Role is "user" or "assistant".</summary>
 public record ChatTurn(string Role, string Content);
+
+/// <summary>Language the assistant answers in (the UI language).</summary>
+public enum AILanguage { Arabic, English }
 
 /// <summary>
 /// Course-file assistant backed by OpenRouter. Configuration:
@@ -44,10 +63,24 @@ public class AIService
     /// <summary>Questions per request; larger quizzes are generated as parallel batches so each call stays short.</summary>
     private const int QuizBatchSize = 5;
 
-    private const string SystemPrompt =
+    private const string ArabicSystemPrompt =
         "أنت مساعد أكاديمي جامعي متخصص. اكتب دائماً بالعربية الفصحى بأسلوب أكاديمي واضح ومنظم، " +
         "واستخدم العناوين والقوائم المرقمة عند الحاجة. اعتمد على محتوى الملف المرفق، ولا تخترع معلومات غير موجودة فيه؛ " +
         "وإذا لم تجد المعلومة فصرّح بذلك.";
+
+    // Seed files are mostly Arabic, so the English prompt says explicitly to answer in English anyway.
+    private const string EnglishSystemPrompt =
+        "You are a specialised university academic assistant. Always write in clear, well-organised academic English, " +
+        "using headings and numbered lists where helpful. Rely on the attached file content and do not invent information " +
+        "that is not in it; if the information is missing, say so. The file may be written in another language — " +
+        "still write your whole answer in English.";
+
+    // Practice quizzes follow the document's language, whatever the UI language is.
+    private const string QuizSystemPrompt =
+        "أنت مساعد أكاديمي جامعي متخصص. اعتمد على محتوى الملف المرفق، ولا تخترع معلومات غير موجودة فيه. " +
+        "اكتب الأسئلة والخيارات بلغة محتوى الملف نفسها (Write the questions and options in the same language as the file content).";
+
+    private static string SystemPrompt(AILanguage lang) => lang == AILanguage.English ? EnglishSystemPrompt : ArabicSystemPrompt;
 
     private readonly HttpClient _http;
     private readonly IAiRateLimiter _limiter;
@@ -69,33 +102,57 @@ public class AIService
     public string ModelName => _model;
 
     // ── Summary ──
-    public Task<string> SummarizeAsync(string userKey, string fileContent, string fileName, CancellationToken ct = default)
+    public Task<string> SummarizeAsync(string userKey, string fileContent, string fileName, AILanguage language, CancellationToken ct = default)
     {
         EnsureWithinLimit(userKey);
-        return CompleteAsync(new[] { User(
-            $"اكتب ملخصاً أكاديمياً احترافياً للملف «{fileName}» بالبنية التالية تماماً:\n" +
-            "1. **مقدمة**: فقرة قصيرة (2–3 جمل) تعرّف بموضوع الملف وأهميته.\n" +
-            "2. **النقاط الرئيسية**: قائمة مرقمة من 5 إلى 8 نقاط، كل نقطة جملة أو جملتان.\n" +
-            "3. **تفاصيل مهمة**: أبرز التعريفات أو الأمثلة أو الأرقام الواردة في الملف.\n" +
-            "4. **خاتمة**: فقرة تربط الأفكار وتوضح ما يجب أن يتقنه الطالب.\n" +
-            "5. **المصطلحات المفتاحية**: سطر واحد بالمصطلحات مفصولة بفواصل.\n\n" + Wrap(fileContent)) }, 0.3, ct);
+        var prompt = language == AILanguage.English
+            ? $"Write a professional academic summary of the file \"{fileName}\" with exactly this structure:\n" +
+              "1. **Introduction**: a short paragraph (2–3 sentences) introducing the topic of the file and why it matters.\n" +
+              "2. **Key points**: a numbered list of 5 to 8 points, one or two sentences each.\n" +
+              "3. **Important details**: the main definitions, examples or figures in the file.\n" +
+              "4. **Conclusion**: a paragraph linking the ideas and stating what the student should master.\n" +
+              "5. **Key terms**: one line of terms separated by commas.\n\n"
+            : $"اكتب ملخصاً أكاديمياً احترافياً للملف «{fileName}» بالبنية التالية تماماً:\n" +
+              "1. **مقدمة**: فقرة قصيرة (2–3 جمل) تعرّف بموضوع الملف وأهميته.\n" +
+              "2. **النقاط الرئيسية**: قائمة مرقمة من 5 إلى 8 نقاط، كل نقطة جملة أو جملتان.\n" +
+              "3. **تفاصيل مهمة**: أبرز التعريفات أو الأمثلة أو الأرقام الواردة في الملف.\n" +
+              "4. **خاتمة**: فقرة تربط الأفكار وتوضح ما يجب أن يتقنه الطالب.\n" +
+              "5. **المصطلحات المفتاحية**: سطر واحد بالمصطلحات مفصولة بفواصل.\n\n";
+        return CompleteAsync(SystemPrompt(language), User(prompt + Wrap(fileContent)), 0.3, ct);
     }
 
     // ── Explanation ──
     /// <param name="topic">Optional concept to focus on; when empty the main ideas of the file are explained.</param>
-    public Task<string> ExplainAsync(string userKey, string fileContent, string fileName, string? topic = null, CancellationToken ct = default)
+    public Task<string> ExplainAsync(string userKey, string fileContent, string fileName, AILanguage language, string? topic = null,
+        CancellationToken ct = default)
     {
         EnsureWithinLimit(userKey);
-        var focus = string.IsNullOrWhiteSpace(topic)
-            ? $"اشرح المفاهيم الأساسية في الملف «{fileName}» شرحاً تفصيلياً"
-            : $"اشرح «{topic.Trim()}» كما يرد في الملف «{fileName}» شرحاً تفصيلياً";
-        return CompleteAsync(new[] { User(
-            $"{focus} لطالب جامعي، باتباع ما يلي:\n" +
-            "- ابدأ بتعريف مبسط لكل مفهوم.\n" +
-            "- وضّح كيف يعمل أو لماذا هو مهم، خطوة بخطوة.\n" +
-            "- أعطِ مثالاً تطبيقياً واقعياً لكل مفهوم.\n" +
-            "- اذكر خطأً شائعاً يقع فيه الطلاب وكيف يُتجنب.\n" +
-            "- اختم بثلاثة أسئلة قصيرة للمراجعة الذاتية.\n\n" + Wrap(fileContent)) }, 0.4, ct);
+        string prompt;
+        if (language == AILanguage.English)
+        {
+            var focus = string.IsNullOrWhiteSpace(topic)
+                ? $"Explain the core concepts of the file \"{fileName}\" in detail"
+                : $"Explain \"{topic.Trim()}\" as it appears in the file \"{fileName}\" in detail";
+            prompt = $"{focus} for a university student, as follows:\n" +
+                     "- Start with a simple definition of each concept.\n" +
+                     "- Show how it works or why it matters, step by step.\n" +
+                     "- Give a realistic, practical example for each concept.\n" +
+                     "- Mention a common mistake students make and how to avoid it.\n" +
+                     "- End with three short self-review questions.\n\n";
+        }
+        else
+        {
+            var focus = string.IsNullOrWhiteSpace(topic)
+                ? $"اشرح المفاهيم الأساسية في الملف «{fileName}» شرحاً تفصيلياً"
+                : $"اشرح «{topic.Trim()}» كما يرد في الملف «{fileName}» شرحاً تفصيلياً";
+            prompt = $"{focus} لطالب جامعي، باتباع ما يلي:\n" +
+                     "- ابدأ بتعريف مبسط لكل مفهوم.\n" +
+                     "- وضّح كيف يعمل أو لماذا هو مهم، خطوة بخطوة.\n" +
+                     "- أعطِ مثالاً تطبيقياً واقعياً لكل مفهوم.\n" +
+                     "- اذكر خطأً شائعاً يقع فيه الطلاب وكيف يُتجنب.\n" +
+                     "- اختم بثلاثة أسئلة قصيرة للمراجعة الذاتية.\n\n";
+        }
+        return CompleteAsync(SystemPrompt(language), User(prompt + Wrap(fileContent)), 0.4, ct);
     }
 
     // ── Quiz ──
@@ -125,10 +182,11 @@ public class AIService
                 $"أنشئ {n} سؤال اختيار من متعدد من محتوى الملف «{fileName}». مستوى الصعوبة: {level}{focus}\n" +
                 "القواعد: لكل سؤال أربعة خيارات مختلفة وإجابة صحيحة واحدة فقط؛ لا تكرر الأسئلة؛ اجعل الخيارات الخاطئة معقولة؛ " +
                 "لا تستخدم «جميع ما سبق» أو «لا شيء مما سبق».\n" +
+                "اكتب نص الأسئلة والخيارات بلغة محتوى الملف نفسها، حتى لو كانت هذه التعليمات بلغة أخرى.\n" +
                 "أعد JSON فقط دون أي نص قبله أو بعده، بالصيغة التالية تماماً:\n" +
-                "{\"questions\":[{\"text\":\"نص السؤال\",\"options\":[\"خيار 1\",\"خيار 2\",\"خيار 3\",\"خيار 4\"],\"correctIndex\":0}]}\n\n" +
+                "{\"questions\":[{\"text\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0}]}\n\n" +
                 Wrap(slices[b]);
-            return CompleteAsync(new[] { User(prompt) }, 0.5, ct);
+            return CompleteAsync(QuizSystemPrompt, User(prompt), 0.5, ct);
         }).ToList();
 
         var raws = await Task.WhenAll(tasks);
@@ -137,7 +195,7 @@ public class AIService
             .Take(questionCount)
             .Select((q, i) => { q.Order = i + 1; return q; })
             .ToList();
-        if (questions.Count == 0) throw new AIServiceException("تعذّر قراءة الأسئلة التي أنشأها النموذج. حاول مرة أخرى.");
+        if (questions.Count == 0) throw new AIServiceException(AIErrorKind.QuizUnreadable, "Could not parse the generated questions.");
         return questions;
     }
 
@@ -160,25 +218,39 @@ public class AIService
     /// Finds the passages of the file most related to the question and sends only those as context.
     /// When nothing in the file matches, the model is told so and answers generally while saying it is not from the file.
     /// </summary>
-    public Task<string> ChatAsync(string userKey, string userQuestion, string fileContent, string fileName,
+    public Task<string> ChatAsync(string userKey, string userQuestion, string fileContent, string fileName, AILanguage language,
         IReadOnlyList<ChatTurn>? conversationHistory = null, CancellationToken ct = default)
     {
         EnsureWithinLimit(userKey);
+        bool en = language == AILanguage.English;
         var (passages, relevant) = Retrieve(fileContent, userQuestion, ChatContextChunks);
-        var context = relevant
-            ? "مقاطع من الملف ذات صلة بالسؤال:\n" + string.Join("\n---\n", passages.Select((p, i) => $"[{i + 1}] {p}"))
-            : "لم يُعثر في الملف على مقاطع مرتبطة مباشرة بهذا السؤال.";
-        var instruction = relevant
-            ? "أجب اعتماداً على المقاطع أعلاه أولاً، واذكر رقم المقطع بين قوسين مربعين عند الاستشهاد. إن لم تكفِ المقاطع فوضّح ذلك."
-            : "إن كان السؤال عاماً أو خارج موضوع الملف فأجب إجابة عامة مختصرة ودقيقة، وابدأ إجابتك بعبارة: «هذا السؤال غير مغطّى في الملف، لكن بشكل عام:».";
-
-        var messages = new List<object>
+        var numbered = string.Join("\n---\n", passages.Select((p, i) => $"[{i + 1}] {p}"));
+        string context, instruction, system, question;
+        if (en)
         {
-            new { role = "system", content = $"{SystemPrompt}\nأنت الآن في محادثة مع طالب حول الملف «{fileName}». اجعل إجاباتك مركّزة ولا تتجاوز 250 كلمة ما لم يُطلب غير ذلك." }
-        };
+            context = relevant ? "Passages from the file related to the question:\n" + numbered
+                               : "No passages in the file relate directly to this question.";
+            instruction = relevant
+                ? "Answer from the passages above first, citing the passage number in square brackets. If the passages are not enough, say so."
+                : "If the question is general or outside the topic of the file, give a short, accurate general answer and start it with: \"This question is not covered in the file, but in general:\".";
+            system = $"{EnglishSystemPrompt}\nYou are now chatting with a student about the file \"{fileName}\". Keep answers focused and under 250 words unless asked otherwise.";
+            question = $"Student's question: {userQuestion.Trim()}";
+        }
+        else
+        {
+            context = relevant ? "مقاطع من الملف ذات صلة بالسؤال:\n" + numbered
+                               : "لم يُعثر في الملف على مقاطع مرتبطة مباشرة بهذا السؤال.";
+            instruction = relevant
+                ? "أجب اعتماداً على المقاطع أعلاه أولاً، واذكر رقم المقطع بين قوسين مربعين عند الاستشهاد. إن لم تكفِ المقاطع فوضّح ذلك."
+                : "إن كان السؤال عاماً أو خارج موضوع الملف فأجب إجابة عامة مختصرة ودقيقة، وابدأ إجابتك بعبارة: «هذا السؤال غير مغطّى في الملف، لكن بشكل عام:».";
+            system = $"{ArabicSystemPrompt}\nأنت الآن في محادثة مع طالب حول الملف «{fileName}». اجعل إجاباتك مركّزة ولا تتجاوز 250 كلمة ما لم يُطلب غير ذلك.";
+            question = $"سؤال الطالب: {userQuestion.Trim()}";
+        }
+
+        var messages = new List<object> { new { role = "system", content = system } };
         foreach (var turn in (conversationHistory ?? Array.Empty<ChatTurn>()).TakeLast(MaxHistoryTurns))
             messages.Add(new { role = turn.Role == "assistant" ? "assistant" : "user", content = turn.Content });
-        messages.Add(new { role = "user", content = $"{context}\n\n{instruction}\n\nسؤال الطالب: {userQuestion.Trim()}" });
+        messages.Add(new { role = "user", content = $"{context}\n\n{instruction}\n\n{question}" });
 
         return SendAsync(messages, 0.4, ct);
     }
@@ -267,16 +339,12 @@ public class AIService
         return $"--- محتوى الملف ---\n{text}\n--- نهاية المحتوى ---";
     }
 
-    private Task<string> CompleteAsync(IEnumerable<object> userMessages, double temperature, CancellationToken ct)
-    {
-        var messages = new List<object> { new { role = "system", content = SystemPrompt } };
-        messages.AddRange(userMessages);
-        return SendAsync(messages, temperature, ct);
-    }
+    private Task<string> CompleteAsync(string systemPrompt, object userMessage, double temperature, CancellationToken ct) =>
+        SendAsync(new List<object> { new { role = "system", content = systemPrompt }, userMessage }, temperature, ct);
 
     private async Task<string> SendAsync(List<object> messages, double temperature, CancellationToken ct)
     {
-        if (!IsConfigured) throw new AIServiceException("لم يتم إعداد مفتاح OpenRouter بعد.");
+        if (!IsConfigured) throw new AIServiceException(AIErrorKind.NotConfigured, "OpenRouter API key is not configured.");
 
         using var req = new HttpRequestMessage(HttpMethod.Post, _endpoint)
         {
@@ -290,37 +358,41 @@ public class AIService
         catch (OperationCanceledException e)
         {
             // Either the caller's token (UI limit) or HttpClient.Timeout fired.
-            throw new AIServiceException("انتهت مهلة انتظار رد المساعد الذكي.", e, isTimeout: true);
+            throw new AIServiceException(AIErrorKind.Timeout, "The AI request timed out.", e);
         }
-        catch (HttpRequestException e) { throw new AIServiceException("تعذّر الاتصال بخدمة الذكاء الاصطناعي. تحقق من الاتصال بالإنترنت.", e); }
+        catch (HttpRequestException e) { throw new AIServiceException(AIErrorKind.Network, "Could not reach the AI service.", e); }
 
         using (res)
         {
             string body;
             try { body = await res.Content.ReadAsStringAsync(ct); }
-            catch (OperationCanceledException e) { throw new AIServiceException("انتهت مهلة انتظار رد المساعد الذكي.", e, isTimeout: true); }
+            catch (OperationCanceledException e) { throw new AIServiceException(AIErrorKind.Timeout, "The AI request timed out.", e); }
 
             if (!res.IsSuccessStatusCode)
-                throw new AIServiceException(res.StatusCode switch
+            {
+                int status = (int)res.StatusCode;
+                var kind = res.StatusCode switch
                 {
-                    HttpStatusCode.Unauthorized => "مفتاح OpenRouter غير صالح.",
-                    HttpStatusCode.PaymentRequired => "رصيد حساب OpenRouter غير كافٍ.",
-                    HttpStatusCode.TooManyRequests => "تم تجاوز حد الطلبات، حاول بعد قليل.",
-                    HttpStatusCode.BadRequest => "رفضت الخدمة الطلب (قد يكون محتوى الملف طويلاً جداً).",
-                    _ when (int)res.StatusCode >= 500 => "خدمة الذكاء الاصطناعي غير متاحة مؤقتاً، حاول بعد قليل.",
-                    _ => $"خطأ من خدمة الذكاء الاصطناعي ({(int)res.StatusCode})."
-                });
+                    HttpStatusCode.Unauthorized => AIErrorKind.InvalidKey,
+                    HttpStatusCode.PaymentRequired => AIErrorKind.NoCredit,
+                    HttpStatusCode.TooManyRequests => AIErrorKind.ProviderRateLimit,
+                    HttpStatusCode.BadRequest => AIErrorKind.BadRequest,
+                    _ when status >= 500 => AIErrorKind.Unavailable,
+                    _ => AIErrorKind.HttpError
+                };
+                throw new AIServiceException(kind, $"AI service returned HTTP {status}.", statusCode: status);
+            }
 
             try
             {
                 using var doc = JsonDocument.Parse(body);
                 var text = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
-                if (string.IsNullOrWhiteSpace(text)) throw new AIServiceException("أعاد النموذج رداً فارغاً.");
+                if (string.IsNullOrWhiteSpace(text)) throw new AIServiceException(AIErrorKind.EmptyReply, "The model returned an empty reply.");
                 return text.Trim();
             }
             catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException)
             {
-                throw new AIServiceException("رد غير متوقع من خدمة الذكاء الاصطناعي.", e);
+                throw new AIServiceException(AIErrorKind.UnexpectedReply, "Unexpected reply from the AI service.", e);
             }
         }
     }
