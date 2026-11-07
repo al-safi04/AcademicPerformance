@@ -57,6 +57,19 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Security headers on every response. Placed after the exception handler so re-executed error pages get them too.
+// CSP is limited to frame-ancestors: the PDF viewer frames /files/{id} from this site, and a fuller policy
+// would risk breaking Blazor/MudBlazor scripts and styles.
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    headers["X-Frame-Options"] = "SAMEORIGIN";
+    headers["Content-Security-Policy"] = "frame-ancestors 'self'";
+    headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    await next();
+});
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 app.UseAntiforgery();
@@ -73,6 +86,8 @@ app.MapGet("/files/{id:int}", (int id, string? t, bool? download, FileAccessToke
         : Results.File(f.FileData, f.ContentType);
 });
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+    // frame-ancestors is already sent on every response by the security-headers middleware above;
+    // Blazor's own copy would duplicate the header on pages.
+    .AddInteractiveServerRenderMode(o => o.ContentSecurityFrameAncestorsPolicy = null);
 
 app.Run();
