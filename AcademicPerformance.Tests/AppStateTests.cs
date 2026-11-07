@@ -385,10 +385,115 @@ public class AppStateTests
         draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes - 5); // really started 25 minutes ago
         try
         {
-            var forged = new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id, StartedAt = DateTime.Now };
+            var forged = new QuizAttempt
+            {
+                QuizId = quiz.Id, StudentId = _student.Id, StartedAt = DateTime.Now,
+                Answers = new() { [0] = "A", [1] = "A", [2] = "A", [3] = "A" }
+            };
 
-            state.SubmitAttempt(forged).Should().BeFalse();
+            // Treated as late: finalized from the (empty) server draft, not the forged start time and answers.
+            state.SubmitAttempt(forged).Should().BeTrue();
+            forged.StartedAt.Should().Be(draft.StartedAt);
+            forged.Score.Should().Be(0);
         }
         finally { state.ClearDraft(quiz.Id, _student.Id); } // drafts are static; don't leak into other tests
+    }
+
+    // ── Late submission (S5) ──
+
+    private static readonly Dictionary<int, string> AllCorrect = new() { [0] = "A", [1] = "A", [2] = "A", [3] = "A" };
+
+    [Fact]
+    public void SubmitAttempt_OnTimeWithDraft_GradesTheSubmittedAnswersAsBefore()
+    {
+        var quiz = ActiveQuiz(id: 31);
+        var state = StudentReadyFor(quiz);
+        state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        try
+        {
+            state.SaveDraft(quiz.Id, _student.Id, new() { [0] = "A" }).Should().BeTrue();
+            var attempt = new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id, Answers = new(AllCorrect) };
+
+            state.SubmitAttempt(attempt).Should().BeTrue();
+            attempt.Score.Should().Be(4);   // the fresh answers, not the older draft
+        }
+        finally { state.ClearDraft(quiz.Id, _student.Id); }
+    }
+
+    [Fact]
+    public void SubmitAttempt_Late_IsGradedWithAnswersSavedBeforeTheDeadline()
+    {
+        var quiz = ActiveQuiz(id: 32);
+        var state = StudentReadyFor(quiz);
+        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        string? toast = null;
+        state.OnNotify += n => toast = n.Message;
+        try
+        {
+            state.SaveDraft(quiz.Id, _student.Id, new() { [0] = "A", [1] = "A", [2] = "B" }).Should().BeTrue(); // on time
+            draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromMinutes(1);
+            var late = new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id, Answers = new(AllCorrect) };
+
+            state.SubmitAttempt(late).Should().BeTrue();
+
+            late.Score.Should().Be(2);   // graded from the saved draft, not the 4/4 the late request carried
+            late.Answers.Should().HaveCount(3);
+            toast.Should().Contain("انتهى الوقت، وتم تسليم إجاباتك المحفوظة");
+            _attempts.Verify(r => r.Add(late), Times.Once);
+        }
+        finally { state.ClearDraft(quiz.Id, _student.Id); }
+    }
+
+    [Fact]
+    public void SaveDraft_AfterTheDeadline_IsRefused()
+    {
+        var quiz = ActiveQuiz(id: 33);
+        var state = StudentReadyFor(quiz);
+        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        try
+        {
+            state.SaveDraft(quiz.Id, _student.Id, new() { [0] = "B" }).Should().BeTrue();
+            draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromSeconds(1);
+
+            state.SaveDraft(quiz.Id, _student.Id, AllCorrect).Should().BeFalse();
+            draft.Answers.Should().BeEquivalentTo(new Dictionary<int, string> { [0] = "B" });
+        }
+        finally { state.ClearDraft(quiz.Id, _student.Id); }
+    }
+
+    [Fact]
+    public void SubmitAttempt_LateWithNoAutoSaves_IsFinalizedWithZero()
+    {
+        var quiz = ActiveQuiz(id: 34);
+        var state = StudentReadyFor(quiz);
+        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromMinutes(1);
+        try
+        {
+            var late = new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id, Answers = new(AllCorrect) };
+
+            state.SubmitAttempt(late).Should().BeTrue();
+            late.Score.Should().Be(0);
+            late.Answers.Should().BeEmpty();
+        }
+        finally { state.ClearDraft(quiz.Id, _student.Id); }
+    }
+
+    [Fact]
+    public void SubmitAttempt_LateMessage_FollowsTheUiLanguage()
+    {
+        var quiz = ActiveQuiz(id: 35);
+        var state = StudentReadyFor(quiz);
+        state.ToggleLanguage();
+        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromMinutes(1);
+        string? toast = null;
+        state.OnNotify += n => toast = n.Message;
+        try
+        {
+            state.SubmitAttempt(new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id }).Should().BeTrue();
+            toast.Should().Contain("your saved answers were submitted");
+        }
+        finally { state.ClearDraft(quiz.Id, _student.Id); }
     }
 }

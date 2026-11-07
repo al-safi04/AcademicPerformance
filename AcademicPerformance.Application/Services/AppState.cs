@@ -441,7 +441,15 @@ public class AppState
     /// <summary>Extra time after an attempt's own duration (start + DurationMinutes) for a late auto-submit to arrive.</summary>
     public static readonly TimeSpan AttemptGrace = TimeSpan.FromSeconds(30);
 
-    /// <summary>Validates and stores the current student's attempt. The score is recomputed on the server.</summary>
+    /// <summary>Last moment an attempt's answers are accepted: its own duration or the quiz window, whichever ends first, plus grace.</summary>
+    public static DateTime AttemptDeadline(Quiz quiz, DateTime startedAt) =>
+        new[] { startedAt.AddMinutes(quiz.DurationMinutes) + AttemptGrace, quiz.EndDate + SubmitGrace }.Min();
+
+    /// <summary>
+    /// Validates and stores the current student's attempt. The score is recomputed on the server.
+    /// A submission after the deadline is not refused when the server holds a draft: the attempt is finalized with
+    /// the draft's answers, which can only have been saved before the deadline (see <see cref="SaveDraft"/>).
+    /// </summary>
     public bool SubmitAttempt(QuizAttempt a)
     {
         ArgumentNullException.ThrowIfNull(a);
@@ -450,13 +458,21 @@ public class AppState
         if (quiz == null) return Fail("الاختبار غير موجود");
         if (!IsEnrolled(a.StudentId, quiz.CourseId)) return Fail("لست مسجّلاً في هذه المادة");
         var now = DateTime.Now;
-        if (now < quiz.StartDate || now > quiz.EndDate + SubmitGrace) return Fail("انتهت فترة الاختبار");
+        if (now < quiz.StartDate) return Fail("انتهت فترة الاختبار");
         if (HasAttempted(a.QuizId, a.StudentId)) return Fail("تم تسليم هذا الاختبار مسبقاً");
 
         // The server-side draft holds the real start time, so a caller can't claim a later start to gain time.
-        if (_drafts.TryGetValue((a.QuizId, a.StudentId), out var draft)) a.StartedAt = draft.StartedAt;
+        bool hasDraft = _drafts.TryGetValue((a.QuizId, a.StudentId), out var draft);
+        if (hasDraft) a.StartedAt = draft!.StartedAt;
         else if (a.StartedAt > now || a.StartedAt < quiz.StartDate.AddMinutes(-1)) a.StartedAt = now;
-        if (now > a.StartedAt.AddMinutes(quiz.DurationMinutes) + AttemptGrace) return Fail("انتهى وقت محاولتك — لم يُقبل التسليم");
+
+        bool late = now > AttemptDeadline(quiz, a.StartedAt);
+        if (late)
+        {
+            // Without a server draft there is no trustworthy start time or answer set to grade.
+            if (!hasDraft) return Fail(now > quiz.EndDate + SubmitGrace ? "انتهت فترة الاختبار" : "انتهى وقت محاولتك — لم يُقبل التسليم");
+            a.Answers = new(draft!.Answers);   // ignore whatever the late request carries
+        }
 
         a.Answers ??= new();
         a.TotalQuestions = quiz.Questions.Count;
@@ -464,7 +480,10 @@ public class AppState
         a.SubmittedAt = now;
 
         if (!TrySave(() => _attempts.Add(a), "تعذّر حفظ إجاباتك — لم يتم التسليم، حاول مرة أخرى")) return false;
-        Notify($"تم تسليم الاختبار ✓ نتيجتك: {a.Score}/{a.TotalQuestions}");
+        Notify(late
+            ? T($"انتهى الوقت، وتم تسليم إجاباتك المحفوظة ✓ نتيجتك: {a.Score}/{a.TotalQuestions}",
+                $"Time is up — your saved answers were submitted ✓ Score: {a.Score}/{a.TotalQuestions}")
+            : $"تم تسليم الاختبار ✓ نتيجتك: {a.Score}/{a.TotalQuestions}");
         Notify_State();
         return true;
     }
@@ -556,9 +575,14 @@ public class AppState
             QuizId = quizId, StudentId = sid, TotalQuestions = totalQuestions, StartedAt = DateTime.Now
         });
 
-    public void SaveDraft(int quizId, int sid, Dictionary<int, string> answers)
+    /// <summary>Stores the latest answers. Refused (false) after the attempt's deadline, so a late submit only grades on-time answers.</summary>
+    public bool SaveDraft(int quizId, int sid, Dictionary<int, string> answers)
     {
-        if (answers != null && _drafts.TryGetValue((quizId, sid), out var d)) d.Answers = new(answers);
+        if (answers == null || !_drafts.TryGetValue((quizId, sid), out var d)) return false;
+        var quiz = GetQuiz(quizId);
+        if (quiz == null || DateTime.Now > AttemptDeadline(quiz, d.StartedAt)) return false;
+        d.Answers = new(answers);
+        return true;
     }
 
     public void ClearDraft(int quizId, int sid) => _drafts.TryRemove((quizId, sid), out _);
