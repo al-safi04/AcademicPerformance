@@ -1,4 +1,5 @@
 ﻿using AcademicPerformance.Domain.Entities;
+using System.IO.Compression;
 using AcademicPerformance.Domain.Enums;
 using AcademicPerformance.Domain.Interfaces;
 using AcademicPerformance.Application.DTOs;
@@ -246,26 +247,66 @@ public class AppState
         [".docx"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     };
 
-    /// <summary>Returns an Arabic error message, or null when the file can be uploaded.</summary>
-    public static string? ValidateUpload(string fileName, long size)
+    /// <summary>Checks name, type and size before the file is read. Returns a localized error, or null when it may be uploaded.</summary>
+    public string? ValidateUpload(string fileName, long size)
     {
-        if (string.IsNullOrWhiteSpace(fileName)) return "اسم الملف مفقود.";
-        if (fileName.Length > MaxNameLength) return "اسم الملف طويل جداً.";
+        if (string.IsNullOrWhiteSpace(fileName)) return T("اسم الملف مفقود.", "File name is missing.");
+        if (fileName.Length > MaxNameLength) return T("اسم الملف طويل جداً.", "File name is too long.");
         if (!AllowedUploadTypes.ContainsKey(Path.GetExtension(fileName).ToLowerInvariant()))
-            return $"«{fileName}»: نوع غير مسموح. الأنواع المسموحة: PDF و PPTX و DOCX.";
-        if (size > MaxUploadBytes) return $"«{fileName}»: الحجم يتجاوز 10 ميجابايت.";
-        if (size <= 0) return $"«{fileName}»: الملف فارغ.";
+            return T($"«{fileName}»: نوع غير مسموح. الأنواع المسموحة: PDF و PPTX و DOCX.",
+                     $"\"{fileName}\": file type not allowed. Allowed types: PDF, PPTX, DOCX.");
+        if (size <= 0) return T($"«{fileName}»: الملف فارغ.", $"\"{fileName}\": the file is empty.");
+        var maxMb = MaxUploadBytes / (1024 * 1024);
+        if (size > MaxUploadBytes) return T($"«{fileName}»: الحجم يتجاوز {maxMb} ميجابايت.", $"\"{fileName}\": larger than {maxMb} MB.");
         return null;
+    }
+
+    /// <summary>Full check of the uploaded bytes: the rules above plus a content check, so a renamed file is rejected.</summary>
+    public string? ValidateUpload(string fileName, byte[] data) =>
+        ValidateUpload(fileName, data.LongLength) ?? (ContentMatchesExtension(fileName, data) ? null
+            : T($"«{fileName}»: محتوى الملف لا يطابق امتداده — ليس ملف {Path.GetExtension(fileName).TrimStart('.').ToUpperInvariant()} صالحاً.",
+                $"\"{fileName}\": the content does not match the extension — not a valid {Path.GetExtension(fileName).TrimStart('.').ToUpperInvariant()} file."));
+
+    /// <summary>
+    /// The extension is only a claim: a PDF must start with "%PDF-", and a DOCX/PPTX must be a ZIP holding
+    /// [Content_Types].xml plus its word/ or ppt/ folder.
+    /// </summary>
+    private static bool ContentMatchesExtension(string fileName, byte[] data)
+    {
+        var ext = Path.GetExtension(fileName).ToLowerInvariant();
+        if (ext == ".pdf") return data.AsSpan().StartsWith("%PDF-"u8);
+
+        var folder = ext switch { ".docx" => "word/", ".pptx" => "ppt/", _ => null };
+        if (folder == null) return false;
+        try
+        {
+            using var zip = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
+            return zip.GetEntry("[Content_Types].xml") != null
+                && zip.Entries.Any(e => e.FullName.StartsWith(folder, StringComparison.Ordinal));
+        }
+        catch (Exception e) when (e is InvalidDataException or NotSupportedException or ArgumentException or IOException)
+        {
+            return false; // not a readable ZIP
+        }
     }
 
     /// <summary>Stores an uploaded file and its extracted text (for the viewer and the AI assistant).</summary>
     public bool AddFile(int courseId, string name, string desc, int uploadedBy, byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        var error = ValidateUpload(name, data.LongLength);
+        var error = ValidateUpload(name, data);
         if (error != null) return Fail(error);
         if (!CanManageCourse(courseId)) return Fail("لا تملك صلاحية الرفع في هذه المادة");
         if ((desc ?? "").Length > 1000) return Fail("الوصف لا يتجاوز 1000 حرف");
+
+        // A file can pass the content check and still be damaged inside; reject it instead of crashing the circuit.
+        string content;
+        try { content = _extractor.Extract(name, data); }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Text extraction failed for upload {FileName}", name);
+            return Fail(T($"«{name}»: تعذّرت قراءة محتوى الملف، قد يكون تالفاً.", $"\"{name}\": could not read the file's content; it may be corrupt."));
+        }
 
         var ext = Path.GetExtension(name).ToLowerInvariant();
         var f = new CourseFile
@@ -274,7 +315,7 @@ public class AppState
             Name = name.Trim(),
             Description = (desc ?? "").Trim(),
             Type = DetectFileType(name),
-            Content = _extractor.Extract(name, data),
+            Content = content,
             FileData = data,
             ContentType = AllowedUploadTypes[ext],
             FileSize = data.LongLength,

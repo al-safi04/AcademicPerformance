@@ -528,8 +528,12 @@ else
                     if ((DateTime.Now - lastRender).TotalMilliseconds > 150) { lastRender = DateTime.Now; StateHasChanged(); }
                 }
                 p.Progress = 100;
-                if (AppState.AddFile(course.Id, p.File.Name, fileDesc, AppState.CurrentUser.Id, buffer.ToArray())) p.Done = true;
-                else p.Error = "تعذّر حفظ الملف";
+                var data = buffer.ToArray();
+                // AddFile re-checks everything; validating here first lets the row show the exact reason.
+                p.Error = AppState.ValidateUpload(p.File.Name, data);
+                if (p.Error != null) AppState.Notify(p.Error, "error");
+                else if (AppState.AddFile(course.Id, p.File.Name, fileDesc, AppState.CurrentUser.Id, data)) p.Done = true;
+                else p.Error = AppState.T("تعذّر حفظ الملف", "Could not save the file");
             }
             catch (IOException ex)
             {
