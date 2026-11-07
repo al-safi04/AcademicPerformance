@@ -97,6 +97,12 @@ public interface ISectionRepository
     void EnrollStudent(int studentId, int sectionId);
 }
 
+public interface IAiRateLimiter
+{
+    /// <summary>Counts one AI request for the user. False (with the wait time) when the user is over the limit.</summary>
+    bool TryAcquire(string userKey, out TimeSpan retryAfter);
+}
+
 public interface IDocumentTextExtractor
 {
     /// <summary>Plain text of a .docx / .pptx file (paragraphs separated by blank lines), or "" when not supported.</summary>

@@ -35,6 +35,10 @@ builder.Services.AddSingleton<IDocumentTextExtractor, DocumentTextExtractor>();
 builder.Services.AddSingleton<LoginThrottle>();
 
 // ── AI assistant (OpenRouter) and file delivery ──
+// AI requests per user, shared by all of that user's tabs (cost control).
+var aiLimit = builder.Configuration.GetSection("AiRateLimit");
+builder.Services.AddSingleton<IAiRateLimiter>(new AiRateLimiter(
+    aiLimit.GetValue("MaxRequests", 20), TimeSpan.FromMinutes(aiLimit.GetValue("WindowMinutes", 10.0))));
 builder.Services.AddHttpClient<AIService>(c => c.Timeout = TimeSpan.FromSeconds(60));
 builder.Services.AddSingleton<FileAccessTokens>();
 

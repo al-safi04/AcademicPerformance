@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using AcademicPerformance.Domain.Entities;
+using AcademicPerformance.Domain.Interfaces;
 using Microsoft.Extensions.Configuration;
 
 namespace AcademicPerformance.Infrastructure.Services;
@@ -16,6 +17,12 @@ public class AIServiceException : Exception
     public AIServiceException(string message, Exception? inner = null, bool isTimeout = false) : base(message, inner) => IsTimeout = isTimeout;
 }
 
+/// <summary>The user is over the AI request limit; nothing was sent to OpenRouter.</summary>
+public class AIRateLimitException(TimeSpan retryAfter) : AIServiceException("تم تجاوز حد طلبات المساعد الذكي.")
+{
+    public TimeSpan RetryAfter { get; } = retryAfter;
+}
+
 /// <summary>One previous message of a chat; Role is "user" or "assistant".</summary>
 public record ChatTurn(string Role, string Content);
 
@@ -23,7 +30,9 @@ public record ChatTurn(string Role, string Content);
 /// Course-file assistant backed by OpenRouter. Configuration:
 /// OpenRouter:ApiKey (keep in user secrets / environment, never in appsettings.json),
 /// OpenRouter:Model (default deepseek/deepseek-chat), OpenRouter:BaseUrl (default https://openrouter.ai/api/v1).
-/// Every method accepts a CancellationToken so the UI can enforce its own time limit.
+/// Every method accepts a CancellationToken so the UI can enforce its own time limit, and a userKey that is
+/// checked against <see cref="IAiRateLimiter"/> before anything is sent (one user action = one request,
+/// even when a quiz is generated as several batches).
 /// </summary>
 public class AIService
 {
@@ -41,13 +50,15 @@ public class AIService
         "وإذا لم تجد المعلومة فصرّح بذلك.";
 
     private readonly HttpClient _http;
+    private readonly IAiRateLimiter _limiter;
     private readonly string _apiKey;
     private readonly string _model;
     private readonly string _endpoint;
 
-    public AIService(IConfiguration config, HttpClient http)
+    public AIService(IConfiguration config, HttpClient http, IAiRateLimiter limiter)
     {
         _http = http;
+        _limiter = limiter;
         _apiKey = config["OpenRouter:ApiKey"] ?? "";
         _model = string.IsNullOrWhiteSpace(config["OpenRouter:Model"]) ? "deepseek/deepseek-chat" : config["OpenRouter:Model"]!;
         var baseUrl = string.IsNullOrWhiteSpace(config["OpenRouter:BaseUrl"]) ? "https://openrouter.ai/api/v1" : config["OpenRouter:BaseUrl"]!;
@@ -58,19 +69,23 @@ public class AIService
     public string ModelName => _model;
 
     // ── Summary ──
-    public Task<string> SummarizeAsync(string fileContent, string fileName, CancellationToken ct = default) =>
-        CompleteAsync(new[] { User(
+    public Task<string> SummarizeAsync(string userKey, string fileContent, string fileName, CancellationToken ct = default)
+    {
+        EnsureWithinLimit(userKey);
+        return CompleteAsync(new[] { User(
             $"اكتب ملخصاً أكاديمياً احترافياً للملف «{fileName}» بالبنية التالية تماماً:\n" +
             "1. **مقدمة**: فقرة قصيرة (2–3 جمل) تعرّف بموضوع الملف وأهميته.\n" +
             "2. **النقاط الرئيسية**: قائمة مرقمة من 5 إلى 8 نقاط، كل نقطة جملة أو جملتان.\n" +
             "3. **تفاصيل مهمة**: أبرز التعريفات أو الأمثلة أو الأرقام الواردة في الملف.\n" +
             "4. **خاتمة**: فقرة تربط الأفكار وتوضح ما يجب أن يتقنه الطالب.\n" +
             "5. **المصطلحات المفتاحية**: سطر واحد بالمصطلحات مفصولة بفواصل.\n\n" + Wrap(fileContent)) }, 0.3, ct);
+    }
 
     // ── Explanation ──
     /// <param name="topic">Optional concept to focus on; when empty the main ideas of the file are explained.</param>
-    public Task<string> ExplainAsync(string fileContent, string fileName, string? topic = null, CancellationToken ct = default)
+    public Task<string> ExplainAsync(string userKey, string fileContent, string fileName, string? topic = null, CancellationToken ct = default)
     {
+        EnsureWithinLimit(userKey);
         var focus = string.IsNullOrWhiteSpace(topic)
             ? $"اشرح المفاهيم الأساسية في الملف «{fileName}» شرحاً تفصيلياً"
             : $"اشرح «{topic.Trim()}» كما يرد في الملف «{fileName}» شرحاً تفصيلياً";
@@ -85,9 +100,10 @@ public class AIService
 
     // ── Quiz ──
     /// <param name="difficulty">One of <see cref="Difficulties"/>: سهل / متوسط / صعب / مختلط.</param>
-    public async Task<List<QuizQuestion>> GenerateQuizAsync(string fileContent, string fileName, int questionCount,
+    public async Task<List<QuizQuestion>> GenerateQuizAsync(string userKey, string fileContent, string fileName, int questionCount,
         string difficulty = "متوسط", CancellationToken ct = default)
     {
+        EnsureWithinLimit(userKey);
         questionCount = Math.Clamp(questionCount, 1, 20);
         if (!Difficulties.Contains(difficulty)) difficulty = "متوسط";
         var level = difficulty switch
@@ -144,9 +160,10 @@ public class AIService
     /// Finds the passages of the file most related to the question and sends only those as context.
     /// When nothing in the file matches, the model is told so and answers generally while saying it is not from the file.
     /// </summary>
-    public Task<string> ChatAsync(string userQuestion, string fileContent, string fileName,
+    public Task<string> ChatAsync(string userKey, string userQuestion, string fileContent, string fileName,
         IReadOnlyList<ChatTurn>? conversationHistory = null, CancellationToken ct = default)
     {
+        EnsureWithinLimit(userKey);
         var (passages, relevant) = Retrieve(fileContent, userQuestion, ChatContextChunks);
         var context = relevant
             ? "مقاطع من الملف ذات صلة بالسؤال:\n" + string.Join("\n---\n", passages.Select((p, i) => $"[{i + 1}] {p}"))
@@ -235,6 +252,11 @@ public class AIService
     }
 
     // ── Plumbing ──
+
+    private void EnsureWithinLimit(string userKey)
+    {
+        if (!_limiter.TryAcquire(userKey, out var retryAfter)) throw new AIRateLimitException(retryAfter);
+    }
 
     private static object User(string content) => new { role = "user", content };
 

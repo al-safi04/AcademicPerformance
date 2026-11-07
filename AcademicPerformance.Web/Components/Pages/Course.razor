@@ -543,6 +543,7 @@ else
         {
             if (selectedFile != file) return;
             aiError = aiCancelledByUser ? "تم إلغاء الطلب."
+                : ex is AIRateLimitException limit ? RateLimitMessage(limit.RetryAfter)
                 : ex.IsTimeout ? "لم يصل الرد خلال 60 ثانية. قد تكون الخدمة مزدحمة — أعد المحاولة." : ex.Message;
             retryAction = retry;
             if (!aiCancelledByUser) AppState.Notify($"المساعد الذكي: {aiError}", "error");
@@ -553,6 +554,16 @@ else
             aiSlow = false;
             aiCts = null;
         }
+    }
+
+    // AI calls are rate-limited per user id inside AIService.
+    private string UserKey => AppState.CurrentUser?.Id.ToString() ?? "";
+
+    private string RateLimitMessage(TimeSpan wait)
+    {
+        var minutes = Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes));
+        return AppState.T($"وصلت إلى الحد الأقصى لطلبات المساعد الذكي. حاول مرة أخرى بعد {minutes} دقيقة.",
+                          $"You have reached the AI request limit. Try again in {minutes} min.");
     }
 
     private async Task ShowSlowNoticeAsync(CancellationToken requestToken)
@@ -610,12 +621,12 @@ else
     };
 
     private Task GenerateSummary() => RunAI(
-        ct => AI.SummarizeAsync(FileText(), selectedFile!.Name, ct), LocalSummary, r => aiOutput = r, GenerateSummary);
+        ct => AI.SummarizeAsync(UserKey, FileText(), selectedFile!.Name, ct), LocalSummary, r => aiOutput = r, GenerateSummary);
 
     private Task GenerateExplanation()
     {
         var topic = explainTopic;
-        return RunAI(ct => AI.ExplainAsync(FileText(), selectedFile!.Name, topic, ct), () => LocalExplanation(topic),
+        return RunAI(ct => AI.ExplainAsync(UserKey, FileText(), selectedFile!.Name, topic, ct), () => LocalExplanation(topic),
             r => aiOutput = r, GenerateExplanation);
     }
 
@@ -623,7 +634,7 @@ else
     {
         var (difficulty, count) = (practiceDifficulty, practiceCount);
         return RunAI(
-            async ct => (await AI.GenerateQuizAsync(FileText(), selectedFile!.Name, count, difficulty, ct))
+            async ct => (await AI.GenerateQuizAsync(UserKey, FileText(), selectedFile!.Name, count, difficulty, ct))
                 .Select(q => new PracticeQuestion { Text = q.Text, Options = q.Options, CorrectAnswer = q.CorrectAnswer }).ToList(),
             LocalPractice,
             r => { practice = r; practiceAnswers.Clear(); practiceChecked = false; },
@@ -644,7 +655,7 @@ else
     {
         var history = chat.Take(chat.Count - 1)   // everything before the current question
             .Select(m => new ChatTurn(m.FromUser ? "user" : "assistant", m.Text)).ToList();
-        return RunAI(ct => AI.ChatAsync(question, FileText(), selectedFile!.Name, history, ct),
+        return RunAI(ct => AI.ChatAsync(UserKey, question, FileText(), selectedFile!.Name, history, ct),
             () => LocalExplanation(question), r => chat.Add(new ChatMessage(false, r)), () => AskChat(question));
     }
 
