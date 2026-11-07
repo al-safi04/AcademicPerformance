@@ -178,14 +178,14 @@ else
                                 <div class="row mb">
                                     <span class="q-num" style="margin:0">@L["QuestionN", qi + 1]</span>
                                     <span class="spacer"></span>
-                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["DeleteQuestion"]" @onclick="() => newQuiz.Questions.RemoveAt(qi)">🗑</button>
+                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["DeleteQuestion"]" @onclick="() => RemoveQuestion(qi)">🗑</button>
                                 </div>
                                 <input class="inp mb" @bind="qq.Text" placeholder="@L["QuestionText"]" dir="auto" />
                                 @for (int j = 0; j < qq.Options.Count; j++)
                                 {
                                     var oj = j;
                                     <div class="qb-opt">
-                                        <input type="radio" name="correct-@qi" checked="@(correctIdx.GetValueOrDefault(qi) == oj)" @onchange="() => correctIdx[qi] = oj" title="@L["CorrectAnswer"]" />
+                                        <input type="radio" name="correct-@qi" checked="@(correctIdx.TryGetValue(qi, out var picked) && picked == oj)" @onchange="() => correctIdx[qi] = oj" title="@L["CorrectAnswer"]" />
                                         <input class="inp" value="@qq.Options[oj]" @onchange="e => qq.Options[oj] = e.Value?.ToString() ?? string.Empty" placeholder="@L["OptionN", oj + 1]" dir="auto" />
                                     </div>
                                 }
@@ -599,6 +599,13 @@ else
 
     private void AddQuestion() =>
         newQuiz.Questions.Add(new QuizQuestion { Options = new() { "", "", "", "" } });
+
+    /// <summary>Choices are keyed by question index, so later questions shift down with their choice.</summary>
+    private void RemoveQuestion(int qi)
+    {
+        newQuiz.Questions.RemoveAt(qi);
+        correctIdx = correctIdx.Where(kv => kv.Key != qi).ToDictionary(kv => kv.Key > qi ? kv.Key - 1 : kv.Key, kv => kv.Value);
+    }
 
     private void SaveQuiz()
     {
