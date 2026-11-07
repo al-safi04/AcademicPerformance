@@ -25,6 +25,7 @@ public class AppStateTests
     private readonly AppUser _admin = new() { Id = 1, Name = "مدير", Username = "admin", Password = "HASH", Role = UserRole.Admin };
     private readonly AppUser _teacher = new() { Id = 2, Name = "معلم", Username = "teacher", Password = "HASH", Role = UserRole.Teacher };
     private readonly AppUser _student = new() { Id = 3, Name = "طالب", Username = "student", Password = "HASH", Role = UserRole.Student };
+    private readonly AppUser _student2 = new() { Id = 4, Name = "طالب ٢", Username = "student2", Password = "HASH", Role = UserRole.Student };
 
     // Backing "tables" so writes are visible to later reads (AppState drops its caches after every change).
     private readonly List<CourseModel> _courseTable = new();
@@ -36,6 +37,7 @@ public class AppStateTests
         _users.Setup(r => r.GetAll()).Returns(() => new List<AppUser> { _admin, _teacher, _student });
         _users.Setup(r => r.GetByUsername("admin")).Returns(_admin);
         _users.Setup(r => r.GetByUsername("student")).Returns(_student);
+        _users.Setup(r => r.GetByUsername("student2")).Returns(_student2);
         _courses.Setup(r => r.GetAll()).Returns(() => _courseTable.ToList());
         _courses.Setup(r => r.Add(It.IsAny<CourseModel>())).Callback<CourseModel>(c => _courseTable.Add(c));
         _enrollments.Setup(r => r.GetAll()).Returns(() => _enrollmentTable.ToList());
@@ -381,7 +383,7 @@ public class AppStateTests
     {
         var quiz = ActiveQuiz(id: 23);
         var state = StudentReadyFor(quiz);
-        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        var draft = state.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
         draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes - 5); // really started 25 minutes ago
         try
         {
@@ -396,7 +398,7 @@ public class AppStateTests
             forged.StartedAt.Should().Be(draft.StartedAt);
             forged.Score.Should().Be(0);
         }
-        finally { state.ClearDraft(quiz.Id, _student.Id); } // drafts are static; don't leak into other tests
+        finally { state.ClearDraft(quiz.Id); } // drafts are static; don't leak into other tests
     }
 
     // ── Late submission (S5) ──
@@ -408,16 +410,16 @@ public class AppStateTests
     {
         var quiz = ActiveQuiz(id: 31);
         var state = StudentReadyFor(quiz);
-        state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        state.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
         try
         {
-            state.SaveDraft(quiz.Id, _student.Id, new() { [0] = "A" }).Should().BeTrue();
+            state.SaveDraft(quiz.Id, new() { [0] = "A" }).Should().BeTrue();
             var attempt = new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id, Answers = new(AllCorrect) };
 
             state.SubmitAttempt(attempt).Should().BeTrue();
             attempt.Score.Should().Be(4);   // the fresh answers, not the older draft
         }
-        finally { state.ClearDraft(quiz.Id, _student.Id); }
+        finally { state.ClearDraft(quiz.Id); }
     }
 
     [Fact]
@@ -425,12 +427,12 @@ public class AppStateTests
     {
         var quiz = ActiveQuiz(id: 32);
         var state = StudentReadyFor(quiz);
-        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        var draft = state.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
         string? toast = null;
         state.OnNotify += n => toast = n.Message;
         try
         {
-            state.SaveDraft(quiz.Id, _student.Id, new() { [0] = "A", [1] = "A", [2] = "B" }).Should().BeTrue(); // on time
+            state.SaveDraft(quiz.Id, new() { [0] = "A", [1] = "A", [2] = "B" }).Should().BeTrue(); // on time
             draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromMinutes(1);
             var late = new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id, Answers = new(AllCorrect) };
 
@@ -441,7 +443,7 @@ public class AppStateTests
             toast.Should().Contain("انتهى الوقت، وتم تسليم إجاباتك المحفوظة");
             _attempts.Verify(r => r.Add(late), Times.Once);
         }
-        finally { state.ClearDraft(quiz.Id, _student.Id); }
+        finally { state.ClearDraft(quiz.Id); }
     }
 
     [Fact]
@@ -449,16 +451,16 @@ public class AppStateTests
     {
         var quiz = ActiveQuiz(id: 33);
         var state = StudentReadyFor(quiz);
-        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        var draft = state.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
         try
         {
-            state.SaveDraft(quiz.Id, _student.Id, new() { [0] = "B" }).Should().BeTrue();
+            state.SaveDraft(quiz.Id, new() { [0] = "B" }).Should().BeTrue();
             draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromSeconds(1);
 
-            state.SaveDraft(quiz.Id, _student.Id, AllCorrect).Should().BeFalse();
+            state.SaveDraft(quiz.Id, AllCorrect).Should().BeFalse();
             draft.Answers.Should().BeEquivalentTo(new Dictionary<int, string> { [0] = "B" });
         }
-        finally { state.ClearDraft(quiz.Id, _student.Id); }
+        finally { state.ClearDraft(quiz.Id); }
     }
 
     [Fact]
@@ -466,7 +468,7 @@ public class AppStateTests
     {
         var quiz = ActiveQuiz(id: 34);
         var state = StudentReadyFor(quiz);
-        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        var draft = state.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
         draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromMinutes(1);
         try
         {
@@ -476,7 +478,7 @@ public class AppStateTests
             late.Score.Should().Be(0);
             late.Answers.Should().BeEmpty();
         }
-        finally { state.ClearDraft(quiz.Id, _student.Id); }
+        finally { state.ClearDraft(quiz.Id); }
     }
 
     [Fact]
@@ -485,7 +487,7 @@ public class AppStateTests
         var quiz = ActiveQuiz(id: 35);
         var state = StudentReadyFor(quiz);
         state.ToggleLanguage();
-        var draft = state.GetOrStartDraft(quiz.Id, _student.Id, quiz.Questions.Count);
+        var draft = state.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
         draft.StartedAt = DateTime.Now.AddMinutes(-quiz.DurationMinutes) - AppState.AttemptGrace - TimeSpan.FromMinutes(1);
         string? toast = null;
         state.OnNotify += n => toast = n.Message;
@@ -494,6 +496,75 @@ public class AppStateTests
             state.SubmitAttempt(new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id }).Should().BeTrue();
             toast.Should().Contain("your saved answers were submitted");
         }
-        finally { state.ClearDraft(quiz.Id, _student.Id); }
+        finally { state.ClearDraft(quiz.Id); }
+    }
+
+    // ── Acting on behalf of another user ──
+
+    [Fact]
+    public void SaveDraft_OnlyEverTouchesTheLoggedInStudentsOwnDraft()
+    {
+        var quiz = ActiveQuiz(id: 41);
+        var victim = StudentReadyFor(quiz);
+        var victimDraft = victim.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
+        _enrollmentTable.Add(new StudentCourse { StudentId = _student2.Id, CourseId = quiz.CourseId });
+        var other = LoggedIn("student2");
+        try
+        {
+            victim.SaveDraft(quiz.Id, new() { [0] = "B" }).Should().BeTrue();
+
+            var otherDraft = other.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
+            other.SaveDraft(quiz.Id, AllCorrect).Should().BeTrue();
+            other.ClearDraft(quiz.Id);
+
+            otherDraft.Should().NotBeSameAs(victimDraft);
+            otherDraft.StudentId.Should().Be(_student2.Id);
+            victimDraft.Answers.Should().BeEquivalentTo(new Dictionary<int, string> { [0] = "B" });
+            victim.GetOrStartDraft(quiz.Id, quiz.Questions.Count).Should().BeSameAs(victimDraft); // not cleared
+        }
+        finally { victim.ClearDraft(quiz.Id); other.ClearDraft(quiz.Id); }
+    }
+
+    [Fact]
+    public void Drafts_CannotBeStartedSavedOrClearedByNonStudents()
+    {
+        var quiz = ActiveQuiz(id: 42);
+        var victim = StudentReadyFor(quiz);
+        var victimDraft = victim.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
+        var admin = LoggedIn("admin");
+        try
+        {
+            admin.SaveDraft(quiz.Id, AllCorrect).Should().BeFalse();
+            admin.GetOrStartDraft(quiz.Id, quiz.Questions.Count).Should().NotBeSameAs(victimDraft);
+            admin.ClearDraft(quiz.Id);
+            CreateState().SaveDraft(quiz.Id, AllCorrect).Should().BeFalse(); // logged out
+
+            victimDraft.Answers.Should().BeEmpty();
+            victim.GetOrStartDraft(quiz.Id, quiz.Questions.Count).Should().BeSameAs(victimDraft);
+        }
+        finally { victim.ClearDraft(quiz.Id); }
+    }
+
+    [Fact]
+    public void SubmitAttempt_ByAnEnrolledClassmateForTheVictim_IsRejected()
+    {
+        var quiz = ActiveQuiz(id: 43);
+        StudentReadyFor(quiz);
+        _enrollmentTable.Add(new StudentCourse { StudentId = _student2.Id, CourseId = quiz.CourseId });
+        var other = LoggedIn("student2");
+
+        other.SubmitAttempt(new QuizAttempt { QuizId = quiz.Id, StudentId = _student.Id, Answers = new(AllCorrect) }).Should().BeFalse();
+        _attempts.Verify(r => r.Add(It.IsAny<QuizAttempt>()), Times.Never);
+    }
+
+    [Fact]
+    public void AddQuiz_RecordsTheLoggedInUserAsAuthor_NotTheSubmittedId()
+    {
+        var quiz = ActiveQuiz(id: 44);
+        quiz.CreatedById = 99;   // forged author
+
+        LoggedIn("admin").AddQuiz(quiz).Should().BeTrue();
+
+        _quizzes.Verify(r => r.Add(It.Is<Quiz>(q => q.CreatedById == _admin.Id)), Times.Once);
     }
 }

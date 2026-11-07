@@ -51,8 +51,9 @@ public class UploadValidationTests
     {
         _state.ValidateUpload("lecture.pdf", Pdf).Should().BeNull();
 
-        _state.AddFile(5, "lecture.pdf", "", 1, Pdf).Should().BeTrue();
-        _files.Verify(r => r.Add(It.Is<CourseFile>(f => f.Name == "lecture.pdf" && f.ContentType == "application/pdf")), Times.Once);
+        _state.AddFile(5, "lecture.pdf", "", Pdf).Should().BeTrue();
+        _files.Verify(r => r.Add(It.Is<CourseFile>(f => f.Name == "lecture.pdf" && f.ContentType == "application/pdf"
+            && f.UploadedBy == 1)), Times.Once); // the logged-in admin, never a caller-supplied id
     }
 
     [Fact]
@@ -61,7 +62,7 @@ public class UploadValidationTests
         var text = Encoding.UTF8.GetBytes("just some notes, not a PDF");
 
         _state.ValidateUpload("notes.pdf", text).Should().Contain("لا يطابق امتداده");
-        _state.AddFile(5, "notes.pdf", "", 1, text).Should().BeFalse();
+        _state.AddFile(5, "notes.pdf", "", text).Should().BeFalse();
         _files.Verify(r => r.Add(It.IsAny<CourseFile>()), Times.Never);
     }
 
@@ -157,7 +158,7 @@ public class UploadValidationTests
 
         error.Should().Contain("غير آمن");
         allocated.Should().BeLessThan(5 * 1024 * 1024, "only the ZIP headers may be read");
-        _state.AddFile(5, "bomb.docx", "", 1, bomb).Should().BeFalse();
+        _state.AddFile(5, "bomb.docx", "", bomb).Should().BeFalse();
         _extractor.Verify(x => x.Extract(It.IsAny<string>(), It.IsAny<byte[]>()), Times.Never);
     }
 
@@ -190,7 +191,7 @@ public class UploadValidationTests
         string? toast = null;
         _state.OnNotify += n => toast = n.Message;
 
-        _state.AddFile(5, "report.docx", "", 1, Docx).Should().BeFalse();
+        _state.AddFile(5, "report.docx", "", Docx).Should().BeFalse();
 
         toast.Should().Contain("تالفاً");
         _files.Verify(r => r.Add(It.IsAny<CourseFile>()), Times.Never);

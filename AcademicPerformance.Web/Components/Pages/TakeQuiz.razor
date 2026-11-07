@@ -216,7 +216,7 @@ else if (phase == Phase.Done && attempt != null)
     private void StartTaking()
     {
         if (quiz == null) return;
-        draft = AppState.GetOrStartDraft(quiz.Id, StudentId, quiz.Questions.Count);
+        draft = AppState.GetOrStartDraft(quiz.Id, quiz.Questions.Count);
         answers = new Dictionary<int, string>(draft.Answers);   // restore after refresh
         phase = Phase.Taking;
         if (Remaining <= TimeSpan.Zero) _ = Submit();
@@ -249,7 +249,7 @@ else if (phase == Phase.Done && attempt != null)
     private void AutoSave()
     {
         if (quiz == null) return;
-        if (AppState.SaveDraft(quiz.Id, StudentId, answers)) lastSaved = DateTime.Now;   // refused after the deadline
+        if (AppState.SaveDraft(quiz.Id, answers)) lastSaved = DateTime.Now;   // refused after the deadline
         secondsSinceSave = 0;
     }
 
@@ -276,13 +276,13 @@ else if (phase == Phase.Done && attempt != null)
             attempt = saved ? AppState.GetAttempt(quiz.Id, StudentId) : null;
             if (attempt != null)
             {
-                AppState.ClearDraft(quiz.Id, StudentId);
+                AppState.ClearDraft(quiz.Id);
                 phase = Phase.Done;
             }
             else
             {
                 // Not stored (validation or database error, already shown as a toast): keep the answers and stay in the quiz.
-                AppState.SaveDraft(quiz.Id, StudentId, answers);
+                AppState.SaveDraft(quiz.Id, answers);
                 retrySubmitAfter = DateTime.Now.AddSeconds(10);
                 var now = DateTime.Now;
                 bool windowOver = !quiz.IsActive && now > quiz.EndDate + AppState.SubmitGrace;
@@ -302,7 +302,7 @@ else if (phase == Phase.Done && attempt != null)
     public void Dispose()
     {
         // Keep the latest answers if the student navigates away mid-quiz.
-        if (phase == Phase.Taking && quiz != null) AppState.SaveDraft(quiz.Id, StudentId, answers);
+        if (phase == Phase.Taking && quiz != null) AppState.SaveDraft(quiz.Id, answers);
         ticker?.Dispose();
     }
 }

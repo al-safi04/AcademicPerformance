@@ -318,7 +318,7 @@ public class AppState
     }
 
     /// <summary>Stores an uploaded file and its extracted text (for the viewer and the AI assistant).</summary>
-    public bool AddFile(int courseId, string name, string desc, int uploadedBy, byte[] data)
+    public bool AddFile(int courseId, string name, string desc, byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
         var error = ValidateUpload(name, data);
@@ -346,7 +346,7 @@ public class AppState
             FileData = data,
             ContentType = AllowedUploadTypes[ext],
             FileSize = data.LongLength,
-            UploadedBy = uploadedBy,
+            UploadedBy = CurrentUser!.Id,   // CanManageCourse above guarantees a logged-in user
             UploadedAt = DateTime.Now
         };
         if (!TrySave(() => _files.Add(f), $"تعذّر حفظ الملف «{name}»")) return false;
@@ -394,6 +394,7 @@ public class AppState
         if (!CanManageCourse(q.CourseId)) return Fail("لا تملك صلاحية إنشاء اختبار في هذه المادة");
         var error = ValidateQuiz(q);
         if (error != null) return Fail(error);
+        q.CreatedById = CurrentUser!.Id;   // the author is whoever is logged in, not what the form says
         q.CreatedAt = DateTime.Now;
         if (!TrySave(() => _quizzes.Add(q), "تعذّر حفظ الاختبار")) return false;
         Notify($"تم إنشاء الاختبار: {q.Title}");
@@ -569,23 +570,30 @@ public class AppState
     // Static so a draft (and its start time) survives a page refresh, which creates a new scoped AppState.
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(int, int), QuizAttempt> _drafts = new();
 
-    public QuizAttempt GetOrStartDraft(int quizId, int sid, int totalQuestions) =>
-        _drafts.GetOrAdd((quizId, sid), _ => new QuizAttempt
-        {
-            QuizId = quizId, StudentId = sid, TotalQuestions = totalQuestions, StartedAt = DateTime.Now
-        });
+    // Drafts always belong to the logged-in student; the student id is never taken from the caller.
+    private int? DraftOwnerId => CurrentUser?.Role == UserRole.Student ? CurrentUser.Id : null;
 
-    /// <summary>Stores the latest answers. Refused (false) after the attempt's deadline, so a late submit only grades on-time answers.</summary>
-    public bool SaveDraft(int quizId, int sid, Dictionary<int, string> answers)
+    /// <summary>The current student's draft, started now if there is none. Non-students get a throwaway draft that is not stored.</summary>
+    public QuizAttempt GetOrStartDraft(int quizId, int totalQuestions)
     {
-        if (answers == null || !_drafts.TryGetValue((quizId, sid), out var d)) return false;
+        QuizAttempt New(int sid) => new() { QuizId = quizId, StudentId = sid, TotalQuestions = totalQuestions, StartedAt = DateTime.Now };
+        return DraftOwnerId is int sid ? _drafts.GetOrAdd((quizId, sid), _ => New(sid)) : New(0);
+    }
+
+    /// <summary>Stores the current student's latest answers. Refused (false) after the attempt's deadline, so a late submit only grades on-time answers.</summary>
+    public bool SaveDraft(int quizId, Dictionary<int, string> answers)
+    {
+        if (answers == null || DraftOwnerId is not int sid || !_drafts.TryGetValue((quizId, sid), out var d)) return false;
         var quiz = GetQuiz(quizId);
         if (quiz == null || DateTime.Now > AttemptDeadline(quiz, d.StartedAt)) return false;
         d.Answers = new(answers);
         return true;
     }
 
-    public void ClearDraft(int quizId, int sid) => _drafts.TryRemove((quizId, sid), out _);
+    public void ClearDraft(int quizId)
+    {
+        if (DraftOwnerId is int sid) _drafts.TryRemove((quizId, sid), out _);
+    }
 
     // ── Announcements ──
     public List<Announcement> GetAnnouncements(int? courseId = null)
