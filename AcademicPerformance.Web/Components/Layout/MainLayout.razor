@@ -3,8 +3,11 @@
 @inject AppState AppState
 @inject UserSession Session
 @inject IJSRuntime JS
+@inject IStringLocalizer<MainLayout> L
+@using System.Globalization
 
 <MudThemeProvider IsDarkMode="AppState.IsDarkMode" />
+<MudRTLProvider RightToLeft="CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft">
 
 <div class="page @(AppState.IsDarkMode ? "dark" : "")">
     <div class="sidebar">
@@ -29,10 +32,11 @@
 </div>
 
 <ToastNotification />
+</MudRTLProvider>
 
 <div id="blazor-error-ui" data-nosnippet>
-    حدث خطأ.
-    <a href="." class="reload">إعادة التحميل</a>
+    @L["ErrorOccurred"]
+    <a href="." class="reload">@L["Reload"]</a>
     <span class="dismiss">🗙</span>
 </div>
 

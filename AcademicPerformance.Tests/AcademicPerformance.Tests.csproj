@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AcademicPerformance.Application\AcademicPerformance.Application.csproj" />
+    <ProjectReference Include="..\AcademicPerformance.Web\AcademicPerformance.Web.csproj" />
   </ItemGroup>
 
 </Project>

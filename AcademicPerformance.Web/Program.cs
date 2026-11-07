@@ -3,11 +3,14 @@ using AcademicPerformance.Infrastructure.Persistence;
 using AcademicPerformance.Infrastructure.Repositories;
 using AcademicPerformance.Infrastructure.Security;
 using AcademicPerformance.Infrastructure.Services;
+using AcademicPerformance.Domain.Enums;
 using AcademicPerformance.Domain.Interfaces;
 using AcademicPerformance.Application.Services;
 using AcademicPerformance.Web.Components;
 using AcademicPerformance.Web.Services;
 using MudBlazor.Services;
+using Microsoft.AspNetCore.Localization;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,11 +46,20 @@ builder.Services.AddHttpClient<AIService>(c => c.Timeout = TimeSpan.FromSeconds(
 builder.Services.AddSingleton<FileAccessTokens>();
 
 // ── AppState: one per circuit, so every user has their own session ──
-builder.Services.AddScoped<AppState>();
+// Its language follows the request culture (from the culture cookie) until every page is moved to .resx.
+builder.Services.AddScoped(sp =>
+{
+    var state = ActivatorUtilities.CreateInstance<AppState>(sp);
+    state.SetLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? AppLanguage.Arabic : AppLanguage.English);
+    return state;
+});
 builder.Services.AddScoped<UserSession>();
 
 // ── MudBlazor ──
 builder.Services.AddMudServices();
+
+// ── Localization: .resx files under Resources/, culture chosen by cookie only (Arabic unless the user switched) ──
+builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 
 var app = builder.Build();
 
@@ -72,6 +84,15 @@ app.Use(async (context, next) =>
 });
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    // Only the UI culture (texts, direction) changes with the language; number/date formatting stays fixed.
+    DefaultRequestCulture = new RequestCulture(AppCultures.Formatting, AppCultures.Supported[0]),
+    SupportedCultures = [AppCultures.Formatting],
+    SupportedUICultures = AppCultures.Supported,
+    // No Accept-Language provider: Arabic stays the default whatever the browser language is.
+    RequestCultureProviders = [new CookieRequestCultureProvider()]
+});
 app.UseAntiforgery();
 app.MapStaticAssets();
 
@@ -84,6 +105,17 @@ app.MapGet("/files/{id:int}", (int id, string? t, bool? download, FileAccessToke
     return download == true
         ? Results.File(f.FileData, f.ContentType, f.Name)
         : Results.File(f.FileData, f.ContentType);
+});
+// Saves the chosen language in the culture cookie, then reloads the page it came from (local URLs only).
+app.MapGet("/culture/set", (string? culture, string? redirectUri, HttpContext context) =>
+{
+    if (AppCultures.IsSupported(culture))
+        context.Response.Cookies.Append(
+            CookieRequestCultureProvider.DefaultCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(AppCultures.Formatting.Name, culture!)),
+            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, HttpOnly = true, Secure = true, SameSite = SameSiteMode.Lax });
+    bool local = redirectUri is ['/', ..] && !redirectUri.StartsWith("//") && !redirectUri.StartsWith("/\\");
+    return Results.LocalRedirect(local ? redirectUri! : "/");
 });
 app.MapRazorComponents<App>()
     // frame-ancestors is already sent on every response by the security-headers middleware above;

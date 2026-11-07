@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- Resources/*.resx without a culture suffix hold the Arabic (default) strings. -->
+    <NeutralLanguage>ar</NeutralLanguage>
     <UserSecretsId>566e29a6-1090-4269-9caa-6e6039a9bbb1</UserSecretsId>
   </PropertyGroup>
 

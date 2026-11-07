@@ -23,7 +23,7 @@ main {
 
     .top-row ::deep a, .top-row ::deep .btn-link {
         white-space: nowrap;
-        margin-left: 1.5rem;
+        margin-inline-end: 1.5rem;
         text-decoration: none;
     }
 
@@ -42,7 +42,7 @@ main {
     }
 
     .top-row ::deep a, .top-row ::deep .btn-link {
-        margin-left: 0;
+        margin-inline-end: 0;
     }
 }
 
@@ -66,13 +66,13 @@ main {
 
     .top-row.auth ::deep a:first-child {
         flex: 1;
-        text-align: right;
+        text-align: start;
         width: 0;
     }
 
     .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
+        padding-inline-start: 1.5rem !important;
+        padding-inline-end: 2rem !important;
     }
 }
 
@@ -93,6 +93,6 @@ main {
     #blazor-error-ui .dismiss {
         cursor: pointer;
         position: absolute;
-        right: 0.75rem;
+        inset-inline-end: 0.75rem;
         top: 0.5rem;
     }

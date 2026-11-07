@@ -2,12 +2,14 @@
 @inject AppState AppState
 @inject UserSession Session
 @inject NavigationManager Nav
+@inject IStringLocalizer<NavMenu> L
+@using System.Globalization
 @implements IDisposable
 
 <div class="nav-top">
     <div class="nav-brand">
         <span>🎓</span>
-        <span class="nav-brand-text">@AppState.T("أكاديميا", "Academia")</span>
+        <span class="nav-brand-text">@L["Brand"]</span>
     </div>
 </div>
 
@@ -21,7 +23,7 @@
             <div class="nav-user">
                 <div class="nav-avatar">@AvatarIcon()</div>
                 <div class="nav-user-info">
-                    <div class="nav-user-name">@AppState.CurrentUser.Name</div>
+                    <div class="nav-user-name" dir="auto">@AppState.CurrentUser.Name</div>
                     <div class="nav-user-role">@RoleLabel()</div>
                 </div>
             </div>
@@ -29,7 +31,7 @@
 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="nav-icon">🏠</span> @AppState.T("الرئيسية", "Home")
+                <span class="nav-icon">🏠</span> @L["Home"]
             </NavLink>
         </div>
 
@@ -37,15 +39,15 @@
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="/student/dashboard">
-                    <span class="nav-icon">📊</span> @AppState.T("لوحتي", "My Dashboard")
+                    <span class="nav-icon">📊</span> @L["MyDashboard"]
                 </NavLink>
             </div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="/student/quizzes">
-                    <span class="nav-icon">🧠</span> @AppState.T("الاختبارات", "Quizzes")
+                    <span class="nav-icon">🧠</span> @L["Quizzes"]
                     @if (activeQuizCount > 0)
                     {
-                        <span class="nav-badge" title="@AppState.T("اختبارات نشطة لم تقدّمها", "Active quizzes not taken")">@activeQuizCount</span>
+                        <span class="nav-badge" title="@L["ActiveQuizzesNotTaken"]">@activeQuizCount</span>
                     }
                 </NavLink>
             </div>
@@ -55,7 +57,7 @@
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="/announcements">
-                    <span class="nav-icon">📢</span> @AppState.T("الإعلانات", "Announcements")
+                    <span class="nav-icon">📢</span> @L["Announcements"]
                 </NavLink>
             </div>
         }
@@ -64,30 +66,30 @@
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="/admin">
-                    <span class="nav-icon">⚙️</span> @AppState.T("لوحة الإدارة", "Admin Panel")
+                    <span class="nav-icon">⚙️</span> @L["AdminPanel"]
                 </NavLink>
             </div>
         }
 
         @if (AppState.CurrentUser != null)
         {
-            <div class="nav-section">@AppState.T("المواد", "Courses")</div>
+            <div class="nav-section">@L["Courses"]</div>
             @foreach (var c in AppState.GetCoursesForCurrentUser())
             {
                 <div @key="c.Id" class="nav-item px-3">
                     <NavLink class="nav-link" href="@CourseRoute(c.Id)">
-                        <span class="nav-icon">@c.Icon</span> <span class="nav-ellipsis">@c.Title</span>
+                        <span class="nav-icon">@c.Icon</span> <span class="nav-ellipsis" dir="auto">@c.Title</span>
                     </NavLink>
                 </div>
             }
         }
 
         <div class="nav-actions">
-            <button class="nav-btn" @onclick="AppState.ToggleDarkMode" title="@AppState.T("الوضع الليلي", "Dark mode")">@(AppState.IsDarkMode ? "☀️" : "🌙")</button>
-            <button class="nav-btn" @onclick="AppState.ToggleLanguage">@AppState.T("EN", "ع")</button>
+            <button class="nav-btn" @onclick="AppState.ToggleDarkMode" title="@L["DarkMode"]">@(AppState.IsDarkMode ? "☀️" : "🌙")</button>
+            <button class="nav-btn" @onclick="SwitchLanguage" title="@L["SwitchLanguageTitle"]">@L["SwitchLanguage"]</button>
             @if (AppState.CurrentUser != null)
             {
-                <button class="nav-btn nav-logout" @onclick="Logout">🚪 @AppState.T("خروج", "Logout")</button>
+                <button class="nav-btn nav-logout" @onclick="Logout">🚪 @L["Logout"]</button>
             }
         </div>
     </nav>
@@ -115,10 +117,18 @@
 
     private string RoleLabel() => AppState.CurrentUser?.Role switch
     {
-        UserRole.Student => AppState.T("طالب", "Student"),
-        UserRole.Teacher => AppState.T("معلم", "Teacher"),
-        _ => AppState.T("مدير", "Admin")
+        UserRole.Student => L["RoleStudent"],
+        UserRole.Teacher => L["RoleTeacher"],
+        _ => L["RoleAdmin"]
     };
+
+    // The culture lives in a cookie read by the request localization middleware, so switching reloads the page.
+    private void SwitchLanguage()
+    {
+        var target = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? AppCultures.English : AppCultures.Arabic;
+        var here = "/" + Nav.ToBaseRelativePath(Nav.Uri);
+        Nav.NavigateTo($"culture/set?culture={Uri.EscapeDataString(target)}&redirectUri={Uri.EscapeDataString(here)}", forceLoad: true);
+    }
 
     private async Task Logout()
     {

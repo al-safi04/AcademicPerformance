@@ -103,6 +103,8 @@ public class AppState
         OnThemeChange?.Invoke();
         Notify_State();
     }
+    /// <summary>Sets the language for <see cref="T"/>; the Web layer passes the request culture when the circuit starts.</summary>
+    public void SetLanguage(AppLanguage language) => Language = language;
     public void ToggleLanguage() { Language = IsArabic ? AppLanguage.English : AppLanguage.Arabic; OnThemeChange?.Invoke(); Notify_State(); }
     public string T(string ar, string en) => IsArabic ? ar : en;
 

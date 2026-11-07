@@ -481,7 +481,8 @@ body.resizing { cursor: col-resize !important; user-select: none; }
 [dir="rtl"] .tbl .center { text-align: center; }
 [dir="rtl"] .ltr, .countdown, .timer, .lobby-clock { direction: ltr; unicode-bidi: isolate; }
 [dir="rtl"] .back-link { display: inline-block; }
-input[type=number], input[type=datetime-local] { direction: ltr; text-align: right; }
+input[type=number], input[type=datetime-local] { direction: ltr; text-align: start; }
+[dir="rtl"] input[type=number], [dir="rtl"] input[type=datetime-local] { text-align: right; }
 
 /* ═══════════════════════════════════════════════════════════
    Responsive breakpoints

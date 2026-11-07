@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>منصة الأداء الأكاديمي</value>
+  </data>
+  <data name="Subtitle" xml:space="preserve">
+    <value>سجّل دخولك للمتابعة</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="UsernamePlaceholder" xml:space="preserve">
+    <value>أدخل اسم المستخدم</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="PasswordPlaceholder" xml:space="preserve">
+    <value>أدخل كلمة المرور</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>دخول ←</value>
+  </data>
+  <data name="DemoAccounts" xml:space="preserve">
+    <value>بيانات تجريبية</value>
+  </data>
+  <data name="RoleStudent" xml:space="preserve">
+    <value>طالب</value>
+  </data>
+  <data name="RoleTeacher" xml:space="preserve">
+    <value>معلم</value>
+  </data>
+  <data name="RoleAdmin" xml:space="preserve">
+    <value>مدير</value>
+  </data>
+  <data name="EnterCredentials" xml:space="preserve">
+    <value>الرجاء إدخال اسم المستخدم وكلمة المرور</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور غير صحيحة</value>
+  </data>
+  <data name="LockedOut" xml:space="preserve">
+    <value>تم إيقاف تسجيل الدخول لهذا الحساب مؤقتاً بسبب محاولات فاشلة متكررة. الوقت المتبقي: {0} دقيقة.</value>
+  </data>
+</root>
