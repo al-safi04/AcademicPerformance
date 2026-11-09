@@ -104,8 +104,17 @@
     }
 }
 
+.drawer-head {
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
 @media (min-width: 641px) {
-    .navbar-toggler, .nav-backdrop {
+    .navbar-toggler, .nav-backdrop, .drawer-head {
         display: none;
     }
 

@@ -49,7 +49,7 @@
     <value>لم تقدّم أي اختبار بعد</value>
   </data>
   <data name="PerformanceOverTime" xml:space="preserve">
-    <value>📈 الأداء عبر الزمن</value>
+    <value>الأداء عبر الزمن</value>
   </data>
   <data name="LegendGood" xml:space="preserve">
     <value>75% فأعلى</value>
@@ -58,7 +58,7 @@
     <value>أقل من 50%</value>
   </data>
   <data name="History" xml:space="preserve">
-    <value>🕘 سجل الاختبارات</value>
+    <value>سجل الاختبارات</value>
   </data>
   <data name="ColQuiz" xml:space="preserve">
     <value>الاختبار</value>
@@ -79,16 +79,16 @@
     <value>المدة</value>
   </data>
   <data name="Review" xml:space="preserve">
-    <value>📋 مراجعة</value>
+    <value>مراجعة</value>
   </data>
   <data name="Upcoming" xml:space="preserve">
-    <value>⏳ الاختبارات النشطة والقادمة ({0})</value>
+    <value>الاختبارات النشطة والقادمة ({0})</value>
   </data>
   <data name="NoUpcoming" xml:space="preserve">
     <value>لا توجد اختبارات نشطة أو قادمة</value>
   </data>
   <data name="DurationShort" xml:space="preserve">
-    <value>⏱️ {0} د</value>
+    <value>{0} د</value>
   </data>
   <data name="EndsIn" xml:space="preserve">
     <value>ينتهي خلال</value>
@@ -97,10 +97,10 @@
     <value>يبدأ خلال</value>
   </data>
   <data name="Start" xml:space="preserve">
-    <value>▶ ابدأ</value>
+    <value>ابدأ</value>
   </data>
   <data name="WaitingRoom" xml:space="preserve">
-    <value>🚪 قاعة الانتظار</value>
+    <value>قاعة الانتظار</value>
   </data>
   <data name="StatusActive" xml:space="preserve">
     <value>نشط الآن</value>
@@ -116,5 +116,8 @@
   </data>
   <data name="TimeMinutes" xml:space="preserve">
     <value>{0} دقيقة</value>
+  </data>
+  <data name="QuestionCount" xml:space="preserve">
+    <value>{0} سؤال</value>
   </data>
 </root>

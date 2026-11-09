@@ -28,7 +28,7 @@
     <value>All courses</value>
   </data>
   <data name="NewAnnouncement" xml:space="preserve">
-    <value>✍️ New announcement</value>
+    <value>New announcement</value>
   </data>
   <data name="Course" xml:space="preserve">
     <value>Course</value>
@@ -43,16 +43,16 @@
     <value>Content</value>
   </data>
   <data name="Important" xml:space="preserve">
-    <value>🔴 Important announcement</value>
+    <value>Important announcement</value>
   </data>
   <data name="Publish" xml:space="preserve">
-    <value>📢 Publish announcement</value>
+    <value>Publish announcement</value>
   </data>
   <data name="NoAnnouncements" xml:space="preserve">
     <value>No announcements</value>
   </data>
   <data name="ImportantBadge" xml:space="preserve">
-    <value>🔴 Important</value>
+    <value>Important</value>
   </data>
   <data name="ConfirmDelete" xml:space="preserve">
     <value>Confirm delete</value>

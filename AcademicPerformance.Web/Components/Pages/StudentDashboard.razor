@@ -10,13 +10,13 @@
 
 @if (AppState.CurrentUser?.Role != UserRole.Student)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>@L["StudentsOnly"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
+    <div class="pg"><div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Lock" Size="Size.Large" /><p>@L["StudentsOnly"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else
 {
     <div class="pg">
         <div class="pg-head">
-            <div class="pg-icon">@(QuizzesFirst ? "🧠" : "📊")</div>
+            <div class="pg-icon"><MudIcon Icon="@(QuizzesFirst ? Icons.Material.Outlined.Quiz : Icons.Material.Outlined.Insights)" Size="Size.Small" /></div>
             <div>
                 <h1 class="pg-title">@(QuizzesFirst ? L["TitleQuizzes"] : L["TitleDashboard"])</h1>
                 <p class="pg-sub">@L["Hello"] <b dir="auto">@AppState.CurrentUser.Name</b> — @(QuizzesFirst ? L["SubQuizzes"] : L["SubDashboard"])</p>
@@ -29,10 +29,10 @@ else
         }
 
         <div class="kpi-grid">
-            <div class="kpi kpi-blue"><div class="kpi-icon">📚</div><div><div class="kpi-val">@courses.Count</div><div class="kpi-lbl">@L["KpiCourses"]</div></div></div>
-            <div class="kpi kpi-purple"><div class="kpi-icon">📝</div><div><div class="kpi-val">@rows.Count</div><div class="kpi-lbl">@L["KpiAttempts"]</div></div></div>
-            <div class="kpi kpi-orange"><div class="kpi-icon">📈</div><div><div class="kpi-val">@(rows.Any() ? Math.Round(rows.Average(r => r.Attempt.Percentage), 1) : 0)%</div><div class="kpi-lbl">@L["KpiAverage"]</div></div></div>
-            <div class="kpi kpi-green"><div class="kpi-icon">🏆</div><div><div class="kpi-val">@(rows.Any() ? rows.Max(r => r.Attempt.Percentage) : 0)%</div><div class="kpi-lbl">@L["KpiBest"]</div></div></div>
+            <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.MenuBook" Size="Size.Small" /></div><div><div class="kpi-val">@courses.Count</div><div class="kpi-lbl">@L["KpiCourses"]</div></div></div>
+            <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Assignment" Size="Size.Small" /></div><div><div class="kpi-val">@rows.Count</div><div class="kpi-lbl">@L["KpiAttempts"]</div></div></div>
+            <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /></div><div><div class="kpi-val">@(rows.Any() ? Math.Round(rows.Average(r => r.Attempt.Percentage), 1) : 0)%</div><div class="kpi-lbl">@L["KpiAverage"]</div></div></div>
+            <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.EmojiEvents" Size="Size.Small" /></div><div><div class="kpi-val">@(rows.Any() ? rows.Max(r => r.Attempt.Percentage) : 0)%</div><div class="kpi-lbl">@L["KpiBest"]</div></div></div>
         </div>
 
         @if (!QuizzesFirst)
@@ -42,7 +42,7 @@ else
 
         @if (!rows.Any())
         {
-            <div class="card empty"><span class="empty-icon">📝</span><p>@L["NoAttempts"]</p></div>
+            <div class="card empty"><MudIcon Icon="@Icons.Material.Outlined.Assignment" Size="Size.Large" /><p>@L["NoAttempts"]</p></div>
         }
         else
         {
@@ -121,7 +121,7 @@ else
             <h3 class="card-title mb">@L["Upcoming", upcoming.Count]</h3>
             @if (!upcoming.Any())
             {
-                <div class="empty" style="padding:24px"><span class="empty-icon">🎉</span><span>@L["NoUpcoming"]</span></div>
+                <div class="empty" style="padding:24px"><MudIcon Icon="@Icons.Material.Outlined.EventAvailable" Size="Size.Large" /><span>@L["NoUpcoming"]</span></div>
             }
             else
             {
@@ -131,7 +131,7 @@ else
                         <div @key="q.Id" class="upcoming-item @(q.IsActive ? "is-active" : "")">
                             <div style="flex:1;min-width:180px">
                                 <div class="row"><span class="bold" dir="auto">@q.Title</span><span class="badge @q.StatusClass">@Status(q)</span></div>
-                                <div class="small muted"><span dir="auto">@(AppState.GetCourse(q.CourseId)?.Title)</span> · ❓ @q.Questions.Count · @L["DurationShort", q.DurationMinutes]</div>
+                                <div class="small muted"><span dir="auto">@(AppState.GetCourse(q.CourseId)?.Title)</span> · @L["QuestionCount", q.Questions.Count] · @L["DurationShort", q.DurationMinutes]</div>
                             </div>
                             <div style="text-align:center;min-width:120px">
                                 <div class="small muted">@(q.IsActive ? L["EndsIn"] : L["StartsIn"])</div>

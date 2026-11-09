@@ -9,13 +9,13 @@
 
 @if (quiz == null || course == null)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔍</span><p>@L["NotFound"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
+    <div class="pg"><div class="empty"><MudIcon Icon="@Icons.Material.Outlined.SearchOff" Size="Size.Large" /><p>@L["NotFound"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else if (phase == Phase.Lobby)
 {
     <div class="pg">
         <div class="lobby card fade-up">
-            <div class="pg-icon" style="margin:0 auto">🚪</div>
+            <div class="pg-icon" style="margin:0 auto"><MudIcon Icon="@Icons.Material.Outlined.HourglassEmpty" Size="Size.Small" /></div>
             <h1 class="pg-title mt">@L["WaitingRoom"]</h1>
             <p class="pg-sub"><span dir="auto">@quiz.Title</span> · <span dir="auto">@course.Title</span></p>
             <div class="lobby-clock">@UiFormat.Countdown(quiz.StartDate - DateTime.Now)</div>
@@ -33,7 +33,7 @@ else if (phase == Phase.Closed)
 {
     <div class="pg">
         <div class="lobby card">
-            <div class="empty-icon">⌛</div>
+            <MudIcon Icon="@Icons.Material.Outlined.TimerOff" Size="Size.Large" Style="color:var(--text-muted)" />
             <h1 class="pg-title mt">@L["TimeOver"]</h1>
             <p class="muted">@L["ClosedNoAttempt", quiz.Title, UiFormat.Date(quiz.EndDate)]</p>
             <a class="btn btn-ghost mt" href="/course/@quiz.CourseId">@L["BackToCourse"]</a>
@@ -56,10 +56,10 @@ else if (phase == Phase.Taking)
                 @for (int i = 0; i < quiz.Questions.Count; i++)
                 {
                     var idx = i;
-                    <button class="dot @(answers.ContainsKey(idx) ? "answered" : "") @(idx == current ? "current" : "")" @onclick="() => current = idx">@(idx + 1)</button>
+                    <button class="dot @(answers.ContainsKey(idx) ? "answered" : "") @(idx == current ? "current" : "")" aria-current="@(idx == current ? "step" : null)" @onclick="() => current = idx">@(idx + 1)</button>
                 }
             </div>
-            <div class="timer @(remaining.TotalSeconds <= 60 ? "danger" : remaining.TotalSeconds <= 300 ? "warn" : "")">⏱ @UiFormat.Countdown(remaining)</div>
+            <div class="timer @(remaining.TotalSeconds <= 60 ? "danger" : remaining.TotalSeconds <= 300 ? "warn" : "")">@UiFormat.Countdown(remaining)</div>
         </div>
 
         <div class="pg" style="max-width:820px">
@@ -73,8 +73,8 @@ else if (phase == Phase.Taking)
                     {
                         var opt = o;
                         var sel = answers.GetValueOrDefault(current) == opt;
-                        <button class="opt @(sel ? "selected" : "")" @onclick="() => Pick(opt)">
-                            <span class="opt-mark">@(sel ? "✓" : "")</span><span dir="auto">@opt</span>
+                        <button type="button" class="opt @(sel ? "selected" : "")" aria-pressed="@(sel ? "true" : "false")" @onclick="() => Pick(opt)">
+                            <span class="opt-mark">@if (sel) { <MudIcon Icon="@Icons.Material.Outlined.Check" Size="Size.Small" /> }</span><span class="opt-text" dir="auto">@opt</span>
                         </button>
                     }
                 </div>
@@ -89,7 +89,7 @@ else if (phase == Phase.Taking)
                 }
                 else
                 {
-                    <button class="btn btn-success" @onclick="AskSubmit">@L["SubmitQuiz"]</button>
+                    <button class="btn btn-primary" @onclick="AskSubmit">@L["SubmitQuiz"]</button>
                 }
             </div>
 
@@ -101,7 +101,7 @@ else if (phase == Phase.Taking)
                     @if (unanswered > 0) { <p class="small" style="color:var(--danger)">@L["Unanswered", unanswered]</p> }
                     <p class="small muted">@L["NoRetake"]</p>
                     <div class="row">
-                        <button class="btn btn-success" disabled="@submitting" @onclick="Submit">@L["SubmitNow"]</button>
+                        <button class="btn btn-primary" disabled="@submitting" @onclick="Submit">@L["SubmitNow"]</button>
                         <button class="btn btn-ghost" @onclick="() => confirmSubmit = false">@L["Cancel"]</button>
                     </div>
                 </div>
@@ -120,10 +120,10 @@ else if (phase == Phase.Done && attempt != null)
             <h1 class="pg-title">@(pct >= 75 ? L["ResultGreat"] : pct >= 50 ? L["ResultGood"] : L["ResultReview"])</h1>
             <p class="pg-sub" dir="auto">@quiz.Title</p>
             <div class="kpi-grid mt" style="margin-bottom:0">
-                <div class="kpi kpi-green"><div class="kpi-icon">✅</div><div><div class="kpi-val">@attempt.Score</div><div class="kpi-lbl">@L["KpiCorrect"]</div></div></div>
-                <div class="kpi kpi-red"><div class="kpi-icon">❌</div><div><div class="kpi-val">@(attempt.TotalQuestions - attempt.Score)</div><div class="kpi-lbl">@L["KpiWrong"]</div></div></div>
-                <div class="kpi kpi-blue"><div class="kpi-icon">⏱️</div><div><div class="kpi-val">@TimeSpent(attempt)</div><div class="kpi-lbl">@L["KpiTime"]</div></div></div>
-                <div class="kpi kpi-purple"><div class="kpi-icon">👥</div><div><div class="kpi-val">@AppState.GetClassAverage(quiz.Id)%</div><div class="kpi-lbl">@L["KpiClassAvg"]</div></div></div>
+                <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.CheckCircle" Size="Size.Small" /></div><div><div class="kpi-val">@attempt.Score</div><div class="kpi-lbl">@L["KpiCorrect"]</div></div></div>
+                <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Cancel" Size="Size.Small" /></div><div><div class="kpi-val">@(attempt.TotalQuestions - attempt.Score)</div><div class="kpi-lbl">@L["KpiWrong"]</div></div></div>
+                <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Timer" Size="Size.Small" /></div><div><div class="kpi-val">@TimeSpent(attempt)</div><div class="kpi-lbl">@L["KpiTime"]</div></div></div>
+                <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Groups" Size="Size.Small" /></div><div><div class="kpi-val">@AppState.GetClassAverage(quiz.Id)%</div><div class="kpi-lbl">@L["KpiClassAvg"]</div></div></div>
             </div>
         </div>
 
@@ -138,14 +138,18 @@ else if (phase == Phase.Done && attempt != null)
         {
             var qq = quiz.Questions[i];
             var mine = attempt.Answers.GetValueOrDefault(i);
+            var right = mine == qq.CorrectAnswer;
             <div class="q-card">
-                <div class="q-num">@L["QuestionN", i + 1] @(mine == qq.CorrectAnswer ? "✅" : "❌")</div>
+                <div class="q-num">@L["QuestionN", i + 1] <MudIcon Class="@($"q-result {(right ? "correct" : "wrong")}")" Icon="@(right ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.Cancel)" Size="Size.Small" /></div>
                 <div class="q-text" dir="auto">@qq.Text</div>
                 <div class="opts">
                     @foreach (var o in qq.Options)
                     {
                         <div class="opt @(o == qq.CorrectAnswer ? "correct" : o == mine ? "wrong" : "")">
-                            <span class="opt-mark">@(o == qq.CorrectAnswer ? "✓" : o == mine ? "✗" : "")</span><span dir="auto">@o</span>
+                            <span class="opt-mark">
+                                @if (o == qq.CorrectAnswer) { <MudIcon Icon="@Icons.Material.Outlined.Check" Size="Size.Small" /> }
+                                else if (o == mine) { <MudIcon Icon="@Icons.Material.Outlined.Close" Size="Size.Small" /> }
+                            </span><span class="opt-text" dir="auto">@o</span>
                         </div>
                     }
                 </div>

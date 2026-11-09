@@ -23,6 +23,17 @@
 }
 
 <div id="app-nav" class="nav-scrollable @(menuOpen ? "open" : "")" tabindex="-1" @ref="drawer" @onkeydown="OnDrawerKey">
+    @* Mobile only: the drawer covers the top bar, so it repeats the logo and has its own close button. *@
+    <div class="drawer-head">
+        <div class="brand">
+            <BrandMark />
+            <span>@L["Brand"]</span>
+        </div>
+        <button type="button" class="navbar-toggler" @onclick="CloseMenuAndFocus" aria-label="@L["CloseMenu"]">
+            <MudIcon Icon="@Icons.Material.Outlined.Close" Size="Size.Small" />
+        </button>
+    </div>
+
     <nav class="nav flex-column">
 
         @if (AppState.CurrentUser != null)
@@ -123,6 +134,12 @@
     private async Task OnDrawerKey(KeyboardEventArgs e)
     {
         if (e.Key != "Escape" || !menuOpen) return;
+        await CloseMenuAndFocus();
+    }
+
+    // Focus goes back to the menu button so keyboard users don't lose their place.
+    private async Task CloseMenuAndFocus()
+    {
         menuOpen = false;
         await toggler.FocusAsync();
     }

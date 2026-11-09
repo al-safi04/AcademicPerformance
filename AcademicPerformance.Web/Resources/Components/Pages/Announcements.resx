@@ -28,7 +28,7 @@
     <value>كل المواد</value>
   </data>
   <data name="NewAnnouncement" xml:space="preserve">
-    <value>✍️ إعلان جديد</value>
+    <value>إعلان جديد</value>
   </data>
   <data name="Course" xml:space="preserve">
     <value>المادة</value>
@@ -43,16 +43,16 @@
     <value>المحتوى</value>
   </data>
   <data name="Important" xml:space="preserve">
-    <value>🔴 إعلان مهم</value>
+    <value>إعلان مهم</value>
   </data>
   <data name="Publish" xml:space="preserve">
-    <value>📢 نشر الإعلان</value>
+    <value>نشر الإعلان</value>
   </data>
   <data name="NoAnnouncements" xml:space="preserve">
     <value>لا توجد إعلانات</value>
   </data>
   <data name="ImportantBadge" xml:space="preserve">
-    <value>🔴 مهم</value>
+    <value>مهم</value>
   </data>
   <data name="ConfirmDelete" xml:space="preserve">
     <value>تأكيد الحذف</value>

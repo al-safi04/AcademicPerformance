@@ -28,10 +28,10 @@
     <value>The quiz starts automatically at {0} — keep this page open</value>
   </data>
   <data name="QuestionCount" xml:space="preserve">
-    <value>❓ {0} questions</value>
+    <value>{0} questions</value>
   </data>
   <data name="DurationMinutes" xml:space="preserve">
-    <value>⏱️ {0} minutes</value>
+    <value>{0} minutes</value>
   </data>
   <data name="OneAttempt" xml:space="preserve">
     <value>One attempt only</value>
@@ -49,7 +49,7 @@
     <value>{0} / {1} answered</value>
   </data>
   <data name="AutoSaved" xml:space="preserve">
-    <value>· 💾 Auto-saved at {0}</value>
+    <value>· Auto-saved at {0}</value>
   </data>
   <data name="QuestionOf" xml:space="preserve">
     <value>Question {0} of {1}</value>
@@ -61,10 +61,10 @@
     <value>Next →</value>
   </data>
   <data name="SubmitQuiz" xml:space="preserve">
-    <value>📤 Submit quiz</value>
+    <value>Submit quiz</value>
   </data>
   <data name="ConfirmSubmit" xml:space="preserve">
-    <value>⚠️ Are you sure you want to submit?</value>
+    <value>Are you sure you want to submit?</value>
   </data>
   <data name="Unanswered" xml:space="preserve">
     <value>You have {0} unanswered question(s).</value>
@@ -79,13 +79,13 @@
     <value>Cancel</value>
   </data>
   <data name="ResultGreat" xml:space="preserve">
-    <value>Well done! 🎉</value>
+    <value>Well done!</value>
   </data>
   <data name="ResultGood" xml:space="preserve">
-    <value>Good 👍</value>
+    <value>Good</value>
   </data>
   <data name="ResultReview" xml:space="preserve">
-    <value>Needs more review 📚</value>
+    <value>Needs more review</value>
   </data>
   <data name="KpiCorrect" xml:space="preserve">
     <value>Correct answers</value>
@@ -100,7 +100,7 @@
     <value>Class average</value>
   </data>
   <data name="ReviewAnswers" xml:space="preserve">
-    <value>📋 Answer review</value>
+    <value>Answer review</value>
   </data>
   <data name="QuestionN" xml:space="preserve">
     <value>Question {0}</value>
@@ -109,7 +109,7 @@
     <value>Not answered</value>
   </data>
   <data name="MyDashboard" xml:space="preserve">
-    <value>📊 My dashboard</value>
+    <value>My dashboard</value>
   </data>
   <data name="TimeSeconds" xml:space="preserve">
     <value>{0}s</value>

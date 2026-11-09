@@ -49,7 +49,7 @@
     <value>You haven't taken any quiz yet</value>
   </data>
   <data name="PerformanceOverTime" xml:space="preserve">
-    <value>📈 Performance over time</value>
+    <value>Performance over time</value>
   </data>
   <data name="LegendGood" xml:space="preserve">
     <value>75% and above</value>
@@ -58,7 +58,7 @@
     <value>Below 50%</value>
   </data>
   <data name="History" xml:space="preserve">
-    <value>🕘 Quiz history</value>
+    <value>Quiz history</value>
   </data>
   <data name="ColQuiz" xml:space="preserve">
     <value>Quiz</value>
@@ -79,16 +79,16 @@
     <value>Duration</value>
   </data>
   <data name="Review" xml:space="preserve">
-    <value>📋 Review</value>
+    <value>Review</value>
   </data>
   <data name="Upcoming" xml:space="preserve">
-    <value>⏳ Active and upcoming quizzes ({0})</value>
+    <value>Active and upcoming quizzes ({0})</value>
   </data>
   <data name="NoUpcoming" xml:space="preserve">
     <value>No active or upcoming quizzes</value>
   </data>
   <data name="DurationShort" xml:space="preserve">
-    <value>⏱️ {0} min</value>
+    <value>{0} min</value>
   </data>
   <data name="EndsIn" xml:space="preserve">
     <value>Ends in</value>
@@ -97,10 +97,10 @@
     <value>Starts in</value>
   </data>
   <data name="Start" xml:space="preserve">
-    <value>▶ Start</value>
+    <value>Start</value>
   </data>
   <data name="WaitingRoom" xml:space="preserve">
-    <value>🚪 Waiting room</value>
+    <value>Waiting room</value>
   </data>
   <data name="StatusActive" xml:space="preserve">
     <value>Active now</value>
@@ -116,5 +116,8 @@
   </data>
   <data name="TimeMinutes" xml:space="preserve">
     <value>{0} min</value>
+  </data>
+  <data name="QuestionCount" xml:space="preserve">
+    <value>{0} questions</value>
   </data>
 </root>

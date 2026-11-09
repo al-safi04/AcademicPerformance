@@ -9,13 +9,13 @@
 
 @if (AppState.CurrentUser == null)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>@L["LoginRequired"]</p></div></div>
+    <div class="pg"><div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Lock" Size="Size.Large" /><p>@L["LoginRequired"]</p></div></div>
 }
 else
 {
     <div class="pg">
         <div class="pg-head">
-            <div class="pg-icon" style="background:var(--grad-accent)">📢</div>
+            <div class="pg-icon"><MudIcon Icon="@Icons.Material.Outlined.Campaign" Size="Size.Small" /></div>
             <div>
                 <h1 class="pg-title">@L["PageTitle"]</h1>
                 <p class="pg-sub">@(canPost ? L["SubPost"] : L["SubRead"])</p>
@@ -23,7 +23,7 @@ else
             <div class="pg-actions">
                 <select class="sel" style="min-width:200px" @bind="courseFilter" @bind:after="Load">
                     <option value="0">@L["AllCourses"]</option>
-                    @foreach (var c in courses) { <option @key="c.Id" value="@c.Id">@c.Icon @c.Title</option> }
+                    @foreach (var c in courses) { <option @key="c.Id" value="@c.Id">@c.Title</option> }
                 </select>
             </div>
         </div>
@@ -37,7 +37,7 @@ else
                         <label>@L["Course"]</label>
                         <select class="sel" @bind="draft.CourseId">
                             <option value="0">@L["ChooseCourse"]</option>
-                            @foreach (var c in manageable) { <option @key="c.Id" value="@c.Id">@c.Icon @c.Title</option> }
+                            @foreach (var c in manageable) { <option @key="c.Id" value="@c.Id">@c.Title</option> }
                         </select>
                     </div>
                     <div class="field"><label>@L["Title"]</label><input class="inp" dir="auto" @bind="draft.Title" maxlength="200" /></div>
@@ -46,7 +46,7 @@ else
                         <input type="checkbox" @bind="draft.IsImportant" style="width:18px;height:18px;accent-color:var(--danger)" />
                         <span class="bold">@L["Important"]</span>
                     </label>
-                    @if (formError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @formError</div> }
+                    @if (formError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" Size="Size.Small" /> @formError</div> }
                     <button class="btn btn-primary btn-block" @onclick="Publish">@L["Publish"]</button>
                 </div>
             }
@@ -54,22 +54,22 @@ else
             <div class="stack">
                 @if (!items.Any())
                 {
-                    <div class="card empty"><span class="empty-icon">📭</span><span>@L["NoAnnouncements"]</span></div>
+                    <div class="card empty"><MudIcon Icon="@Icons.Material.Outlined.Inbox" Size="Size.Large" /><span>@L["NoAnnouncements"]</span></div>
                 }
                 @foreach (var a in items)
                 {
                     var course = AppState.GetCourse(a.CourseId);
-                    <article @key="a.Id" class="card ann @(a.IsImportant ? "ann-important" : "") fade-up">
+                    <article @key="a.Id" class="card @(a.IsImportant ? "ann-important" : "") fade-up">
                         <div class="row">
                             @if (a.IsImportant) { <span class="badge badge-red">@L["ImportantBadge"]</span> }
-                            <span class="badge badge-blue">@course?.Icon <span dir="auto">@course?.Title</span></span>
+                            <span class="badge badge-blue"><span dir="auto">@course?.Title</span></span>
                             <span class="spacer"></span>
                             <span class="small muted">@UiFormat.Date(a.CreatedAt)</span>
                         </div>
                         <h3 class="ann-title" dir="auto">@a.Title</h3>
                         <p class="ann-body" dir="auto">@a.Content</p>
                         <div class="row small muted">
-                            <span>👤 <span dir="auto">@AppState.GetTeacherName(a.CreatedById)</span></span>
+                            <span class="row" style="gap:4px"><MudIcon Icon="@Icons.Material.Outlined.Person" Size="Size.Small" /> <span dir="auto">@AppState.GetTeacherName(a.CreatedById)</span></span>
                             <span class="spacer"></span>
                             @if (AppState.CanManageAnnouncements(a.CourseId))
                             {
@@ -80,7 +80,7 @@ else
                                 }
                                 else
                                 {
-                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["Delete"]" @onclick="() => confirmDelete = a.Id">🗑</button>
+                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["Delete"]" aria-label="@L["Delete"]" @onclick="() => confirmDelete = a.Id"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                                 }
                             }
                         </div>

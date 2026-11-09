@@ -28,10 +28,10 @@
     <value>سيبدأ الاختبار تلقائياً عند {0} — لا تغلق الصفحة</value>
   </data>
   <data name="QuestionCount" xml:space="preserve">
-    <value>❓ {0} سؤال</value>
+    <value>{0} سؤال</value>
   </data>
   <data name="DurationMinutes" xml:space="preserve">
-    <value>⏱️ {0} دقيقة</value>
+    <value>{0} دقيقة</value>
   </data>
   <data name="OneAttempt" xml:space="preserve">
     <value>محاولة واحدة فقط</value>
@@ -49,7 +49,7 @@
     <value>{0} / {1} مُجاب</value>
   </data>
   <data name="AutoSaved" xml:space="preserve">
-    <value>· 💾 حُفظ تلقائياً {0}</value>
+    <value>· حُفظ تلقائياً {0}</value>
   </data>
   <data name="QuestionOf" xml:space="preserve">
     <value>سؤال {0} من {1}</value>
@@ -61,10 +61,10 @@
     <value>التالي ←</value>
   </data>
   <data name="SubmitQuiz" xml:space="preserve">
-    <value>📤 تسليم الاختبار</value>
+    <value>تسليم الاختبار</value>
   </data>
   <data name="ConfirmSubmit" xml:space="preserve">
-    <value>⚠️ هل أنت متأكد من التسليم؟</value>
+    <value>هل أنت متأكد من التسليم؟</value>
   </data>
   <data name="Unanswered" xml:space="preserve">
     <value>لديك {0} سؤال بدون إجابة.</value>
@@ -79,13 +79,13 @@
     <value>إلغاء</value>
   </data>
   <data name="ResultGreat" xml:space="preserve">
-    <value>أحسنت! 🎉</value>
+    <value>أحسنت!</value>
   </data>
   <data name="ResultGood" xml:space="preserve">
-    <value>جيد 👍</value>
+    <value>جيد</value>
   </data>
   <data name="ResultReview" xml:space="preserve">
-    <value>تحتاج لمراجعة 📚</value>
+    <value>تحتاج لمراجعة</value>
   </data>
   <data name="KpiCorrect" xml:space="preserve">
     <value>إجابة صحيحة</value>
@@ -100,7 +100,7 @@
     <value>متوسط الصف</value>
   </data>
   <data name="ReviewAnswers" xml:space="preserve">
-    <value>📋 مراجعة الإجابات</value>
+    <value>مراجعة الإجابات</value>
   </data>
   <data name="QuestionN" xml:space="preserve">
     <value>سؤال {0}</value>
@@ -109,7 +109,7 @@
     <value>لم تتم الإجابة</value>
   </data>
   <data name="MyDashboard" xml:space="preserve">
-    <value>📊 لوحتي</value>
+    <value>لوحتي</value>
   </data>
   <data name="TimeSeconds" xml:space="preserve">
     <value>{0}ث</value>

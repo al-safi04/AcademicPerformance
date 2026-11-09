@@ -51,4 +51,7 @@
   <data name="Menu" xml:space="preserve">
     <value>القائمة</value>
   </data>
+  <data name="CloseMenu" xml:space="preserve">
+    <value>إغلاق القائمة</value>
+  </data>
 </root>
