@@ -36,15 +36,6 @@
   <data name="Courses" xml:space="preserve">
     <value>المواد</value>
   </data>
-  <data name="DarkMode" xml:space="preserve">
-    <value>الوضع الليلي</value>
-  </data>
-  <data name="SwitchLanguage" xml:space="preserve">
-    <value>EN</value>
-  </data>
-  <data name="SwitchLanguageTitle" xml:space="preserve">
-    <value>English</value>
-  </data>
   <data name="Logout" xml:space="preserve">
     <value>خروج</value>
   </data>

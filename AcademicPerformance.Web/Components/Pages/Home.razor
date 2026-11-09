@@ -15,7 +15,6 @@ else
 {
     <div class="hw">
         <div class="hh">
-            <div class="hh-avatar">@AvatarIcon()</div>
             <div>
                 <h1 class="hh-title">@PageTitle()</h1>
                 <p class="hh-sub">@L["Hello"] <b dir="auto">@AppState.CurrentUser.Name</b></p>
@@ -30,11 +29,11 @@ else
         @if (!courses.Any())
         {
             <div class="empty-pg">
-                <span>📭</span>
+                <MudIcon Icon="@Icons.Material.Outlined.Inbox" Size="Size.Large" />
                 <p>@L["NoCourses"]</p>
                 @if (AppState.CurrentUser.Role == UserRole.Admin)
                 {
-                    <a href="/admin" class="btn-go">@L["GoToAdmin"]</a>
+                    <a href="/admin" class="btn btn-primary">@L["GoToAdmin"]</a>
                 }
             </div>
         }
@@ -45,35 +44,32 @@ else
                 {
                     var teacher = AppState.GetTeacherName(c.TeacherId);
                     var sum = Summary(c.Id);
-                    var fc = sum.Files;
-                    var qc = sum.Quizzes;
                     var avg = AppState.CurrentUser.Role != UserRole.Student ? sum.AverageScore : (double?)null;
                     var route = AppState.CurrentUser.Role == UserRole.Teacher
                         ? $"/teacher/course/{c.Id}" : $"/course/{c.Id}";
 
-                    <a href="@route" class="cl" @key="c.Id">
-                        <div class="cc">
-                            <div class="cc-banner" style="background:@c.Color;">
-                                <span class="cc-icon">@c.Icon</span>
-                            </div>
-                            <div class="cc-body">
-                                <span class="cc-code">@c.Code</span>
-                                <h2 class="cc-title" dir="auto">@c.Title</h2>
-                                <p class="cc-inst">👤 <span dir="auto">@teacher</span></p>
-                                <div class="cc-stats">
-                                    <span class="cstat">📄 @fc</span>
-                                    <span class="cstat">🧠 @qc</span>
-                                    @if (avg.HasValue && avg > 0)
-                                    { <span class="cstat cstat-avg">📊 @avg%</span> }
-                                </div>
-                                <div class="cc-footer">
-                                    <span class="cc-badge @(AppState.CurrentUser.Role==UserRole.Teacher?"badge-t":"badge-s")">
-                                        @(AppState.CurrentUser.Role == UserRole.Teacher ? L["ManageCourse"] : L["EnterCourse"])
-                                    </span>
-                                    <span class="cc-arrow">@L["CardArrow"]</span>
-                                </div>
-                            </div>
+                    <a href="@route" class="cc" style="--acc: var(--course-@(CourseAccent(c.Id)))" @key="c.Id">
+                        <span class="cc-code">@c.Code</span>
+                        <h2 class="cc-title" dir="auto">@c.Title</h2>
+                        <p class="cc-meta">
+                            <MudIcon Icon="@Icons.Material.Outlined.Person" Size="Size.Small" />
+                            <span dir="auto">@teacher</span>
+                        </p>
+                        <div class="cc-stats">
+                            <span class="cstat" title="@L["StatFiles"]">
+                                <MudIcon Icon="@Icons.Material.Outlined.Description" Size="Size.Small" /> @sum.Files
+                            </span>
+                            <span class="cstat" title="@L["StatQuizzes"]">
+                                <MudIcon Icon="@Icons.Material.Outlined.Quiz" Size="Size.Small" /> @sum.Quizzes
+                            </span>
+                            @if (avg.HasValue && avg > 0)
+                            {
+                                <span class="cstat"><MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /> @avg%</span>
+                            }
                         </div>
+                        <span class="cc-btn">
+                            @(AppState.CurrentUser.Role == UserRole.Teacher ? L["ManageCourse"] : L["EnterCourse"])
+                        </span>
                     </a>
                 }
             </div>
@@ -82,39 +78,29 @@ else
 
     <style>
         .hw { padding: clamp(16px, 4vw, 32px); max-width: 1300px; margin: 0 auto; }
-        .hh { display: flex; align-items: center; gap: 16px; margin-bottom: 36px; padding-bottom: 24px; border-bottom: 2px solid var(--border); flex-wrap: wrap; }
-        .hh-avatar { width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(135deg,#4facfe,#00c6ff); display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
-        .hh-title  { font-size: 26px; font-weight: 800; color: var(--text); margin: 0 0 4px 0; }
+        .hh { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+        .hh-title  { font-size: 24px; font-weight: 800; color: var(--text); margin: 0 0 2px 0; }
         .hh-sub    { font-size: 14px; color: var(--text-muted); margin: 0; }
-        .hh-stats  { display: flex; gap: 16px; margin-inline-start: auto; background: var(--surface); border-radius: 16px; padding: 12px 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
-        .hstat     { display: flex; flex-direction: column; align-items: center; padding: 0 12px; }
+        .hh-stats  { display: flex; margin-inline-start: auto; background: var(--surface); border-radius: var(--radius-lg); padding: 10px 8px; border: 1px solid var(--border); }
+        .hstat     { display: flex; flex-direction: column; align-items: center; padding: 0 16px; }
         .hstat + .hstat { border-inline-start: 1px solid var(--border); }
-        .hstat-n   { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1; }
-        .hstat-l   { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+        .hstat-n   { font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.2; }
+        .hstat-l   { font-size: 12px; color: var(--text-muted); }
         .empty-pg  { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 20px; color: var(--text-muted); font-size: 16px; }
-        .empty-pg span { font-size: 60px; }
-        .btn-go    { background: linear-gradient(135deg,#667eea,#764ba2); color: white; padding: 12px 24px; border-radius: 12px; font-weight: 700; text-decoration: none; }
-        .cg { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 24px; }
-        .cl { text-decoration: none; color: inherit; display: block; }
-        .cc { background: var(--surface); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); transition: all 0.25s; height: 100%; }
-        .cc:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
-        .cc-banner { height: 116px; display: flex; align-items: center; justify-content: center; position: relative; }
-        .cc-banner::after { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.07); }
-        .cc-icon   { font-size: 44px; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.25)); position: relative; z-index: 1; }
-        .cc-body   { padding: 18px 20px 20px; }
-        .cc-code   { font-size: 10px; color: var(--text-muted); font-weight: 700; letter-spacing: 1.5px; display: block; margin-bottom: 6px; }
-        .cc-title  { font-size: 15px; font-weight: 800; color: var(--text); margin: 0 0 8px 0; line-height: 1.4; }
-        .cc-inst   { font-size: 13px; color: var(--text-muted); margin: 0 0 12px 0; }
-        .cc-stats  { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
-        .cstat     { font-size: 11px; background: var(--surface-3); padding: 3px 10px; border-radius: 999px; color: var(--text-2); font-weight: 600; }
-        .cstat-avg { background: var(--accent-soft); color: var(--accent); }
-        .cc-footer { display: flex; align-items: center; justify-content: space-between; }
-        .cc-badge  { font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 999px; }
-        .badge-s   { background: var(--success-soft); color: var(--success); }
-        .badge-t   { background: var(--accent-soft); color: var(--accent); }
-        .cc-arrow  { font-size: 18px; color: var(--border-strong); transition: all 0.15s; }
-        .cc:hover .cc-arrow { color: var(--text-2); transform: translateX(-4px); }
-        [dir="ltr"] .cc:hover .cc-arrow { transform: translateX(4px); }
+        .cg { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+        /* Plain card; the course accent is only a thin bar at the top. */
+        .cc { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--acc); border-radius: var(--radius-lg); padding: 18px 20px 20px; transition: border-color .15s var(--ease), box-shadow .15s var(--ease); }
+        .cc:hover { border-color: var(--border-strong); border-top-color: var(--acc); box-shadow: var(--shadow-lg); }
+        .cc:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+        .cc-code   { font-size: 12px; color: var(--text-muted); font-weight: 700; letter-spacing: .5px; margin-bottom: 4px; direction: ltr; unicode-bidi: isolate; align-self: flex-start; }
+        .cc-title  { font-size: 16px; font-weight: 800; color: var(--text); margin: 0 0 8px 0; line-height: 1.5; }
+        .cc-meta   { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); margin: 0 0 12px 0; }
+        .cc-meta .mud-icon-root, .cstat .mud-icon-root { color: var(--text-muted); }
+        .cc-stats  { display: flex; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+        .cstat     { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-2); font-weight: 600; }
+        .cc-btn    { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: var(--radius-sm); background: var(--primary); color: var(--on-primary); font-size: 14px; font-weight: 700; }
+        .cc:hover .cc-btn { background: var(--primary-hover); }
+        @@media (max-width: 640.98px) { .hh-stats { margin-inline-start: 0; width: 100%; justify-content: space-around; } }
     </style>
 }
 
@@ -135,8 +121,8 @@ else
     private string PageTitle() => AppState.CurrentUser?.Role switch
     { UserRole.Student=>L["TitleStudent"], UserRole.Teacher=>L["TitleTeacher"], _=>L["TitleAdmin"] };
 
-    private string AvatarIcon() => AppState.CurrentUser?.Role switch
-    { UserRole.Student=>"🎓", UserRole.Teacher=>"👨‍🏫", _=>"⚙️" };
+    // Index into the restrained --course-1..6 palette in app.css, stable per course.
+    private static int CourseAccent(int courseId) => Math.Abs(courseId) % 6 + 1;
 
     private void Load()
     {

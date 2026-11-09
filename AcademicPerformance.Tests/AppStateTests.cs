@@ -596,8 +596,8 @@ public class AppStateTests : IDisposable
     }
 
     [Theory]
-    [InlineData("ar-JO", "أهلاً مدير! 👋")]
-    [InlineData("en", "Welcome, مدير! 👋")]
+    [InlineData("ar-JO", "أهلاً مدير!")]
+    [InlineData("en", "Welcome, مدير!")]
     public void Login_WelcomeToast_FollowsTheUiLanguage(string culture, string expected)
     {
         CultureInfo.CurrentUICulture = new CultureInfo(culture);

@@ -1,0 +1,8 @@
+@inject IStringLocalizer<BrandMark> L
+
+@* Logo: first letter of the brand in the UI language on a rounded primary square. *@
+<span class="brand-mark @Class" aria-hidden="true">@L["Letter"]</span>
+
+@code {
+    [Parameter] public string? Class { get; set; }
+}

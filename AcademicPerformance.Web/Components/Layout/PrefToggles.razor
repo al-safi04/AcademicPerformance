@@ -1,0 +1,29 @@
+@inject AppState AppState
+@inject NavigationManager Nav
+@inject IStringLocalizer<PrefToggles> L
+@using System.Globalization
+@implements IDisposable
+
+@* Dark mode + language switch: in the sidebar and in the login page corner. *@
+<button type="button" class="nav-btn" @onclick="AppState.ToggleDarkMode"
+        title="@ModeLabel" aria-label="@ModeLabel">
+    <MudIcon Icon="@(AppState.IsDarkMode ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)" Size="Size.Small" />
+</button>
+<button type="button" class="nav-btn" @onclick="SwitchLanguage" title="@L["SwitchLanguageTitle"]">@L["SwitchLanguage"]</button>
+
+@code {
+    // The saved theme is restored after first render, and this component has no parameters to trigger a re-render.
+    protected override void OnInitialized() => AppState.OnThemeChange += OnThemeChanged;
+    private void OnThemeChanged() => InvokeAsync(StateHasChanged);
+    public void Dispose() => AppState.OnThemeChange -= OnThemeChanged;
+
+    private string ModeLabel => AppState.IsDarkMode ? L["LightMode"] : L["DarkMode"];
+
+    // The culture lives in a cookie read by the request localization middleware, so switching reloads the page.
+    private void SwitchLanguage()
+    {
+        var target = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? AppCultures.English : AppCultures.Arabic;
+        var here = "/" + Nav.ToBaseRelativePath(Nav.Uri);
+        Nav.NavigateTo($"culture/set?culture={Uri.EscapeDataString(target)}&redirectUri={Uri.EscapeDataString(here)}", forceLoad: true);
+    }
+}

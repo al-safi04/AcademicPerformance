@@ -8,9 +8,9 @@
         @foreach (var t in toasts)
         {
             <div @key="t" class="toast toast-@t.Type @(t.Visible ? "toast-in" : "toast-out")">
-                <span class="toast-icon">@t.Icon</span>
+                <MudIcon Class="toast-icon" Icon="@TypeIcon(t.Type)" Size="Size.Small" />
                 <span class="toast-msg">@t.Message</span>
-                <button class="toast-close" @onclick="()=>Dismiss(t)">✕</button>
+                <button type="button" class="toast-close" aria-label="Close" @onclick="()=>Dismiss(t)"><MudIcon Icon="@Icons.Material.Outlined.Close" Size="Size.Small" /></button>
             </div>
         }
     </div>
@@ -24,10 +24,10 @@
     .toast-success { background: #166534; color: #dcfce7; }
     .toast-error   { background: #991b1b; color: #fee2e2; }
     .toast-warning { background: #92400e; color: #fef3c7; }
-    .toast-info    { background: #1e40af; color: #dbeafe; }
+    .toast-info    { background: #115e59; color: #f0fdfa; }
     .toast-icon  { font-size: 18px; flex-shrink: 0; }
     .toast-msg   { flex: 1; line-height: 1.4; }
-    .toast-close { background: transparent; border: none; color: inherit; opacity: 0.6; cursor: pointer; font-size: 14px; padding: 0 0 0 4px; flex-shrink: 0; transition: opacity 0.15s; }
+    .toast-close { display: inline-flex; background: transparent; border: none; color: inherit; opacity: 0.7; cursor: pointer; padding: 0; flex-shrink: 0; transition: opacity 0.15s; }
     .toast-close:hover { opacity: 1; }
 </style>
 
@@ -36,17 +36,25 @@
     {
         public string Message { get; set; } = "";
         public string Type    { get; set; } = "success";
-        public string Icon    { get; set; } = "✅";
         public bool   Visible { get; set; } = true;
     }
 
     private List<ToastItem> toasts = new();
 
+    // Material icon per notification type (the emoji in AppNotification.Icon is not shown).
+    private static string TypeIcon(string type) => type switch
+    {
+        "error" => Icons.Material.Outlined.ErrorOutline,
+        "warning" => Icons.Material.Outlined.WarningAmber,
+        "info" => Icons.Material.Outlined.Info,
+        _ => Icons.Material.Outlined.CheckCircle
+    };
+
     protected override void OnInitialized() => AppState.OnNotify += Handle;
 
     private async void Handle(AppNotification n)
     {
-        var t = new ToastItem { Message = n.Message, Type = n.Type, Icon = n.Icon };
+        var t = new ToastItem { Message = n.Message, Type = n.Type };
         await InvokeAsync(() => { toasts.Add(t); StateHasChanged(); });
         await Task.Delay(3500);
         await InvokeAsync(() => { t.Visible = false; StateHasChanged(); });

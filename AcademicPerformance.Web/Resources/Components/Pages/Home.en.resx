@@ -51,7 +51,4 @@
   <data name="EnterCourse" xml:space="preserve">
     <value>Open course</value>
   </data>
-  <data name="CardArrow" xml:space="preserve">
-    <value>→</value>
-  </data>
 </root>

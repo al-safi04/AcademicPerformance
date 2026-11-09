@@ -9,49 +9,56 @@
 <PageTitle>@L["PageTitle"]</PageTitle>
 
 <div class="login-bg">
+    <div class="login-corner">
+        <PrefToggles />
+    </div>
+
     <div class="login-card">
-        <div class="login-logo">🎓</div>
+        <BrandMark Class="lg" />
         <h1 class="login-title">@L["Title"]</h1>
         <p class="login-sub">@L["Subtitle"]</p>
 
         @if (errorMsg != "")
         {
-            <div class="login-error">⚠️ @errorMsg</div>
+            <div class="login-error" role="alert">
+                <MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" Size="Size.Small" /> @errorMsg
+            </div>
         }
 
         <div class="login-form">
             <div class="field">
-                <label>@L["Username"]</label>
-                <input @bind="username" @bind:event="oninput" placeholder="@L["UsernamePlaceholder"]"
-                       class="inp" @onkeydown="OnKeyDown" />
+                <label for="login-user">@L["Username"]</label>
+                <input id="login-user" @bind="username" @bind:event="oninput" placeholder="@L["UsernamePlaceholder"]"
+                       class="inp" autocomplete="username" @onkeydown="OnKeyDown" />
             </div>
             <div class="field">
-                <label>@L["Password"]</label>
-                <input type="password" @bind="password" @bind:event="oninput"
-                       placeholder="@L["PasswordPlaceholder"]" class="inp" @onkeydown="OnKeyDown" />
+                <label for="login-pass">@L["Password"]</label>
+                <input id="login-pass" type="password" @bind="password" @bind:event="oninput"
+                       placeholder="@L["PasswordPlaceholder"]" class="inp" autocomplete="current-password" @onkeydown="OnKeyDown" />
             </div>
-            <button type="button" class="btn-login" @onclick="DoLogin">@L["SignIn"]</button>
+            <button type="button" class="btn btn-primary btn-block btn-login" @onclick="DoLogin">@L["SignIn"]</button>
         </div>
 
         <div class="demo-section">
-            <button class="demo-toggle" @onclick="()=>showDemo=!showDemo">
-                @(showDemo ? "▲" : "▼") @L["DemoAccounts"]
+            <button type="button" class="demo-toggle" @onclick="()=>showDemo=!showDemo" aria-expanded="@(showDemo ? "true" : "false")">
+                <span>@L["DemoAccounts"]</span>
+                <MudIcon Icon="@(showDemo ? Icons.Material.Outlined.ExpandLess : Icons.Material.Outlined.ExpandMore)" Size="Size.Small" />
             </button>
             @if (showDemo)
             {
                 <div class="demo-accounts">
-                    <div class="demo-account" @onclick='()=>FillDemo("student","123")'>
-                        <span class="demo-icon">🎓</span>
-                        <div><div class="demo-role">@L["RoleStudent"]</div><div class="demo-creds">student / 123</div></div>
-                    </div>
-                    <div class="demo-account" @onclick='()=>FillDemo("teacher","123")'>
-                        <span class="demo-icon">👨‍🏫</span>
-                        <div><div class="demo-role">@L["RoleTeacher"]</div><div class="demo-creds">teacher / 123</div></div>
-                    </div>
-                    <div class="demo-account" @onclick='()=>FillDemo("admin","123")'>
-                        <span class="demo-icon">⚙️</span>
-                        <div><div class="demo-role">@L["RoleAdmin"]</div><div class="demo-creds">admin / 123</div></div>
-                    </div>
+                    <button type="button" class="demo-account" @onclick='()=>FillDemo("student","123")'>
+                        <MudIcon Icon="@Icons.Material.Outlined.School" Size="Size.Small" />
+                        <span class="demo-role">@L["RoleStudent"]</span><span class="demo-creds">student / 123</span>
+                    </button>
+                    <button type="button" class="demo-account" @onclick='()=>FillDemo("teacher","123")'>
+                        <MudIcon Icon="@Icons.Material.Outlined.CoPresent" Size="Size.Small" />
+                        <span class="demo-role">@L["RoleTeacher"]</span><span class="demo-creds">teacher / 123</span>
+                    </button>
+                    <button type="button" class="demo-account" @onclick='()=>FillDemo("admin","123")'>
+                        <MudIcon Icon="@Icons.Material.Outlined.AdminPanelSettings" Size="Size.Small" />
+                        <span class="demo-role">@L["RoleAdmin"]</span><span class="demo-creds">admin / 123</span>
+                    </button>
                 </div>
             }
         </div>
@@ -59,29 +66,25 @@
 </div>
 
 <style>
-    .login-bg { min-height: 100vh; background: linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%); display: flex; align-items: center; justify-content: center; padding: 20px; }
-    @@media (min-width: 641px) { .login-bg { margin-inline-start: calc(-1 * var(--sidebar-w)); } }
-    .login-card { background: var(--surface); border-radius: 24px; padding: 48px 40px; width: 100%; max-width: 420px; box-shadow: 0 30px 80px rgba(0,0,0,0.4); text-align: center; }
-    .login-logo   { font-size: 56px; margin-bottom: 12px; line-height: 1; }
-    .login-title  { font-size: 22px; font-weight: 800; color: var(--text); margin: 0 0 8px 0; }
+    .login-bg { min-height: 100vh; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 64px 16px 24px; position: relative; }
+    .login-corner { position: absolute; top: 16px; inset-inline-end: 16px; display: flex; gap: 6px; }
+    .login-corner .nav-btn { flex: none; min-width: 40px; }
+    .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 40px 32px; width: 100%; max-width: 400px; text-align: center; }
+    .login-card .brand-mark { margin-bottom: 16px; }
+    .login-title  { font-size: 22px; font-weight: 800; color: var(--text); margin: 0 0 4px 0; }
     .login-sub    { color: var(--text-muted); font-size: 14px; margin: 0 0 28px 0; }
-    .login-error  { background: var(--danger-soft); color: var(--danger); padding: 10px 16px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; font-weight: 600; }
+    .login-error  { display: flex; align-items: center; gap: 8px; background: var(--danger-soft); color: var(--danger); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 16px; font-weight: 600; text-align: start; }
     .login-form   { text-align: start; }
-    .field        { margin-bottom: 16px; }
-    .field label  { display: block; font-size: 13px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
-    .inp { width: 100%; padding: 12px 16px; border: 2px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; font-size: 15px; font-family: inherit; transition: border-color 0.2s; box-sizing: border-box; text-align: start; }
-    .inp:focus { outline: none; border-color: var(--primary); }
-    .btn-login { width: 100%; padding: 14px; background: linear-gradient(135deg,#4facfe,#00c6ff); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; font-family: inherit; transition: opacity 0.2s; }
-    .btn-login:hover { opacity: 0.9; }
-    .demo-section { margin-top: 28px; padding-top: 24px; border-top: 2px solid var(--border); }
-    .demo-toggle  { width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: pointer; font-family: inherit; margin-bottom: 8px; transition: all 0.2s; }
-    .demo-toggle:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
-    .demo-accounts { display: flex; flex-direction: column; gap: 8px; }
-    .demo-account { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--surface-2); border-radius: 12px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; text-align: start; }
-    .demo-account:hover { background: var(--primary-soft); border-color: var(--primary); }
-    .demo-icon  { font-size: 24px; }
-    .demo-role  { font-size: 14px; font-weight: 700; color: var(--text); }
-    .demo-creds { font-size: 12px; color: var(--text-muted); direction: ltr; text-align: left; }
+    .btn-login    { padding: 12px; font-size: 15px; margin-top: 8px; border-radius: var(--radius-sm); }
+    .demo-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .demo-toggle  { width: 100%; display: flex; align-items: center; justify-content: space-between; background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; font-weight: 700; color: var(--text-2); cursor: pointer; }
+    .demo-toggle:hover { background: var(--surface-3); }
+    .demo-accounts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .demo-account { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; text-align: start; font-size: 14px; }
+    .demo-account:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-text); }
+    .demo-toggle:focus-visible, .demo-account:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .demo-role  { font-weight: 700; color: var(--text); }
+    .demo-creds { margin-inline-start: auto; font-size: 13px; color: var(--text-muted); direction: ltr; unicode-bidi: isolate; }
 </style>
 
 @code {

@@ -3,12 +3,20 @@
 @inject AppState AppState
 @inject UserSession Session
 @inject IJSRuntime JS
+@inject NavigationManager Nav
 @inject IStringLocalizer<MainLayout> L
 @using System.Globalization
 
-<MudThemeProvider IsDarkMode="AppState.IsDarkMode" />
+<MudThemeProvider Theme="AppTheme.Theme" IsDarkMode="AppState.IsDarkMode" />
 <MudRTLProvider RightToLeft="CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft">
 
+@if (IsBarePage)
+{
+    @* Login has no app shell; it renders its own centered card and corner toggles. *@
+    <main class="bare-main @(AppState.IsDarkMode ? "dark" : "")">@Body</main>
+}
+else
+{
 <div class="page @(AppState.IsDarkMode ? "dark" : "")">
     <div class="sidebar">
         <NavMenu />
@@ -30,6 +38,7 @@
         </article>
     </main>
 </div>
+}
 
 <ToastNotification />
 </MudRTLProvider>
@@ -42,6 +51,9 @@
 
 @code {
     private bool ready;
+
+    // Re-evaluated on every navigation: the router re-renders the layout with the new Body.
+    private bool IsBarePage => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Equals("login", StringComparison.OrdinalIgnoreCase);
 
     protected override void OnInitialized() => AppState.OnThemeChange += OnThemeChanged;
 

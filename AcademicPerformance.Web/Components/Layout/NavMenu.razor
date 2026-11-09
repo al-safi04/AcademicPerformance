@@ -3,13 +3,12 @@
 @inject UserSession Session
 @inject NavigationManager Nav
 @inject IStringLocalizer<NavMenu> L
-@using System.Globalization
 @implements IDisposable
 
 <div class="nav-top">
-    <div class="nav-brand">
-        <span>🎓</span>
-        <span class="nav-brand-text">@L["Brand"]</span>
+    <div class="brand">
+        <BrandMark />
+        <span>@L["Brand"]</span>
     </div>
 </div>
 
@@ -21,7 +20,7 @@
         @if (AppState.CurrentUser != null)
         {
             <div class="nav-user">
-                <div class="nav-avatar">@AvatarIcon()</div>
+                <div class="nav-avatar" aria-hidden="true">@Initial()</div>
                 <div class="nav-user-info">
                     <div class="nav-user-name" dir="auto">@AppState.CurrentUser.Name</div>
                     <div class="nav-user-role">@RoleLabel()</div>
@@ -31,7 +30,7 @@
 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="nav-icon">🏠</span> @L["Home"]
+                <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.Home" Size="Size.Small" /> @L["Home"]
             </NavLink>
         </div>
 
@@ -39,12 +38,12 @@
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="/student/dashboard">
-                    <span class="nav-icon">📊</span> @L["MyDashboard"]
+                    <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /> @L["MyDashboard"]
                 </NavLink>
             </div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="/student/quizzes">
-                    <span class="nav-icon">🧠</span> @L["Quizzes"]
+                    <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.Quiz" Size="Size.Small" /> @L["Quizzes"]
                     @if (activeQuizCount > 0)
                     {
                         <span class="nav-badge" title="@L["ActiveQuizzesNotTaken"]">@activeQuizCount</span>
@@ -57,7 +56,7 @@
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="/announcements">
-                    <span class="nav-icon">📢</span> @L["Announcements"]
+                    <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.Campaign" Size="Size.Small" /> @L["Announcements"]
                 </NavLink>
             </div>
         }
@@ -66,7 +65,7 @@
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="/admin">
-                    <span class="nav-icon">⚙️</span> @L["AdminPanel"]
+                    <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.AdminPanelSettings" Size="Size.Small" /> @L["AdminPanel"]
                 </NavLink>
             </div>
         }
@@ -78,18 +77,17 @@
             {
                 <div @key="c.Id" class="nav-item px-3">
                     <NavLink class="nav-link" href="@CourseRoute(c.Id)">
-                        <span class="nav-icon">@c.Icon</span> <span class="nav-ellipsis" dir="auto">@c.Title</span>
+                        <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.MenuBook" Size="Size.Small" /> <span class="nav-ellipsis" dir="auto">@c.Title</span>
                     </NavLink>
                 </div>
             }
         }
 
         <div class="nav-actions">
-            <button class="nav-btn" @onclick="AppState.ToggleDarkMode" title="@L["DarkMode"]">@(AppState.IsDarkMode ? "☀️" : "🌙")</button>
-            <button class="nav-btn" @onclick="SwitchLanguage" title="@L["SwitchLanguageTitle"]">@L["SwitchLanguage"]</button>
+            <PrefToggles />
             @if (AppState.CurrentUser != null)
             {
-                <button class="nav-btn nav-logout" @onclick="Logout">🚪 @L["Logout"]</button>
+                <button class="nav-btn nav-logout" @onclick="Logout"><MudIcon Icon="@Icons.Material.Outlined.Logout" Size="Size.Small" /> @L["Logout"]</button>
             }
         </div>
     </nav>
@@ -112,8 +110,8 @@
     private string CourseRoute(int id) =>
         AppState.CurrentUser?.Role == UserRole.Teacher ? $"/teacher/course/{id}" : $"/course/{id}";
 
-    private string AvatarIcon() => AppState.CurrentUser?.Role switch
-    { UserRole.Student => "🎓", UserRole.Teacher => "👨‍🏫", _ => "⚙️" };
+    // First letter of the name (Arabic or Latin) instead of a role emoji.
+    private string Initial() => AppState.CurrentUser?.Name.Trim() is { Length: > 0 } n ? n[..1] : "";
 
     private string RoleLabel() => AppState.CurrentUser?.Role switch
     {
@@ -121,14 +119,6 @@
         UserRole.Teacher => L["RoleTeacher"],
         _ => L["RoleAdmin"]
     };
-
-    // The culture lives in a cookie read by the request localization middleware, so switching reloads the page.
-    private void SwitchLanguage()
-    {
-        var target = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? AppCultures.English : AppCultures.Arabic;
-        var here = "/" + Nav.ToBaseRelativePath(Nav.Uri);
-        Nav.NavigateTo($"culture/set?culture={Uri.EscapeDataString(target)}&redirectUri={Uri.EscapeDataString(here)}", forceLoad: true);
-    }
 
     private async Task Logout()
     {
