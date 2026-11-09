@@ -48,4 +48,7 @@
   <data name="RoleAdmin" xml:space="preserve">
     <value>Admin</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
 </root>

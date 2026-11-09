@@ -91,15 +91,15 @@ else
         /* Plain card; the course accent is only a thin bar at the top. */
         .cc { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--acc); border-radius: var(--radius-lg); padding: 18px 20px 20px; transition: border-color .15s var(--ease), box-shadow .15s var(--ease); }
         .cc:hover { border-color: var(--border-strong); border-top-color: var(--acc); box-shadow: var(--shadow-lg); }
-        .cc:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+        .cc:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
         .cc-code   { font-size: 12px; color: var(--text-muted); font-weight: 700; letter-spacing: .5px; margin-bottom: 4px; direction: ltr; unicode-bidi: isolate; align-self: flex-start; }
         .cc-title  { font-size: 16px; font-weight: 800; color: var(--text); margin: 0 0 8px 0; line-height: 1.5; }
         .cc-meta   { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); margin: 0 0 12px 0; }
         .cc-meta .mud-icon-root, .cstat .mud-icon-root { color: var(--text-muted); }
         .cc-stats  { display: flex; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
         .cstat     { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-2); font-weight: 600; }
-        .cc-btn    { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: var(--radius-sm); background: var(--primary); color: var(--on-primary); font-size: 14px; font-weight: 700; }
-        .cc:hover .cc-btn { background: var(--primary-hover); }
+        .cc-btn    { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: var(--radius-sm); background: var(--tonal-bg); color: var(--tonal-text); font-size: 14px; font-weight: 700; transition: background .15s var(--ease); }
+        .cc:hover .cc-btn { background: var(--tonal-bg-hover); }
         @@media (max-width: 640.98px) { .hh-stats { margin-inline-start: 0; width: 100%; justify-content: space-around; } }
     </style>
 }

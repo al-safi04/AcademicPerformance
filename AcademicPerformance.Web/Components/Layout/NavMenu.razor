@@ -10,11 +10,19 @@
         <BrandMark />
         <span>@L["Brand"]</span>
     </div>
+    @* Mobile only: opens the menu as an overlay drawer (hidden on wide screens). *@
+    <button type="button" class="navbar-toggler" @ref="toggler" @onclick="OpenMenu"
+            aria-label="@L["Menu"]" aria-controls="app-nav" aria-expanded="@(menuOpen ? "true" : "false")">
+        <MudIcon Icon="@Icons.Material.Outlined.Menu" Size="Size.Small" />
+    </button>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+@if (menuOpen)
+{
+    <div class="nav-backdrop" @onclick="CloseMenu"></div>
+}
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+<div id="app-nav" class="nav-scrollable @(menuOpen ? "open" : "")" tabindex="-1" @ref="drawer" @onkeydown="OnDrawerKey">
     <nav class="nav flex-column">
 
         @if (AppState.CurrentUser != null)
@@ -28,7 +36,7 @@
             </div>
         }
 
-        <div class="nav-item px-3">
+        <div class="nav-item px-3" @onclick="CloseMenu">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
                 <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.Home" Size="Size.Small" /> @L["Home"]
             </NavLink>
@@ -36,12 +44,12 @@
 
         @if (AppState.CurrentUser?.Role == UserRole.Student)
         {
-            <div class="nav-item px-3">
+            <div class="nav-item px-3" @onclick="CloseMenu">
                 <NavLink class="nav-link" href="/student/dashboard">
                     <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /> @L["MyDashboard"]
                 </NavLink>
             </div>
-            <div class="nav-item px-3">
+            <div class="nav-item px-3" @onclick="CloseMenu">
                 <NavLink class="nav-link" href="/student/quizzes">
                     <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.Quiz" Size="Size.Small" /> @L["Quizzes"]
                     @if (activeQuizCount > 0)
@@ -54,7 +62,7 @@
 
         @if (AppState.CurrentUser != null)
         {
-            <div class="nav-item px-3">
+            <div class="nav-item px-3" @onclick="CloseMenu">
                 <NavLink class="nav-link" href="/announcements">
                     <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.Campaign" Size="Size.Small" /> @L["Announcements"]
                 </NavLink>
@@ -63,7 +71,7 @@
 
         @if (AppState.CurrentUser?.Role == UserRole.Admin)
         {
-            <div class="nav-item px-3">
+            <div class="nav-item px-3" @onclick="CloseMenu">
                 <NavLink class="nav-link" href="/admin">
                     <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.AdminPanelSettings" Size="Size.Small" /> @L["AdminPanel"]
                 </NavLink>
@@ -75,7 +83,7 @@
             <div class="nav-section">@L["Courses"]</div>
             @foreach (var c in AppState.GetCoursesForCurrentUser())
             {
-                <div @key="c.Id" class="nav-item px-3">
+                <div @key="c.Id" class="nav-item px-3" @onclick="CloseMenu">
                     <NavLink class="nav-link" href="@CourseRoute(c.Id)">
                         <MudIcon Class="nav-icon" Icon="@Icons.Material.Outlined.MenuBook" Size="Size.Small" /> <span class="nav-ellipsis" dir="auto">@c.Title</span>
                     </NavLink>
@@ -95,6 +103,8 @@
 
 @code {
     private int activeQuizCount;
+    private bool menuOpen, focusDrawer;
+    private ElementReference toggler, drawer;
     private System.Threading.Timer? poller;
 
     protected override void OnInitialized()
@@ -103,6 +113,26 @@
         UpdateBadge();
         // Quizzes open on a schedule (and other users create them), so re-check periodically.
         poller = new System.Threading.Timer(_ => Refresh(), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+    }
+
+    private void OpenMenu() { menuOpen = true; focusDrawer = true; }
+
+    // Picking a link closes the drawer; on wide screens the menu is static and this is a no-op.
+    private void CloseMenu() => menuOpen = false;
+
+    private async Task OnDrawerKey(KeyboardEventArgs e)
+    {
+        if (e.Key != "Escape" || !menuOpen) return;
+        menuOpen = false;
+        await toggler.FocusAsync();
+    }
+
+    // Focus moves into the opened drawer so Escape works right away (and screen readers land in the menu).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusDrawer) return;
+        focusDrawer = false;
+        await drawer.FocusAsync();
     }
 
     private void UpdateBadge() => activeQuizCount = AppState.ActiveQuizCountForCurrentStudent();

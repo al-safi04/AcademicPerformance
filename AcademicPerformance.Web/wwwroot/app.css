@@ -24,6 +24,13 @@
     --primary-soft: #f0fdfa;
     --primary-text: #0f766e;
     --on-primary: #ffffff;
+    /* Tonal (secondary) buttons: tinted teal background, teal text. */
+    --tonal-bg: #ccfbf1;
+    --tonal-bg-hover: #99f6e4;
+    --tonal-text: #115e59;
+    /* User avatar: neutral gray circle, so it never looks like the teal logo. */
+    --avatar-bg: #e2e8f0;
+    --avatar-text: #334155;
     --accent: #6d28d9;
     --accent-soft: #f5f3ff;
     --success: #15803d;
@@ -85,6 +92,11 @@ body.dark, .dark {
     --primary-soft: rgba(45, 212, 191, .12);
     --primary-text: #5eead4;
     --on-primary: #042f2e;
+    --tonal-bg: #134e4a;
+    --tonal-bg-hover: #115e59;
+    --tonal-text: #5eead4;
+    --avatar-bg: #475569;
+    --avatar-text: #f1f5f9;
     --accent: #a78bfa;
     --accent-soft: rgba(167, 139, 250, .14);
     --success: #4ade80;
@@ -142,6 +154,16 @@ html, body {
 html[dir="rtl"], [dir="rtl"] body { direction: rtl; text-align: right; }
 
 a, .btn-link { color: var(--primary); }
+
+/* User content uses dir="auto" so its letters render in their own direction, but it aligns to the
+   page's start side (an Arabic course title stays left in the English UI). Explicit sides because
+   Chromium has no text-align: match-parent; :where() keeps specificity low so centered cells still win.
+   Long-form content (documents, AI output, chat) keeps its own alignment: its paragraphs would
+   otherwise inherit the page side, e.g. a whole Arabic document left-aligned in the English UI. */
+:where(html[dir="ltr"]) [dir="auto"] { text-align: left; }
+:where(html[dir="rtl"]) [dir="auto"] { text-align: right; }
+.doc-page[dir="auto"], .word-page[dir="auto"], .pdf-doc[dir="auto"], .slides[dir="auto"],
+.ai-out[dir="auto"], .chat-msg[dir="auto"] { text-align: start; }
 h1:focus { outline: none; }
 button, input, select, textarea { font-family: inherit; }
 .ltr { direction: ltr; unicode-bidi: isolate; }
@@ -189,7 +211,7 @@ main { flex: 1; min-width: 0; }
 
 .nav-top { height: 3.5rem; display: flex; align-items: center; padding-inline: 1.25rem; border-bottom: 1px solid var(--border); }
 .nav-user { display: flex; align-items: center; gap: 10px; margin: 14px 12px 6px; padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
-.nav-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-text); display: grid; place-items: center; font-size: 15px; font-weight: 800; flex-shrink: 0; }
+.nav-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--avatar-bg); color: var(--avatar-text); display: grid; place-items: center; font-size: 15px; font-weight: 800; flex-shrink: 0; }
 .nav-user-name { font-weight: 700; color: var(--text); font-size: 14px; }
 .nav-user-role { font-size: 12px; color: var(--text-muted); }
 .nav-icon { display: inline-flex; margin-inline-end: 10px; flex-shrink: 0; }
@@ -557,8 +579,6 @@ input[type=number], input[type=datetime-local] { direction: ltr; text-align: sta
     .btn-lg { width: 100%; }
     .tbl { font-size: 12px; }
     .tbl th, .tbl td { padding: 9px 10px; }
-    .nav-top { padding-inline-end: 5rem; }
-    .navbar-toggler { inset-inline-end: 1rem; }
 }
 
 @media (max-width: 420px) {
