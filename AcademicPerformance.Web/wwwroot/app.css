@@ -39,6 +39,10 @@
     --warning-soft: #fffbeb;
     --danger: #b91c1c;
     --danger-soft: #fef2f2;
+    /* Score-band fills (bars, legend). Light: the status colors; dark: muted versions, not the bright status text colors. */
+    --chart-good: var(--success);
+    --chart-mid: var(--warning);
+    --chart-bad: var(--danger);
 
     /* Former gradients, now solid: pages not yet redesigned still reference these names. */
     --grad-primary: var(--primary);
@@ -105,6 +109,9 @@ body.dark, .dark {
     --warning-soft: rgba(251, 191, 36, .12);
     --danger: #f87171;
     --danger-soft: rgba(248, 113, 113, .12);
+    --chart-good: #3f8f5f;
+    --chart-mid: #b8862f;
+    --chart-bad: #b85450;
 
     --course-1: #7fa3cc;
     --course-2: #a993c9;
@@ -345,10 +352,10 @@ main { flex: 1; min-width: 0; }
 .bar-chart { display: flex; align-items: flex-end; gap: 14px; height: 240px; padding: 10px 6px 0; border-bottom: 1.5px solid var(--border); overflow-x: auto; }
 .bar-col { flex: 1; min-width: 44px; max-width: 80px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
 .bar { width: 100%; border-radius: 6px 6px 2px 2px; background: var(--primary); min-height: 4px; transition: height .5s var(--ease); position: relative; }
-/* Score bands: solid muted status colors (same as .legend-dot). */
-.bar.good { background: var(--success); }
-.bar.mid { background: var(--warning); }
-.bar.bad { background: var(--danger); }
+/* Score bands: solid muted colors (same as .legend-dot). */
+.bar.good { background: var(--chart-good); }
+.bar.mid { background: var(--chart-mid); }
+.bar.bad { background: var(--chart-bad); }
 .bar-val { font-size: 12px; font-weight: 800; color: var(--text); }
 .bar-labels { display: flex; gap: 14px; padding: 8px 6px 0; overflow: hidden; }
 .bar-lbl { flex: 1; min-width: 44px; max-width: 80px; font-size: 11px; color: var(--text-muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -364,7 +371,7 @@ main { flex: 1; min-width: 0; }
 .g-F, .bar.g-F { background: var(--grade-f); }
 .grade-chart { height: 200px; }
 .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: middle; margin-inline-end: 4px; }
-.legend-dot.good { background: var(--success); } .legend-dot.mid { background: var(--warning); } .legend-dot.bad { background: var(--danger); }
+.legend-dot.good { background: var(--chart-good); } .legend-dot.mid { background: var(--chart-mid); } .legend-dot.bad { background: var(--chart-bad); }
 
 /* ═══════════════════════════════════════════════════════════
    Course viewer — 3 resizable panels
@@ -420,6 +427,8 @@ body.resizing { cursor: col-resize !important; user-select: none; }
 .countdown { font-variant-numeric: tabular-nums; font-weight: 800; direction: ltr; unicode-bidi: isolate; }
 
 .timer-bar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-sm); padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+/* Span the full content width: cancel the article's side padding (MainLayout.razor.css, wide screens only). */
+@media (min-width: 641px) { .timer-bar { margin-inline: -1.5rem -2rem; } }
 .timer { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; padding: 6px 16px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-text); }
 .timer.warn { background: var(--warning-soft); color: var(--warning); }
 .timer.danger { background: var(--danger-soft); color: var(--danger); animation: pulse 1s infinite; }
@@ -590,7 +599,9 @@ input[type=number], input[type=datetime-local] { direction: ltr; text-align: sta
 }
 
 @media (max-width: 420px) {
-    .kpi-grid { grid-template-columns: 1fr; }
+    /* KPI cards stay 2x2 (from the 900px rule); tighten them so label and number fit. */
+    .kpi { padding: 12px; gap: 10px; }
+    .kpi-icon { width: 34px; height: 34px; }
     .ai-modes { grid-template-columns: 1fr 1fr 1fr; }
     .quiz-card > * { width: 100%; }
 }

@@ -23,22 +23,18 @@ else
             </div>
         </div>
 
-        @if (QuizzesFirst)
-        {
-            @UpcomingSection
-        }
-
-        <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.MenuBook" Size="Size.Small" /></div><div><div class="kpi-val">@courses.Count</div><div class="kpi-lbl">@L["KpiCourses"]</div></div></div>
-            <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Assignment" Size="Size.Small" /></div><div><div class="kpi-val">@rows.Count</div><div class="kpi-lbl">@L["KpiAttempts"]</div></div></div>
-            <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /></div><div><div class="kpi-val">@(rows.Any() ? Math.Round(rows.Average(r => r.Attempt.Percentage), 1) : 0)%</div><div class="kpi-lbl">@L["KpiAverage"]</div></div></div>
-            <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.EmojiEvents" Size="Size.Small" /></div><div><div class="kpi-val">@(rows.Any() ? rows.Max(r => r.Attempt.Percentage) : 0)%</div><div class="kpi-lbl">@L["KpiBest"]</div></div></div>
-        </div>
-
+        @* Quizzes page: only upcoming quizzes + history. KPIs and the chart belong to the dashboard. *@
         @if (!QuizzesFirst)
         {
-            @UpcomingSection
+            <div class="kpi-grid">
+                <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.MenuBook" Size="Size.Small" /></div><div><div class="kpi-val">@courses.Count</div><div class="kpi-lbl">@L["KpiCourses"]</div></div></div>
+                <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Assignment" Size="Size.Small" /></div><div><div class="kpi-val">@rows.Count</div><div class="kpi-lbl">@L["KpiAttempts"]</div></div></div>
+                <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /></div><div><div class="kpi-val">@(rows.Any() ? Math.Round(rows.Average(r => r.Attempt.Percentage), 1) : 0)%</div><div class="kpi-lbl">@L["KpiAverage"]</div></div></div>
+                <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.EmojiEvents" Size="Size.Small" /></div><div><div class="kpi-val">@(rows.Any() ? rows.Max(r => r.Attempt.Percentage) : 0)%</div><div class="kpi-lbl">@L["KpiBest"]</div></div></div>
+            </div>
         }
+
+        @UpcomingSection
 
         @if (!rows.Any())
         {
@@ -46,30 +42,33 @@ else
         }
         else
         {
-            <div class="card mb">
-                <h3 class="card-title mb">@L["PerformanceOverTime"]</h3>
-                <div class="bar-chart">
-                    @foreach (var r in rows)
-                    {
-                        var pct = r.Attempt.Percentage;
-                        <div @key="r.Attempt.Id" class="bar-col" title="@r.QuizTitle — @pct% — @UiFormat.Date(r.Attempt.SubmittedAt)">
-                            <span class="bar-val">@pct%</span>
-                            <div class="bar @UiFormat.ScoreClass(pct)" style="height:@pct.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
-                        </div>
-                    }
+            @if (!QuizzesFirst)
+            {
+                <div class="card mb">
+                    <h3 class="card-title mb">@L["PerformanceOverTime"]</h3>
+                    <div class="bar-chart">
+                        @foreach (var r in rows)
+                        {
+                            var pct = r.Attempt.Percentage;
+                            <div @key="r.Attempt.Id" class="bar-col" title="@r.QuizTitle — @pct% — @UiFormat.Date(r.Attempt.SubmittedAt)">
+                                <span class="bar-val">@pct%</span>
+                                <div class="bar @UiFormat.ScoreClass(pct)" style="height:@pct.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                            </div>
+                        }
+                    </div>
+                    <div class="bar-labels">
+                        @foreach (var r in rows)
+                        {
+                            <span @key="r.Attempt.Id" class="bar-lbl" title="@r.QuizTitle"><span dir="auto">@r.QuizTitle</span><br /><span class="ltr">@r.Attempt.SubmittedAt.ToString("MM/dd")</span></span>
+                        }
+                    </div>
+                    <div class="row small muted mt">
+                        <span><span class="legend-dot good"></span> @L["LegendGood"]</span>
+                        <span><span class="legend-dot mid"></span> 50–74%</span>
+                        <span><span class="legend-dot bad"></span> @L["LegendBad"]</span>
+                    </div>
                 </div>
-                <div class="bar-labels">
-                    @foreach (var r in rows)
-                    {
-                        <span @key="r.Attempt.Id" class="bar-lbl" title="@r.QuizTitle"><span dir="auto">@r.QuizTitle</span><br /><span class="ltr">@r.Attempt.SubmittedAt.ToString("MM/dd")</span></span>
-                    }
-                </div>
-                <div class="row small muted mt">
-                    <span><span class="legend-dot good"></span> @L["LegendGood"]</span>
-                    <span><span class="legend-dot mid"></span> 50–74%</span>
-                    <span><span class="legend-dot bad"></span> @L["LegendBad"]</span>
-                </div>
-            </div>
+            }
 
             <div class="card">
                 <h3 class="card-title mb">@L["History"]</h3>
