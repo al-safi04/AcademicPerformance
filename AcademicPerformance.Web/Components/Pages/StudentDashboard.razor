@@ -72,6 +72,7 @@ else
 
             @* Dashboard: only the latest attempts; the full history lives on the quizzes page. *@
             var history = rows.OrderByDescending(r => r.Attempt.SubmittedAt);
+            var shown = (QuizzesFirst ? history : history.Take(RecentCount)).ToList();
             <div class="card">
                 <div class="card-head">
                     <h3 class="card-title">@(QuizzesFirst ? L["History"] : L["RecentAttempts"])</h3>
@@ -80,11 +81,26 @@ else
                         <a class="btn btn-ghost btn-sm" style="margin-inline-start:auto" href="/student/quizzes">@L["ViewAll"]</a>
                     }
                 </div>
-                <div class="table-wrap">
+                @* Phones get one card per attempt (CSS swaps them); the table stays on wider screens. *@
+                <div class="attempt-cards">
+                    @foreach (var r in shown)
+                    {
+                        var a = r.Attempt;
+                        <a @key="a.Id" class="attempt-card" href="/quiz/@a.QuizId">
+                            <span class="attempt-info">
+                                <span class="bold" dir="auto">@r.QuizTitle</span>
+                                <span class="small muted" dir="auto">@r.CourseTitle</span>
+                                <span class="small muted">@UiFormat.Date(a.SubmittedAt)</span>
+                            </span>
+                            <span class="badge @UiFormat.ScoreBadge(a.Percentage)">@a.Score/@a.TotalQuestions · @a.Percentage%</span>
+                        </a>
+                    }
+                </div>
+                <div class="table-wrap attempt-table">
                     <table class="tbl">
                         <thead><tr><th>@L["ColQuiz"]</th><th>@L["ColCourse"]</th><th>@L["ColScore"]</th><th>@L["ColPercent"]</th><th>@L["ColDate"]</th><th>@L["ColDuration"]</th><th></th></tr></thead>
                         <tbody>
-                            @foreach (var r in QuizzesFirst ? history : history.Take(RecentCount))
+                            @foreach (var r in shown)
                             {
                                 var a = r.Attempt;
                                 <tr @key="r.Attempt.Id">

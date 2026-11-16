@@ -414,6 +414,7 @@ body.resizing { cursor: col-resize !important; user-select: none; }
     .panels > .panel-files, .panels > .panel-ai { flex-basis: auto; }   /* beats the 1200px rule below and saved drag widths */
     /* One panel at a time: it grows with its content and the page scrolls, instead of a short inner scroll box. */
     .panel-body { flex: none; overflow: visible; }
+    .panels .chat-log { max-height: none; overflow: visible; }   /* no nested scroll inside the Assistant tab */
     .panel-viewer { min-height: 360px; }
     .splitter { display: none; }
 }
@@ -575,6 +576,17 @@ body.resizing { cursor: col-resize !important; user-select: none; }
 .upcoming-item { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
 .upcoming-item.is-active { border-color: var(--success); border-inline-start-width: 4px; }
 
+/* Attempt history: table on wide screens, one small card per attempt on phones. */
+.attempt-cards { display: none; flex-direction: column; gap: 8px; }
+.attempt-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none; }
+.attempt-card:hover { background: var(--surface-2); }
+.attempt-card:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.attempt-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+@media (max-width: 640.98px) {
+    .attempt-cards { display: flex; }
+    .attempt-table { display: none; }
+}
+
 /* ═══════════════════════════════════════════════════════════
    Announcements
    ═══════════════════════════════════════════════════════════ */
@@ -682,7 +694,8 @@ body.dark, .dark {
 .slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; padding: 18px; background: var(--canvas); border-radius: 0 0 var(--radius) var(--radius); max-width: 860px; margin: 0 auto; }
 .slide { position: relative; aspect-ratio: 16 / 9; background: var(--paper); color: var(--paper-text); border-radius: 10px; box-shadow: 0 4px 16px rgba(0, 0, 0, .14); padding: 26px 26px 30px; overflow: hidden; display: flex; flex-direction: column; }
 .slide-band { position: absolute; inset-block-start: 0; inset-inline: 0; height: 6px; background: var(--slide-accent); }
-.slide-num { position: absolute; inset-block-end: 8px; inset-inline-end: 12px; font-size: 11px; font-weight: 800; color: var(--paper-muted); direction: ltr; }
+/* The box follows the slide's direction (opposite corner to .slide-foot); only the "1 / 4" text inside is LTR (.ltr). */
+.slide-num { position: absolute; inset-block-end: 8px; inset-inline-end: 12px; font-size: 11px; font-weight: 800; color: var(--paper-muted); }
 .slide-title { margin: 0 0 12px; font-size: 18px; font-weight: 800; padding-bottom: 8px; border-bottom: 2px solid var(--paper-rule); }
 .slide-list { margin: 0; padding-inline-start: 20px; font-size: 13.5px; line-height: 1.85; overflow: hidden; }
 .slide-list li::marker { color: var(--ppt-orange); }
@@ -707,6 +720,10 @@ body.dark, .dark {
     .pdf-p, .word-p { font-size: 15px; }
     .word-page { padding: 28px 22px; }
     .slides { grid-template-columns: 1fr; }
+    /* Narrow slides grow with their text instead of keeping 16:9; the bottom padding keeps the
+       absolutely placed footer and slide number clear of the bullets. */
+    .slide { aspect-ratio: auto; padding: 20px 18px 36px; }
+    .slide-list { overflow: visible; }
 }
 
 /* ═══════════════════════════════════════════════════════════

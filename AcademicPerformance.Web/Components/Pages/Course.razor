@@ -128,7 +128,7 @@ else
                                                 var slide = Slide(paras[i]);
                                                 <section class="slide" style="--slide-accent:var(--course-@UiFormat.CourseAccent(course.Id))">
                                                     <div class="slide-band"></div>
-                                                    <span class="slide-num">@(i + 1) / @paras.Count</span>
+                                                    <span class="slide-num"><span class="ltr">@(i + 1) / @paras.Count</span></span>
                                                     <h3 class="slide-title">@slide.Title</h3>
                                                     @if (slide.Bullets.Any())
                                                     {
