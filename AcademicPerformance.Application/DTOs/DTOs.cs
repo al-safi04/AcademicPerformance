@@ -38,5 +38,4 @@ public class AppNotification
 {
     public string Message { get; set; } = "";
     public string Type { get; set; } = "success";
-    public string Icon { get; set; } = "✅";
 }

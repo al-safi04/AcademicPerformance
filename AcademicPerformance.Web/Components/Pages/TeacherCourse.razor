@@ -90,7 +90,7 @@ else
                                     <div class="file-name" dir="auto">@f.Name</div>
                                     <div class="file-meta"><span dir="auto">@(string.IsNullOrWhiteSpace(f.Description) ? f.Type.ToString() : f.Description)</span> · @UiFormat.Date(f.UploadedAt)@(f.HasBinary ? $" · {FormatSize(f.FileSize)}" : "")</div>
                                 </div>
-                                <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["DeleteNamed", f.Name]" @onclick="() => AskDelete(DeleteKind.File, f.Id, f.Name)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
+                                <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["DeleteNamed", Bidi.Isolate(f.Name)]" @onclick="() => AskDelete(DeleteKind.File, f.Id, f.Name)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                             </div>
                         }
                     </div>
@@ -122,7 +122,7 @@ else
                                 </div>
                                 <span class="badge badge-blue">@L["Submissions", attemptsCount, AppState.EnrolledCount(course.Id)]</span>
                                 <button class="btn btn-ghost btn-sm" @onclick="() => ShowAnalytics(q.Id)">@L["Analytics"]</button>
-                                <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["DeleteNamed", q.Title]" @onclick="() => AskDelete(DeleteKind.Quiz, q.Id, q.Title)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
+                                <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["DeleteNamed", Bidi.Isolate(q.Title)]" @onclick="() => AskDelete(DeleteKind.Quiz, q.Id, q.Title)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                             </div>
                         }
                     </div>
@@ -531,7 +531,7 @@ else
             }
             catch (IOException ex)
             {
-                p.Error = L["FileReadFailed", ex.Message];
+                p.Error = L["FileReadFailed", Bidi.Isolate(ex.Message)];
             }
             StateHasChanged();
         }

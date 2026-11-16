@@ -1,5 +1,6 @@
 ﻿@rendermode InteractiveServer
 @inject AppState AppState
+@inject IStringLocalizer<Layout.MainLayout> L
 @implements IDisposable
 
 @if (toasts.Any())
@@ -10,15 +11,15 @@
             <div @key="t" class="toast toast-@t.Type @(t.Visible ? "toast-in" : "toast-out")">
                 <MudIcon Class="toast-icon" Icon="@TypeIcon(t.Type)" Size="Size.Small" />
                 <span class="toast-msg">@t.Message</span>
-                <button type="button" class="toast-close" aria-label="Close" @onclick="()=>Dismiss(t)"><MudIcon Icon="@Icons.Material.Outlined.Close" Size="Size.Small" /></button>
+                <button type="button" class="toast-close" aria-label="@L["Dismiss"]" @onclick="()=>Dismiss(t)"><MudIcon Icon="@Icons.Material.Outlined.Close" Size="Size.Small" /></button>
             </div>
         }
     </div>
 }
 
 <style>
-    .toast-wrap { pointer-events: none; position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column-reverse; gap: 10px; z-index: 9999; direction: rtl; }
-    .toast { pointer-events: all; display: flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 14px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 30px rgba(0,0,0,0.22); min-width: 240px; max-width: 380px; transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+    .toast-wrap { pointer-events: none; position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column-reverse; gap: 10px; z-index: 9999; }
+    .toast { pointer-events: all; display: flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 30px rgba(0,0,0,0.22); min-width: 240px; max-width: 380px; transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
     .toast-in  { opacity: 1; transform: translateY(0) scale(1); }
     .toast-out { opacity: 0; transform: translateY(16px) scale(0.95); }
     .toast-success { background: #166534; color: #dcfce7; }
@@ -41,7 +42,7 @@
 
     private List<ToastItem> toasts = new();
 
-    // Material icon per notification type (the emoji in AppNotification.Icon is not shown).
+    // One Material icon per notification type; messages themselves carry no emoji.
     private static string TypeIcon(string type) => type switch
     {
         "error" => Icons.Material.Outlined.ErrorOutline,

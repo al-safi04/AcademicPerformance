@@ -1,4 +1,4 @@
-using AcademicPerformance.Application.Services;
+﻿using AcademicPerformance.Application.Services;
 using AcademicPerformance.Domain.Entities;
 using AcademicPerformance.Domain.Enums;
 using AcademicPerformance.Domain.Interfaces;
@@ -596,8 +596,9 @@ public class AppStateTests : IDisposable
     }
 
     [Theory]
-    [InlineData("ar-JO", "أهلاً مدير!")]
-    [InlineData("en", "Welcome, مدير!")]
+    // The name is wrapped in bidi isolates (FSI…PDI) so it keeps its order inside the sentence.
+    [InlineData("ar-JO", "أهلاً ⁨مدير⁩!")]
+    [InlineData("en", "Welcome, ⁨مدير⁩!")]
     public void Login_WelcomeToast_FollowsTheUiLanguage(string culture, string expected)
     {
         CultureInfo.CurrentUICulture = new CultureInfo(culture);

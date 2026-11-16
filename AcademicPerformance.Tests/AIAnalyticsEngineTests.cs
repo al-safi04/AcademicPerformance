@@ -241,6 +241,16 @@ public class AIAnalyticsEngineTests
         s.Paragraphs.Concat(s.Bullets).SelectMany(t => Numbers.Matches(t).Select(m => m.Value)).Order().ToList();
 
     [Fact]
+    public void Report_InEnglish_IsolatesAnArabicCourseTitle()
+    {
+        var (quizzes, attempts, students) = MixedClass();
+        var report = _engine.Analyze(1, "بحوث ومشروع تخرج 1", quizzes, attempts, students, Now, English);
+
+        // Without the isolate the trailing "1" jumps to the start of the title in an LTR sentence.
+        report.Sections[0].Paragraphs[0].Should().Contain("“⁨بحوث ومشروع تخرج 1⁩”");
+    }
+
+    [Fact]
     public void NoDataReport_FollowsTheRequestedLanguage()
     {
         var en = _engine.Analyze(1, "Data Structures", new List<Quiz> { Quiz(1, 5) }, new List<QuizAttempt>(), new List<AppUser> { Student(1) }, Now, English);

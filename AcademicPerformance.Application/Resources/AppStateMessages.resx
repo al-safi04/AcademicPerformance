@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -139,7 +139,7 @@
     <value>تعذّر تحديث الاختبار</value>
   </data>
   <data name="ResultsPublished" xml:space="preserve">
-    <value>تم نشر نتائج: {0} ✅</value>
+    <value>تم نشر نتائج: {0}</value>
   </data>
   <data name="ResultsHidden" xml:space="preserve">
     <value>تم إخفاء نتائج: {0}</value>
@@ -166,10 +166,10 @@
     <value>تعذّر حفظ إجاباتك — لم يتم التسليم، حاول مرة أخرى</value>
   </data>
   <data name="SubmittedLate" xml:space="preserve">
-    <value>انتهى الوقت، وتم تسليم إجاباتك المحفوظة ✓ نتيجتك: {0}/{1}</value>
+    <value>انتهى الوقت، وتم تسليم إجاباتك المحفوظة. نتيجتك: {0}/{1}</value>
   </data>
   <data name="Submitted" xml:space="preserve">
-    <value>تم تسليم الاختبار ✓ نتيجتك: {0}/{1}</value>
+    <value>تم تسليم الاختبار. نتيجتك: {0}/{1}</value>
   </data>
   <data name="UserAdminOnly" xml:space="preserve">
     <value>إضافة المستخدمين للمدير فقط</value>
@@ -232,7 +232,7 @@
     <value>تعذّر نشر الإعلان</value>
   </data>
   <data name="AnnouncementPosted" xml:space="preserve">
-    <value>تم نشر الإعلان: {0} 📢</value>
+    <value>تم نشر الإعلان: {0}</value>
   </data>
   <data name="AnnouncementDeleteNoPermission" xml:space="preserve">
     <value>لا تملك صلاحية حذف هذا الإعلان</value>

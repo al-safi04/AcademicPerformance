@@ -12,7 +12,7 @@
 
 @if (IsBarePage)
 {
-    @* Login has no app shell; it renders its own centered card and corner toggles. *@
+    @* Login and Error have no app shell; they render their own centered card. *@
     <main class="bare-main @(AppState.IsDarkMode ? "dark" : "")">@Body</main>
 }
 else
@@ -31,8 +31,16 @@ else
             }
             else
             {
-                <div class="empty" style="min-height:60vh;justify-content:center">
-                    <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                @* Page skeleton while the session is restored (usually a few milliseconds after connecting). *@
+                <div class="pg skel-page" role="status" aria-label="@L["Loading"]">
+                    <div class="skel skel-title"></div>
+                    <div class="skel skel-line"></div>
+                    <div class="skel-grid">
+                        <div class="skel skel-card"></div>
+                        <div class="skel skel-card"></div>
+                        <div class="skel skel-card"></div>
+                    </div>
+                    <div class="skel skel-block"></div>
                 </div>
             }
         </article>
@@ -46,14 +54,15 @@ else
 <div id="blazor-error-ui" data-nosnippet>
     @L["ErrorOccurred"]
     <a href="." class="reload">@L["Reload"]</a>
-    <span class="dismiss">🗙</span>
+    <button type="button" class="dismiss" aria-label="@L["Dismiss"]"><MudIcon Icon="@Icons.Material.Outlined.Close" Size="Size.Small" /></button>
 </div>
 
 @code {
     private bool ready;
 
     // Re-evaluated on every navigation: the router re-renders the layout with the new Body.
-    private bool IsBarePage => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Equals("login", StringComparison.OrdinalIgnoreCase);
+    // /Error is bare too: it is rendered statically after a failure, without a session to fill the sidebar.
+    private bool IsBarePage => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].ToLowerInvariant() is "login" or "error";
 
     protected override void OnInitialized() => AppState.OnThemeChange += OnThemeChanged;
 

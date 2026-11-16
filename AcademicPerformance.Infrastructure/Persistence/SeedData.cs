@@ -15,7 +15,7 @@ internal static class SeedData
     private record QuestionSeed(string Text, string[] Options, int Correct);
     /// <param name="Difficulty">Question indices from hardest to easiest; wrong answers are drawn from the front.</param>
     private record QuizSeed(string Title, int[] Difficulty, QuestionSeed[] Questions);
-    private record CourseSeed(int Id, string Title, string Code, int TeacherId, string Icon, string Color,
+    private record CourseSeed(int Id, string Title, string Code, int TeacherId,
                               int[] Students, FileSeed[] Files, QuizSeed[] Quizzes);
 
     private const int StudentIdBase = 100; // s001 => Id 101
@@ -60,7 +60,7 @@ internal static class SeedData
         b.Entity<CourseModel>().HasData(Courses.Select(c => new CourseModel
         {
             Id = c.Id, Title = c.Title, Code = c.Code, TeacherId = c.TeacherId,
-            Icon = c.Icon, Color = c.Color, CreatedAt = c.Id <= 2 ? new DateTime(2026, 1, 1) : AccountsCreated
+            CreatedAt = c.Id <= 2 ? new DateTime(2026, 1, 1) : AccountsCreated
         }));
 
         // ── Enrollments (the demo "student" account keeps its original two courses) ──
@@ -259,7 +259,7 @@ internal static class SeedData
     private static readonly CourseSeed[] Courses =
     {
         // ═══════════════════════ 1. Graduation research project ═══════════════════════
-        new(1, "بحوث ومشروع تخرج 1", "901497", 2, "🎓", "linear-gradient(135deg,#4facfe,#00c6ff)", Range(1, 15),
+        new(1, "بحوث ومشروع تخرج 1", "901497", 2, Range(1, 15),
             new FileSeed[]
             {
                 new("منهجية البحث العلمي.pdf", FileType.PDF, "أسس البحث العلمي وخطواته في مشاريع الحاسب", new DateTime(2026, 9, 3, 10, 15, 0), """
@@ -332,7 +332,7 @@ internal static class SeedData
             }),
 
         // ═══════════════════════ 2. Cloud & mobile computing ═══════════════════════
-        new(2, "الحوسبة السحابية والمتنقلة", "901327", 2, "☁️", "linear-gradient(135deg,#667eea,#764ba2)", Range(5, 20),
+        new(2, "الحوسبة السحابية والمتنقلة", "901327", 2, Range(5, 20),
             new FileSeed[]
             {
                 new("مقدمة في الحوسبة السحابية.pdf", FileType.PDF, "تعريف الحوسبة السحابية وخصائصها الأساسية", new DateTime(2026, 9, 2, 9, 30, 0), """
@@ -422,7 +422,7 @@ internal static class SeedData
             }),
 
         // ═══════════════════════ 3. Advanced web programming ═══════════════════════
-        new(3, "برمجة الويب المتقدمة", "901201", 4, "🌐", "linear-gradient(135deg,#43e97b,#38f9d7)", Range(1, 10).Concat(Range(21, 25)).ToArray(),
+        new(3, "برمجة الويب المتقدمة", "901201", 4, Range(1, 10).Concat(Range(21, 25)).ToArray(),
             new FileSeed[]
             {
                 new("بنية تطبيقات الويب.pdf", FileType.PDF, "العميل والخادم وبروتوكول HTTP", new DateTime(2026, 9, 4, 10, 0, 0), """
@@ -495,7 +495,7 @@ internal static class SeedData
             }),
 
         // ═══════════════════════ 4. Databases ═══════════════════════
-        new(4, "قواعد البيانات", "901305", 4, "🗄️", "linear-gradient(135deg,#fa709a,#fee140)", Range(11, 25),
+        new(4, "قواعد البيانات", "901305", 4, Range(11, 25),
             new FileSeed[]
             {
                 new("النموذج العلائقي.pdf", FileType.PDF, "الجداول والمفاتيح والعلاقات", new DateTime(2026, 9, 3, 12, 0, 0), """
@@ -568,7 +568,7 @@ internal static class SeedData
             }),
 
         // ═══════════════════════ 5. Computer networks ═══════════════════════
-        new(5, "شبكات الحاسوب", "901289", 5, "📡", "linear-gradient(135deg,#30cfd0,#330867)", Range(16, 30),
+        new(5, "شبكات الحاسوب", "901289", 5, Range(16, 30),
             new FileSeed[]
             {
                 new("نموذج OSI.pdf", FileType.PDF, "الطبقات السبع ووظائفها", new DateTime(2026, 9, 2, 11, 0, 0), """
@@ -640,7 +640,7 @@ internal static class SeedData
             }),
 
         // ═══════════════════════ 6. Software engineering ═══════════════════════
-        new(6, "هندسة البرمجيات", "901401", 6, "🛠️", "linear-gradient(135deg,#f093fb,#f5576c)", Range(1, 8).Concat(Range(21, 30)).ToArray(),
+        new(6, "هندسة البرمجيات", "901401", 6, Range(1, 8).Concat(Range(21, 30)).ToArray(),
             new FileSeed[]
             {
                 new("دورة حياة تطوير البرمجيات.pdf", FileType.PDF, "مراحل SDLC ونماذجها", new DateTime(2026, 9, 1, 13, 0, 0), """

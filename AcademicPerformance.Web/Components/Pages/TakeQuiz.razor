@@ -35,7 +35,7 @@ else if (phase == Phase.Closed)
         <div class="lobby card">
             <MudIcon Icon="@Icons.Material.Outlined.TimerOff" Size="Size.Large" Style="color:var(--text-muted)" />
             <h1 class="pg-title mt">@L["TimeOver"]</h1>
-            <p class="muted">@L["ClosedNoAttempt", quiz.Title, UiFormat.Date(quiz.EndDate)]</p>
+            <p class="muted">@L["ClosedNoAttempt", Bidi.Isolate(quiz.Title), UiFormat.Date(quiz.EndDate)]</p>
             <a class="btn btn-ghost mt" href="/course/@quiz.CourseId">@L["BackToCourse"]</a>
         </div>
     </div>

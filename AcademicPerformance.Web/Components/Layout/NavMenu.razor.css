@@ -78,7 +78,7 @@
         width: min(300px, 85vw);
         overflow-y: auto;
         overscroll-behavior: contain;
-        background: var(--sidebar-bg);
+        background: var(--surface);
         border-inline-end: 1px solid var(--border);
         box-shadow: var(--shadow-lg);
         transform: translateX(-100%);

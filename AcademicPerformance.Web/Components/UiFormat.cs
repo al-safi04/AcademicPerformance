@@ -1,4 +1,4 @@
-using AcademicPerformance.Domain.Enums;
+﻿using AcademicPerformance.Domain.Enums;
 
 namespace AcademicPerformance.Web.Components;
 
@@ -11,14 +11,6 @@ public static class UiFormat
         var hms = t.TotalHours >= 1 ? $"{(int)t.TotalHours % 24:00}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes:00}:{t.Seconds:00}";
         return t.Days > 0 ? $"{t.Days}d {hms}" : hms;
     }
-
-    public static string FileIcon(FileType t) => t switch
-    {
-        FileType.PDF => "📕",
-        FileType.PPT => "📙",
-        FileType.Word => "📘",
-        _ => "📄"
-    };
 
     /// <summary>Outlined Material icon for a file type (design system v2: no emoji).</summary>
     public static string FileTypeIcon(FileType t) => t switch
@@ -42,5 +34,5 @@ public static class UiFormat
     /// two number runs out right-to-left and the time shows before the date. Plain text, so it also works
     /// inside localized format strings and title attributes.
     /// </summary>
-    public static string Date(DateTime d) => $"⁦{d:yyyy/MM/dd HH:mm}⁩";
+    public static string Date(DateTime d) => AcademicPerformance.Application.Services.Bidi.Ltr($"{d:yyyy/MM/dd HH:mm}");
 }

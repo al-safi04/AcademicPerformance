@@ -20,7 +20,7 @@ else
             <div class="pg-icon"><MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /></div>
             <div>
                 <h1 class="pg-title">@L["Title"]</h1>
-                <p class="pg-sub"><span dir="auto">@course.Title</span> · <span class="ltr">@course.Code</span> @if (report != null) { <span>· @L["LastRun", UiFormat.Date(report.GeneratedAt)]</span> }</p>
+                <p class="pg-sub"><span dir="auto">@course.Title</span> · <span class="ltr">@course.Code</span> @if (report != null) { <span>&nbsp;· @L["LastRun", UiFormat.Date(report.GeneratedAt)]</span> }</p>
             </div>
             <div class="pg-actions no-print">
                 <button class="btn btn-ghost" disabled="@loading" @onclick="Run"><MudIcon Icon="@Icons.Material.Outlined.Refresh" Size="Size.Small" />@(loading ? L["Running"] : L["Rerun"])</button>

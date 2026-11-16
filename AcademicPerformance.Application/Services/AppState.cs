@@ -110,17 +110,17 @@ public class AppState
     /// <summary>
     /// A user-facing message from Resources/AppStateMessages*.resx in the current UI culture, which the Web layer
     /// sets per circuit from the culture cookie (the same culture its IStringLocalizer uses). Arabic is the neutral resource.
+    /// Names and titles are bidi-isolated so an Arabic title keeps its order inside an English toast (and vice versa).
     /// </summary>
     private static string Msg(string key, params object[] args)
     {
         var text = MessageResources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
-        return args.Length == 0 ? text : string.Format(CultureInfo.CurrentCulture, text, args);
+        return args.Length == 0 ? text : string.Format(CultureInfo.CurrentCulture, text, Bidi.Args(args, CultureInfo.CurrentCulture));
     }
 
     public void Notify(string msg, string type = "success")
     {
-        string icon = type switch { "success" => "✅", "error" => "❌", "warning" => "⚠️", _ => "ℹ️" };
-        OnNotify?.Invoke(new AppNotification { Message = msg, Type = type, Icon = icon });
+        OnNotify?.Invoke(new AppNotification { Message = msg, Type = type });
     }
 
     // ── Validation & save helpers ──

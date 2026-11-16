@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
 
 /* ═══════════════════════════════════════════════════════════
    Design tokens
@@ -44,10 +44,6 @@
     --chart-mid: var(--warning);
     --chart-bad: var(--danger);
 
-    /* Former gradients, now solid: pages not yet redesigned still reference these names. */
-    --grad-primary: var(--primary);
-    --grad-accent: var(--primary);
-    --sidebar-bg: var(--surface);
 
     /* Restrained per-course accents (Home cards); chosen by course id. */
     --course-1: #4f7cac;
@@ -206,7 +202,7 @@ button, input, select, textarea { font-family: inherit; }
 .sidebar {
     width: var(--sidebar-w);
     flex-shrink: 0;
-    background: var(--sidebar-bg) !important;
+    background: var(--surface) !important;
     color: var(--text-2);
     position: sticky;
     top: 0;
@@ -372,7 +368,7 @@ main { flex: 1; min-width: 0; }
 
 /* ── Progress bar ── */
 .pbar { height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-.pbar > span { display: block; height: 100%; border-radius: inherit; background: var(--grad-primary); transition: width .4s var(--ease); }
+.pbar > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width .4s var(--ease); }
 /* Muted fills, same scale as the charts. */
 .pbar.green > span { background: var(--chart-good); }
 .pbar.red > span { background: var(--chart-bad); }
@@ -577,7 +573,6 @@ body.resizing { cursor: col-resize !important; user-select: none; }
 }
 .blazor-error-boundary::after { content: "An error has occurred."; }
 
-#blazor-error-ui { color: #1a1a2e; }
 
 /* ═══════════════════════════════════════════════════════════
    Nav badge (active quizzes not yet taken)
@@ -935,3 +930,71 @@ body.dark, .dark {
 @keyframes typingDot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
 
 .ai-slow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 10px; border-radius: var(--radius); background: var(--warning-soft); color: var(--warning); font-size: 12px; font-weight: 700; }
+
+/* ═══════════════════════════════════════════════════════════
+   Loading states (D5)
+   ═══════════════════════════════════════════════════════════ */
+/* Static loader from App.razor: visible until the interactive layout (or a static page) has rendered. */
+.boot-loader {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    background: var(--bg); color: var(--text-muted); font-family: var(--font); font-size: 14px; font-weight: 600;
+}
+body:has(.page, .bare-main, .status-page) .boot-loader { display: none; }
+.boot-spinner {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border-strong); border-top-color: var(--primary);
+    animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Page skeleton while the session is restored. */
+.skel { background: var(--surface-3); border-radius: var(--radius); animation: skel-pulse 1.4s ease-in-out infinite; }
+.skel-title { width: 240px; max-width: 60%; height: 28px; margin-bottom: 10px; }
+.skel-line { width: 360px; max-width: 80%; height: 14px; margin-bottom: 24px; }
+.skel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.skel-card { height: 96px; border-radius: var(--radius-lg); }
+.skel-block { height: 240px; border-radius: var(--radius-lg); }
+@keyframes skel-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) {
+    .skel, .boot-spinner { animation-duration: 3s; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Status pages: NotFound, Error (D5)
+   ═══════════════════════════════════════════════════════════ */
+.status-page { min-height: 70vh; display: grid; place-items: center; padding: 24px 16px; }
+.status-page.bare { min-height: 100vh; background: var(--bg); }
+.status-card {
+    width: 100%; max-width: 440px; text-align: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+    padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.status-code { font-size: 13px; font-weight: 700; color: var(--text-muted); letter-spacing: .04em; }
+.status-title { margin: 0; font-size: 22px; font-weight: 800; color: var(--text); }
+.status-text { margin: 0; color: var(--text-2); line-height: 1.7; }
+.status-card .pg-icon { margin-bottom: 4px; }
+.status-id { font-size: 12px; color: var(--text-muted); }
+
+/* ═══════════════════════════════════════════════════════════
+   Tables as cards on phones (D5): add .cards-sm to a .tbl, data-label to each cell, .card-head to the
+   title cell. One markup for both sizes, so it also works with <Virtualize> rows.
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 640.98px) {
+    .table-wrap:has(> .cards-sm) { overflow: visible; max-height: none; border: 0; background: transparent; }
+    .tbl.cards-sm, .tbl.cards-sm tbody, .tbl.cards-sm tr, .tbl.cards-sm td { display: block; width: 100%; }
+    .tbl.cards-sm thead { display: none; }
+    .tbl.cards-sm tr { box-sizing: border-box; padding: 10px 14px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .tbl.cards-sm tbody tr:hover td { background: transparent; }
+    /* <Virtualize> spacer rows are empty <tr>s: keep them invisible. */
+    .tbl.cards-sm tr:empty { padding: 0; margin: 0; border: 0; }
+    .tbl.cards-sm td, [dir="rtl"] .tbl.cards-sm td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; border: 0; text-align: end; font-size: 13px; }
+    .tbl.cards-sm td:not([data-label])::before { content: none; }
+    .tbl.cards-sm td::before { content: attr(data-label); flex-shrink: 0; color: var(--text-muted); font-size: 12px; font-weight: 600; text-align: start; }
+    .tbl.cards-sm td.card-head { font-size: 14px; font-weight: 700; padding-bottom: 6px; justify-content: flex-start; text-align: start; }
+    .tbl.cards-sm td.card-actions { justify-content: flex-end; padding-top: 6px; border-top: 1px solid var(--border); margin-top: 6px; }
+    .tbl.cards-sm td.card-actions:empty { display: none; }
+    .tbl.cards-sm .avg-cell { flex: 1; max-width: 60%; }
+    .tbl.cards-sm td .sel { max-width: 60%; }
+}
+.status-id code { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }

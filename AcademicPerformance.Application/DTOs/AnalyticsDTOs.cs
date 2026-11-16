@@ -1,4 +1,4 @@
-namespace AcademicPerformance.Application.DTOs;
+﻿namespace AcademicPerformance.Application.DTOs;
 
 // ═══════════════════════════════════════════════════════════
 // Output models of AIAnalyticsEngine. Scores and rates are percentages (0–100) unless noted.
@@ -153,7 +153,6 @@ public class KeyIndicators
 /// <summary>Algorithm 6 — one section of the generated report (Arabic or English).</summary>
 public class ReportSection
 {
-    public string Icon { get; set; } = "";
     public string Title { get; set; } = "";
     public List<string> Paragraphs { get; set; } = new();
     public List<string> Bullets { get; set; } = new();

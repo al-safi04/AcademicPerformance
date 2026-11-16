@@ -1,5 +1,15 @@
-﻿@page "/not-found"
+@page "/not-found"
 @layout MainLayout
+@inject IStringLocalizer<NotFound> L
 
-<h3>Not Found</h3>
-<p>Sorry, the content you are looking for does not exist.</p>
+<PageTitle>@L["PageTitle"]</PageTitle>
+
+<div class="status-page">
+    <div class="status-card">
+        <div class="pg-icon"><MudIcon Icon="@Icons.Material.Outlined.SearchOff" Size="Size.Small" /></div>
+        <div class="status-code ltr">404</div>
+        <h1 class="status-title">@L["Title"]</h1>
+        <p class="status-text">@L["Text"]</p>
+        <a class="btn btn-primary" href="/"><MudIcon Icon="@Icons.Material.Outlined.Home" Size="Size.Small" />@L["Home"]</a>
+    </div>
+</div>

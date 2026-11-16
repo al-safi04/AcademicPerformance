@@ -74,7 +74,7 @@ else
                             {
                                 var paras = Paragraphs(selectedFile.Content);
                                 var docTitle = System.IO.Path.GetFileNameWithoutExtension(selectedFile.Name);
-                                var meta = L["FileMeta", UiFormat.Date(selectedFile.UploadedAt), AppState.GetTeacherName(selectedFile.UploadedBy)];
+                                var meta = L["FileMeta", UiFormat.Date(selectedFile.UploadedAt), Bidi.Isolate(AppState.GetTeacherName(selectedFile.UploadedBy))];
 
                                 @if (selectedFile.HasBinary)
                                 {
@@ -756,7 +756,7 @@ else
         var sents = Sentences(text);
         var kws = Keywords(text);
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine(L["LocalSummaryTitle", selectedFile.Name] + "\n");
+        sb.AppendLine(L["LocalSummaryTitle", Bidi.Isolate(selectedFile.Name)] + "\n");
         sb.AppendLine(L["LocalKeyPoints"]);
         foreach (var s in sents.Take(5)) sb.AppendLine($"• {s}");
         if (kws.Any()) sb.AppendLine("\n" + L["LocalKeywords", string.Join(L["ListSep"], kws.Take(6))]);
@@ -773,7 +773,7 @@ else
             : sents.Where(s => s.Contains(topic, StringComparison.OrdinalIgnoreCase)).Take(4).ToList();
 
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine((topic == "" ? L["LocalExplainGeneral"] : L["LocalExplainTopic", topic]) + "\n");
+        sb.AppendLine((topic == "" ? L["LocalExplainGeneral"] : L["LocalExplainTopic", Bidi.Isolate(topic)]) + "\n");
         if (related.Any())
         {
             sb.AppendLine(L["LocalFileSays"]);
@@ -782,7 +782,7 @@ else
         }
         else
         {
-            sb.AppendLine(L["LocalNotFound", topic]);
+            sb.AppendLine(L["LocalNotFound", Bidi.Isolate(topic)]);
             sb.AppendLine(L["LocalTryAnother"]);
         }
         return sb.ToString();
@@ -809,7 +809,7 @@ else
         // Metadata questions so short files still produce a quiz.
         list.Add(new PracticeQuestion
         {
-            Text = L["LocalFileType", selectedFile.Name],
+            Text = L["LocalFileType", Bidi.Isolate(selectedFile.Name)],
             Options = Enum.GetNames<FileType>().ToList(),
             CorrectAnswer = selectedFile.Type.ToString()
         });

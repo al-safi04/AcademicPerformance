@@ -16,7 +16,15 @@
 </head>
 
 <body>
+    @* Static, shown from the first byte until the interactive layout renders (CSS hides it once .page or
+       .bare-main exists). Without it the page is blank while the circuit connects. *@
+    <div class="boot-loader" role="status">
+        <span class="brand-mark lg" aria-hidden="true">@(IsArabic ? "أ" : "A")</span>
+        <span class="boot-spinner" aria-hidden="true"></span>
+        <span class="boot-text">@(IsArabic ? "جارٍ التحميل…" : "Loading…")</span>
+    </div>
     <Routes @rendermode="PageRenderMode" />
+    <ReconnectModal />
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
     <script src="js/theme.js"></script>
     <script src="js/panels.js"></script>
@@ -28,8 +36,13 @@
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
 
+    private static bool IsArabic => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+
     // One interactive circuit for the whole app, without prerendering: the scoped AppState
     // (and the logged-in user) then lives for the whole tab instead of being rebuilt per request.
+    // Prerendering stays off on purpose: the session is restored from browser storage over JS interop, which is
+    // unavailable while prerendering, so every page would first render logged out (and redirect to /login).
+    // The static .boot-loader above covers the connection time instead.
     private IComponentRenderMode? PageRenderMode =>
         HttpContext.AcceptsInteractiveRouting() ? new InteractiveServerRenderMode(prerender: false) : null;
 }

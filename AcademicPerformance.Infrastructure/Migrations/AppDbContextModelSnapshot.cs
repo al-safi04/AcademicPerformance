@@ -17,7 +17,7 @@ namespace AcademicPerformance.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -833,9 +833,9 @@ namespace AcademicPerformance.Infrastructure.Migrations
                         {
                             Id = 1,
                             Code = "901497",
-                            Color = "linear-gradient(135deg,#4facfe,#00c6ff)",
+                            Color = "",
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Icon = "🎓",
+                            Icon = "",
                             TeacherId = 2,
                             Title = "بحوث ومشروع تخرج 1"
                         },
@@ -843,9 +843,9 @@ namespace AcademicPerformance.Infrastructure.Migrations
                         {
                             Id = 2,
                             Code = "901327",
-                            Color = "linear-gradient(135deg,#667eea,#764ba2)",
+                            Color = "",
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Icon = "☁️",
+                            Icon = "",
                             TeacherId = 2,
                             Title = "الحوسبة السحابية والمتنقلة"
                         },
@@ -853,9 +853,9 @@ namespace AcademicPerformance.Infrastructure.Migrations
                         {
                             Id = 3,
                             Code = "901201",
-                            Color = "linear-gradient(135deg,#43e97b,#38f9d7)",
+                            Color = "",
                             CreatedAt = new DateTime(2026, 9, 1, 8, 0, 0, 0, DateTimeKind.Unspecified),
-                            Icon = "🌐",
+                            Icon = "",
                             TeacherId = 4,
                             Title = "برمجة الويب المتقدمة"
                         },
@@ -863,9 +863,9 @@ namespace AcademicPerformance.Infrastructure.Migrations
                         {
                             Id = 4,
                             Code = "901305",
-                            Color = "linear-gradient(135deg,#fa709a,#fee140)",
+                            Color = "",
                             CreatedAt = new DateTime(2026, 9, 1, 8, 0, 0, 0, DateTimeKind.Unspecified),
-                            Icon = "🗄️",
+                            Icon = "",
                             TeacherId = 4,
                             Title = "قواعد البيانات"
                         },
@@ -873,9 +873,9 @@ namespace AcademicPerformance.Infrastructure.Migrations
                         {
                             Id = 5,
                             Code = "901289",
-                            Color = "linear-gradient(135deg,#30cfd0,#330867)",
+                            Color = "",
                             CreatedAt = new DateTime(2026, 9, 1, 8, 0, 0, 0, DateTimeKind.Unspecified),
-                            Icon = "📡",
+                            Icon = "",
                             TeacherId = 5,
                             Title = "شبكات الحاسوب"
                         },
@@ -883,9 +883,9 @@ namespace AcademicPerformance.Infrastructure.Migrations
                         {
                             Id = 6,
                             Code = "901401",
-                            Color = "linear-gradient(135deg,#f093fb,#f5576c)",
+                            Color = "",
                             CreatedAt = new DateTime(2026, 9, 1, 8, 0, 0, 0, DateTimeKind.Unspecified),
-                            Icon = "🛠️",
+                            Icon = "",
                             TeacherId = 6,
                             Title = "هندسة البرمجيات"
                         });

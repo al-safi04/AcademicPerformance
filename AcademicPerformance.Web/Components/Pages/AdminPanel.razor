@@ -42,20 +42,20 @@ else
                     else
                     {
                         <div class="table-wrap">
-                            <table class="tbl">
+                            <table class="tbl cards-sm">
                                 <thead><tr><th>@L["ColCourse"]</th><th>@L["ColCode"]</th><th>@L["ColTeacher"]</th><th class="center">@L["ColStudents"]</th><th class="center">@L["ColFiles"]</th><th class="center">@L["ColQuizzes"]</th><th style="min-width:150px">@L["ColAverage"]</th></tr></thead>
                                 <tbody>
                                     @foreach (var s in courseStats)
                                     {
                                         <tr @key="s.Course.Id">
-                                            <td class="bold"><span dir="auto">@s.Course.Title</span></td>
-                                            <td class="ltr">@s.Course.Code</td>
-                                            <td dir="auto">@AppState.GetTeacherName(s.Course.TeacherId)</td>
-                                            <td class="center">@AppState.EnrolledCount(s.Course.Id)</td>
-                                            <td class="center">@s.Files</td>
-                                            <td class="center">@s.Quizzes</td>
-                                            <td>
-                                                <div class="row" style="flex-wrap:nowrap">
+                                            <td class="bold card-head"><span dir="auto">@s.Course.Title</span></td>
+                                            <td data-label="@L["ColCode"]"><span class="ltr">@s.Course.Code</span></td>
+                                            <td data-label="@L["ColTeacher"]"><span dir="auto">@AppState.GetTeacherName(s.Course.TeacherId)</span></td>
+                                            <td class="center" data-label="@L["ColStudents"]">@AppState.EnrolledCount(s.Course.Id)</td>
+                                            <td class="center" data-label="@L["ColFiles"]">@s.Files</td>
+                                            <td class="center" data-label="@L["ColQuizzes"]">@s.Quizzes</td>
+                                            <td data-label="@L["ColAverage"]">
+                                                <div class="row avg-cell" style="flex-wrap:nowrap">
                                                     <div class="pbar @(s.Avg >= 75 ? "green" : s.Avg >= 50 ? "orange" : "red")" style="flex:1"><span style="width:@s.Avg.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
                                                     <span class="small bold">@(s.Avg > 0 ? $"{s.Avg}%" : "—")</span>
                                                 </div>
@@ -102,23 +102,23 @@ else
                             </select>
                         </div>
                         <div class="table-wrap virtual-scroll">
-                            <table class="tbl">
+                            <table class="tbl cards-sm">
                                 <thead><tr><th>@L["ColName"]</th><th>@L["ColUsername"]</th><th>@L["ColRole"]</th><th>@L["ColCreated"]</th><th></th></tr></thead>
                                 <tbody>
                                     <Virtualize Items="@(FilteredUsers.ToList())" Context="u" SpacerElement="tr" ItemSize="49" OverscanCount="10">
                                         <tr @key="u.Id">
-                                            <td class="bold" dir="auto">@u.Name</td>
-                                            <td class="ltr">@u.Username</td>
-                                            <td><span class="role-pill role-@u.Role">@RoleLabel(u.Role)</span></td>
-                                            <td class="small muted ltr" style="text-align:start">@u.CreatedAt.ToString("yyyy/MM/dd")</td>
-                                            <td style="text-align:end;white-space:nowrap">
+                                            <td class="bold card-head"><span dir="auto">@u.Name</span></td>
+                                            <td data-label="@L["ColUsername"]"><span class="ltr">@u.Username</span></td>
+                                            <td data-label="@L["ColRole"]"><span class="role-pill role-@u.Role">@RoleLabel(u.Role)</span></td>
+                                            <td class="small muted" data-label="@L["ColCreated"]"><span class="ltr">@u.CreatedAt.ToString("yyyy/MM/dd")</span></td>
+                                            <td class="card-actions" style="text-align:end;white-space:nowrap">
                                                 @if (u.Id == AppState.CurrentUser.Id)
                                                 {
                                                     <span class="badge">@L["You"]</span>
                                                 }
                                                 else
                                                 {
-                                                    <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["DeleteNamed", u.Name]" @onclick="() => pendingDelete = new(DeleteKind.User, u.Id, u.Name)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
+                                                    <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["DeleteNamed", Bidi.Isolate(u.Name)]" @onclick="() => pendingDelete = new(DeleteKind.User, u.Id, u.Name)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                                                 }
                                             </td>
                                         </tr>
@@ -257,19 +257,19 @@ else
                         else
                         {
                             <div class="table-wrap">
-                                <table class="tbl">
+                                <table class="tbl cards-sm">
                                     <thead><tr><th>@L["ColCourse"]</th><th>@L["ColSection"]</th><th>@L["ColYear"]</th><th>@L["ColTeacher"]</th><th class="center">@L["ColStudents"]</th><th></th></tr></thead>
                                     <tbody>
                                         @foreach (var sec in allSections)
                                         {
                                             var c = AppState.GetCourse(sec.CourseId);
                                             <tr @key="sec.Id">
-                                                <td><span dir="auto">@c?.Title</span></td>
-                                                <td class="bold">@sec.SectionNumber @if (!string.IsNullOrWhiteSpace(sec.SectionName)) { <text>— </text><span dir="auto">@sec.SectionName</span> }</td>
-                                                <td class="ltr small">@sec.AcademicYear</td>
-                                                <td dir="auto">@AppState.GetTeacherName(sec.TeacherId)</td>
-                                                <td class="center">@sectionCounts.GetValueOrDefault(sec.Id)</td>
-                                                <td style="text-align:end;white-space:nowrap">
+                                                <td class="card-head"><span dir="auto">@c?.Title</span></td>
+                                                <td class="bold" data-label="@L["ColSection"]"><span>@sec.SectionNumber @if (!string.IsNullOrWhiteSpace(sec.SectionName)) { <text>&nbsp;— </text><span dir="auto">@sec.SectionName</span> }</span></td>
+                                                <td class="small" data-label="@L["ColYear"]"><span class="ltr">@sec.AcademicYear</span></td>
+                                                <td data-label="@L["ColTeacher"]"><span dir="auto">@AppState.GetTeacherName(sec.TeacherId)</span></td>
+                                                <td class="center" data-label="@L["ColStudents"]">@sectionCounts.GetValueOrDefault(sec.Id)</td>
+                                                <td class="card-actions" style="text-align:end;white-space:nowrap">
                                                     <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["Delete"]" @onclick="() => pendingDelete = new(DeleteKind.Section, sec.Id, SectionTitle(sec, c))"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                                                 </td>
                                             </tr>
@@ -302,16 +302,16 @@ else
                     {
                         var enrolledIds = AppState.Enrollments.Where(e => e.CourseId == assignCourseId).Select(e => e.StudentId).ToHashSet();
                         <div class="table-wrap virtual-scroll">
-                            <table class="tbl">
+                            <table class="tbl cards-sm">
                                 <thead><tr><th>@L["ColStudent"]</th><th>@L["ColUsername"]</th><th>@L["ColEnrolledInCourse"]</th><th style="min-width:220px">@L["ColSection"]</th></tr></thead>
                                 <tbody>
                                     <Virtualize Items="@(students.OrderByDescending(st => enrolledIds.Contains(st.Id)).ThenBy(st => st.Name).ToList())" Context="st" SpacerElement="tr" ItemSize="49" OverscanCount="10">
                                         @{ var current = assignMap.GetValueOrDefault(st.Id); }
                                         <tr @key="st.Id">
-                                            <td class="bold" dir="auto">@st.Name</td>
-                                            <td class="ltr small">@st.Username</td>
-                                            <td>@(enrolledIds.Contains(st.Id) ? L["Enrolled"] : "—")</td>
-                                            <td>
+                                            <td class="bold card-head"><span dir="auto">@st.Name</span></td>
+                                            <td class="small" data-label="@L["ColUsername"]"><span class="ltr">@st.Username</span></td>
+                                            <td data-label="@L["ColEnrolledInCourse"]">@(enrolledIds.Contains(st.Id) ? L["Enrolled"] : "—")</td>
+                                            <td data-label="@L["ColSection"]">
                                                 <select class="sel" value="@(current?.Id ?? 0)" @onchange="e => AssignSection(st.Id, e)">
                                                     <option value="0" disabled>@L["NoSectionOption"]</option>
                                                     @foreach (var sec in assignSections) { <option @key="sec.Id" value="@sec.Id" dir="auto">@L["SectionN", sec.SectionNumber] @sec.SectionName (@sec.AcademicYear)</option> }
@@ -437,7 +437,7 @@ else
     }
 
     private string SectionTitle(Section sec, CourseModel? c) =>
-        $"{c?.Title} — {L["SectionN", sec.SectionNumber]}{(string.IsNullOrWhiteSpace(sec.SectionName) ? "" : $" ({sec.SectionName})")}";
+        $"{Bidi.Isolate(c?.Title)} — {L["SectionN", sec.SectionNumber]}{(string.IsNullOrWhiteSpace(sec.SectionName) ? "" : $" ({Bidi.Isolate(sec.SectionName)})")}";
 
     private void ConfirmDelete()
     {

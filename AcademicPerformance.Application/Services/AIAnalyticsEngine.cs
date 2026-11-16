@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Resources;
 using AcademicPerformance.Application.DTOs;
 using AcademicPerformance.Domain.Entities;
@@ -19,7 +19,8 @@ public sealed class AIAnalyticsEngine
 
     /// <summary>
     /// Report sentences from Resources/AnalyticsReport*.resx in one culture (Arabic is the neutral resource).
-    /// Arguments are formatted with the invariant culture so numbers read the same in both languages.
+    /// Arguments are formatted with the invariant culture so numbers read the same in both languages, and wrapped in
+    /// bidi isolates (<see cref="Bidi.Args"/>) so Arabic names in English text and negative numbers in Arabic text keep their order.
     /// </summary>
     private sealed class ReportText(CultureInfo culture)
     {
@@ -31,11 +32,11 @@ public sealed class AIAnalyticsEngine
             get
             {
                 var text = Resources.GetString(key, culture) ?? key;
-                return args.Length == 0 ? text : string.Format(CultureInfo.InvariantCulture, text, args);
+                return args.Length == 0 ? text : string.Format(CultureInfo.InvariantCulture, text, Bidi.Args(args, CultureInfo.InvariantCulture));
             }
         }
 
-        public string Join(IEnumerable<string> items) => string.Join(this["ListSeparator"], items);
+        public string Join(IEnumerable<string> items) => string.Join(this["ListSeparator"], items.Select(Bidi.Isolate));
 
         /// <summary>Up to five names, then "and N more".</summary>
         public string Names(IEnumerable<string> names)
@@ -117,7 +118,7 @@ public sealed class AIAnalyticsEngine
         {
             report.Sections.Add(new ReportSection
             {
-                Icon = "ℹ️", Title = t["NoData_Title"],
+                Title = t["NoData_Title"],
                 Paragraphs = { t["NoData_Text"] }
             });
             return report;
@@ -708,7 +709,7 @@ public sealed class AIAnalyticsEngine
             {
                 StudentId = s.Id, StudentName = s.Name, Theta = R2(theta), AbilityPercentile = R1(pct),
                 Tier = tier,
-                RecommendedDifficulty = t[$"Difficulty_{tier}"] + $" (b ≈ {theta.ToString("0.0", CultureInfo.InvariantCulture)})",
+                RecommendedDifficulty = t[$"Difficulty_{tier}"] + $" (b ≈ {Bidi.Ltr(theta.ToString("0.0", CultureInfo.InvariantCulture))})",
                 QuestionsAnswered = contributions.Count
             });
         }
@@ -794,7 +795,7 @@ public sealed class AIAnalyticsEngine
         // 1. Executive summary
         sections.Add(new ReportSection
         {
-            Icon = "📋", Title = t["Sec_Summary"],
+            Title = t["Sec_Summary"],
             Paragraphs =
             {
                 t["Summary_Overview", r.CourseTitle, n, r.QuizCount, r.AttemptCount,
@@ -804,7 +805,7 @@ public sealed class AIAnalyticsEngine
         });
 
         // 2. Strengths
-        var strengths = new ReportSection { Icon = "💪", Title = t["Sec_Strengths"] };
+        var strengths = new ReportSection { Title = t["Sec_Strengths"] };
         strengths.Bullets.Add(t["Str_Excellent", ind.ExcellentCount, ExcellentThreshold, F(Pct(ind.ExcellentCount, n))]);
         var top = r.Clusters.Where(c => c.Cluster == ClusterGroup.Excellent).ToList();
         if (top.Any())
@@ -819,7 +820,7 @@ public sealed class AIAnalyticsEngine
         sections.Add(strengths);
 
         // 3. Weaknesses
-        var weak = new ReportSection { Icon = "⚠️", Title = t["Sec_Weaknesses"] };
+        var weak = new ReportSection { Title = t["Sec_Weaknesses"] };
         weak.Bullets.Add(atRisk.Count == 0
             ? t["Weak_NoAtRisk"]
             : t["Weak_AtRisk", atRisk.Count, AtRiskThreshold, t.Names(atRisk.Select(s => s.Name))]);
@@ -834,7 +835,7 @@ public sealed class AIAnalyticsEngine
         sections.Add(weak);
 
         // 4. Recommendations (prioritised)
-        var recs = new ReportSection { Icon = "🎯", Title = t["Sec_Recommendations"] };
+        var recs = new ReportSection { Title = t["Sec_Recommendations"] };
         if (high > 0)
             recs.Bullets.Add(t["Rec_Anomalies", high]);
         if (atRisk.Any())
@@ -852,7 +853,7 @@ public sealed class AIAnalyticsEngine
 
         // 5. Forecast
         var forecastDiff = ind.PredictedNextQuizAverage - ind.ClassAverage;
-        var forecast = new ReportSection { Icon = "🔮", Title = t["Sec_Forecast"] };
+        var forecast = new ReportSection { Title = t["Sec_Forecast"] };
         forecast.Paragraphs.Add(t["Fc_Next", F(ind.PredictedNextQuizAverage)] +
             (Math.Abs(forecastDiff) < 2 ? t["Fc_Near"] : forecastDiff > 0 ? t["Fc_Up", F(forecastDiff)] : t["Fc_Down", F(-forecastDiff)]));
         forecast.Bullets.Add(t["Fc_Trend", trend]);

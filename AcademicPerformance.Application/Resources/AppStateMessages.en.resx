@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -139,7 +139,7 @@
     <value>Could not update the quiz</value>
   </data>
   <data name="ResultsPublished" xml:space="preserve">
-    <value>Results published: {0} ✅</value>
+    <value>Results published: {0}</value>
   </data>
   <data name="ResultsHidden" xml:space="preserve">
     <value>Results hidden: {0}</value>
@@ -166,10 +166,10 @@
     <value>Your answers could not be saved — the quiz was not submitted, please try again</value>
   </data>
   <data name="SubmittedLate" xml:space="preserve">
-    <value>Time is up — your saved answers were submitted ✓ Score: {0}/{1}</value>
+    <value>Time is up — your saved answers were submitted. Score: {0}/{1}</value>
   </data>
   <data name="Submitted" xml:space="preserve">
-    <value>Quiz submitted ✓ Score: {0}/{1}</value>
+    <value>Quiz submitted. Score: {0}/{1}</value>
   </data>
   <data name="UserAdminOnly" xml:space="preserve">
     <value>Only the admin can add users</value>
@@ -232,7 +232,7 @@
     <value>Could not post the announcement</value>
   </data>
   <data name="AnnouncementPosted" xml:space="preserve">
-    <value>Announcement posted: {0} 📢</value>
+    <value>Announcement posted: {0}</value>
   </data>
   <data name="AnnouncementDeleteNoPermission" xml:space="preserve">
     <value>You do not have permission to delete this announcement</value>
