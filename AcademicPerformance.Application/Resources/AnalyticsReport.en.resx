@@ -151,25 +151,25 @@
     <value>Recommendations</value>
   </data>
   <data name="Rec_Anomalies" xml:space="preserve">
-    <value>🔴 Urgent: review {0} high-severity anomalies in the “Anomalies” tab (answer similarity, unusual speed, or absence).</value>
+    <value>Urgent: review {0} high-severity anomalies in the “Anomalies” tab (answer similarity, unusual speed, or absence).</value>
   </data>
   <data name="Rec_AtRisk" xml:space="preserve">
-    <value>🔴 Urgent: one-to-one support sessions for at-risk students, starting with {0}.</value>
+    <value>Urgent: one-to-one support sessions for at-risk students, starting with {0}.</value>
   </data>
   <data name="Rec_WeakTopic" xml:space="preserve">
-    <value>🟠 Important: re-explain “{0}”, correct the misconception “{1}”, and form a review group of {2} students.</value>
+    <value>Important: re-explain “{0}”, correct the misconception “{1}”, and form a review group of {2} students.</value>
   </data>
   <data name="Rec_LowPart" xml:space="preserve">
-    <value>🟠 Important: contact {0} low-participation students and remind them of upcoming quizzes.</value>
+    <value>Important: contact {0} low-participation students and remind them of upcoming quizzes.</value>
   </data>
   <data name="Rec_Declining" xml:space="preserve">
-    <value>🟠 Important: follow up with {0} declining students: {1}.</value>
+    <value>Important: follow up with {0} declining students: {1}.</value>
   </data>
   <data name="Rec_Advanced" xml:space="preserve">
-    <value>🟢 Suggested: offer enrichment activities and harder questions to {0} advanced students.</value>
+    <value>Suggested: offer enrichment activities and harder questions to {0} advanced students.</value>
   </data>
   <data name="Rec_Share" xml:space="preserve">
-    <value>🟢 Suggested: share the individual review recommendations (“Recommendations” tab) with each student before the next quiz.</value>
+    <value>Suggested: share the individual review recommendations (“Recommendations” tab) with each student before the next quiz.</value>
   </data>
   <data name="Sec_Forecast" xml:space="preserve">
     <value>Forecast</value>

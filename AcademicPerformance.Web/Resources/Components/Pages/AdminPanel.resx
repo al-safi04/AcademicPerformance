@@ -25,7 +25,7 @@
     <value>إدارة المستخدمين والمواد والتسجيل</value>
   </data>
   <data name="TabOverview" xml:space="preserve">
-    <value>📊 نظرة عامة</value>
+    <value>نظرة عامة</value>
   </data>
   <data name="KpiStudents" xml:space="preserve">
     <value>طالب</value>
@@ -43,7 +43,7 @@
     <value>تسجيل</value>
   </data>
   <data name="CourseSummary" xml:space="preserve">
-    <value>📚 ملخص المواد</value>
+    <value>ملخص المواد</value>
   </data>
   <data name="NoCourses" xml:space="preserve">
     <value>لا توجد مواد</value>
@@ -70,10 +70,10 @@
     <value>متوسط الدرجات</value>
   </data>
   <data name="TabUsers" xml:space="preserve">
-    <value>👥 المستخدمون</value>
+    <value>المستخدمون</value>
   </data>
   <data name="AddUser" xml:space="preserve">
-    <value>➕ إضافة مستخدم</value>
+    <value>إضافة مستخدم</value>
   </data>
   <data name="FullName" xml:space="preserve">
     <value>الاسم الكامل</value>
@@ -103,7 +103,7 @@
     <value>قائمة المستخدمين ({0})</value>
   </data>
   <data name="Search" xml:space="preserve">
-    <value>🔎 بحث</value>
+    <value>بحث</value>
   </data>
   <data name="FilterAll" xml:space="preserve">
     <value>الكل</value>
@@ -132,9 +132,6 @@
   <data name="You" xml:space="preserve">
     <value>أنت</value>
   </data>
-  <data name="Confirm" xml:space="preserve">
-    <value>تأكيد</value>
-  </data>
   <data name="Cancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
@@ -142,10 +139,10 @@
     <value>حذف</value>
   </data>
   <data name="TabCourses" xml:space="preserve">
-    <value>📚 المواد</value>
+    <value>المواد</value>
   </data>
   <data name="AddCourse" xml:space="preserve">
-    <value>➕ إضافة مادة</value>
+    <value>إضافة مادة</value>
   </data>
   <data name="CourseName" xml:space="preserve">
     <value>اسم المادة</value>
@@ -159,23 +156,17 @@
   <data name="PickTeacher" xml:space="preserve">
     <value>— اختر معلماً —</value>
   </data>
-  <data name="Icon" xml:space="preserve">
-    <value>الأيقونة</value>
-  </data>
-  <data name="Color" xml:space="preserve">
-    <value>اللون</value>
-  </data>
   <data name="AddCourseButton" xml:space="preserve">
     <value>إضافة المادة</value>
   </data>
   <data name="TabEnrollment" xml:space="preserve">
-    <value>🔗 التسجيل</value>
+    <value>التسجيل</value>
   </data>
   <data name="EnrollmentMatrix" xml:space="preserve">
     <value>مصفوفة تسجيل الطلاب في المواد</value>
   </data>
   <data name="SearchStudent" xml:space="preserve">
-    <value>🔎 بحث عن طالب</value>
+    <value>بحث عن طالب</value>
   </data>
   <data name="AddStudentsCoursesFirst" xml:space="preserve">
     <value>أضف طلاباً ومواد أولاً</value>
@@ -187,10 +178,10 @@
     <value>المجموع</value>
   </data>
   <data name="TabSections" xml:space="preserve">
-    <value>🏫 الشُّعب</value>
+    <value>الشُّعب</value>
   </data>
   <data name="AddSection" xml:space="preserve">
-    <value>➕ إضافة شعبة</value>
+    <value>إضافة شعبة</value>
   </data>
   <data name="Course" xml:space="preserve">
     <value>المادة</value>
@@ -217,7 +208,7 @@
     <value>إضافة الشعبة</value>
   </data>
   <data name="CurrentSections" xml:space="preserve">
-    <value>📋 الشُّعب الحالية ({0})</value>
+    <value>الشُّعب الحالية ({0})</value>
   </data>
   <data name="NoSections" xml:space="preserve">
     <value>لا توجد شُعب بعد</value>
@@ -229,7 +220,7 @@
     <value>العام</value>
   </data>
   <data name="StudentDistribution" xml:space="preserve">
-    <value>👥 توزيع الطلاب على الشُّعب</value>
+    <value>توزيع الطلاب على الشُّعب</value>
   </data>
   <data name="PickCourseToShow" xml:space="preserve">
     <value>اختر مادة لعرض طلابها</value>
@@ -241,7 +232,7 @@
     <value>التسجيل في المادة</value>
   </data>
   <data name="Enrolled" xml:space="preserve">
-    <value>✅ مسجّل</value>
+    <value>مسجّل</value>
   </data>
   <data name="NoSectionOption" xml:space="preserve">
     <value>— بدون شعبة —</value>
@@ -284,5 +275,20 @@
   </data>
   <data name="ErrCourseCodeExists" xml:space="preserve">
     <value>رمز المادة مستخدم مسبقاً</value>
+  </data>
+  <data name="DeleteNamed" xml:space="preserve">
+    <value>حذف {0}</value>
+  </data>
+  <data name="DeleteUserTitle" xml:space="preserve">
+    <value>حذف هذا المستخدم؟</value>
+  </data>
+  <data name="DeleteUserMsg" xml:space="preserve">
+    <value>سيُحذف الحساب نهائياً ولن يتمكن صاحبه من تسجيل الدخول.</value>
+  </data>
+  <data name="DeleteSectionTitle" xml:space="preserve">
+    <value>حذف هذه الشعبة؟</value>
+  </data>
+  <data name="DeleteSectionMsg" xml:space="preserve">
+    <value>ستُحذف الشعبة نهائياً، ويبقى طلابها مسجلين في المادة بلا شعبة.</value>
   </data>
 </root>

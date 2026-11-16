@@ -25,7 +25,7 @@
     <value>Manage users, courses and enrollment</value>
   </data>
   <data name="TabOverview" xml:space="preserve">
-    <value>📊 Overview</value>
+    <value>Overview</value>
   </data>
   <data name="KpiStudents" xml:space="preserve">
     <value>Students</value>
@@ -43,7 +43,7 @@
     <value>Enrollments</value>
   </data>
   <data name="CourseSummary" xml:space="preserve">
-    <value>📚 Course summary</value>
+    <value>Course summary</value>
   </data>
   <data name="NoCourses" xml:space="preserve">
     <value>No courses</value>
@@ -70,10 +70,10 @@
     <value>Average score</value>
   </data>
   <data name="TabUsers" xml:space="preserve">
-    <value>👥 Users</value>
+    <value>Users</value>
   </data>
   <data name="AddUser" xml:space="preserve">
-    <value>➕ Add user</value>
+    <value>Add user</value>
   </data>
   <data name="FullName" xml:space="preserve">
     <value>Full name</value>
@@ -103,7 +103,7 @@
     <value>Users ({0})</value>
   </data>
   <data name="Search" xml:space="preserve">
-    <value>🔎 Search</value>
+    <value>Search</value>
   </data>
   <data name="FilterAll" xml:space="preserve">
     <value>All</value>
@@ -132,9 +132,6 @@
   <data name="You" xml:space="preserve">
     <value>You</value>
   </data>
-  <data name="Confirm" xml:space="preserve">
-    <value>Confirm</value>
-  </data>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -142,10 +139,10 @@
     <value>Delete</value>
   </data>
   <data name="TabCourses" xml:space="preserve">
-    <value>📚 Courses</value>
+    <value>Courses</value>
   </data>
   <data name="AddCourse" xml:space="preserve">
-    <value>➕ Add course</value>
+    <value>Add course</value>
   </data>
   <data name="CourseName" xml:space="preserve">
     <value>Course name</value>
@@ -159,23 +156,17 @@
   <data name="PickTeacher" xml:space="preserve">
     <value>— Choose a teacher —</value>
   </data>
-  <data name="Icon" xml:space="preserve">
-    <value>Icon</value>
-  </data>
-  <data name="Color" xml:space="preserve">
-    <value>Color</value>
-  </data>
   <data name="AddCourseButton" xml:space="preserve">
     <value>Add course</value>
   </data>
   <data name="TabEnrollment" xml:space="preserve">
-    <value>🔗 Enrollment</value>
+    <value>Enrollment</value>
   </data>
   <data name="EnrollmentMatrix" xml:space="preserve">
     <value>Student enrollment matrix</value>
   </data>
   <data name="SearchStudent" xml:space="preserve">
-    <value>🔎 Search for a student</value>
+    <value>Search for a student</value>
   </data>
   <data name="AddStudentsCoursesFirst" xml:space="preserve">
     <value>Add students and courses first</value>
@@ -187,10 +178,10 @@
     <value>Total</value>
   </data>
   <data name="TabSections" xml:space="preserve">
-    <value>🏫 Sections</value>
+    <value>Sections</value>
   </data>
   <data name="AddSection" xml:space="preserve">
-    <value>➕ Add section</value>
+    <value>Add section</value>
   </data>
   <data name="Course" xml:space="preserve">
     <value>Course</value>
@@ -217,7 +208,7 @@
     <value>Add section</value>
   </data>
   <data name="CurrentSections" xml:space="preserve">
-    <value>📋 Current sections ({0})</value>
+    <value>Current sections ({0})</value>
   </data>
   <data name="NoSections" xml:space="preserve">
     <value>No sections yet</value>
@@ -229,7 +220,7 @@
     <value>Year</value>
   </data>
   <data name="StudentDistribution" xml:space="preserve">
-    <value>👥 Assign students to sections</value>
+    <value>Assign students to sections</value>
   </data>
   <data name="PickCourseToShow" xml:space="preserve">
     <value>Choose a course to see its students</value>
@@ -241,7 +232,7 @@
     <value>Enrolled in course</value>
   </data>
   <data name="Enrolled" xml:space="preserve">
-    <value>✅ Enrolled</value>
+    <value>Enrolled</value>
   </data>
   <data name="NoSectionOption" xml:space="preserve">
     <value>— No section —</value>
@@ -284,5 +275,20 @@
   </data>
   <data name="ErrCourseCodeExists" xml:space="preserve">
     <value>This course code is already in use</value>
+  </data>
+  <data name="DeleteNamed" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
+  <data name="DeleteUserTitle" xml:space="preserve">
+    <value>Delete this user?</value>
+  </data>
+  <data name="DeleteUserMsg" xml:space="preserve">
+    <value>The account is deleted permanently and can no longer sign in.</value>
+  </data>
+  <data name="DeleteSectionTitle" xml:space="preserve">
+    <value>Delete this section?</value>
+  </data>
+  <data name="DeleteSectionMsg" xml:space="preserve">
+    <value>The section is deleted permanently; its students stay enrolled in the course without a section.</value>
   </data>
 </root>

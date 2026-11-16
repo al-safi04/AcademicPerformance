@@ -31,13 +31,13 @@
     <value>آخر تحليل {0}</value>
   </data>
   <data name="Running" xml:space="preserve">
-    <value>⏳ جاري التحليل...</value>
+    <value>جاري التحليل...</value>
   </data>
   <data name="Rerun" xml:space="preserve">
-    <value>🔄 إعادة التحليل</value>
+    <value>إعادة التحليل</value>
   </data>
   <data name="Print" xml:space="preserve">
-    <value>🖨️ طباعة التقرير</value>
+    <value>طباعة التقرير</value>
   </data>
   <data name="RunningAlgorithms" xml:space="preserve">
     <value>جاري تشغيل الخوارزميات السبع...</value>
@@ -217,7 +217,7 @@
     <value>عدد الطلاب</value>
   </data>
   <data name="SearchStudent" xml:space="preserve">
-    <value>🔎 بحث عن طالب</value>
+    <value>بحث عن طالب</value>
   </data>
   <data name="RecBasis" xml:space="preserve">
     <value>مبنية على مصفوفة الأخطاء وتشابه جيب التمام (Cosine) بين الطلاب</value>

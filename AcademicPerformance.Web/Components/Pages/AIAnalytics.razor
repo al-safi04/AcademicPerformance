@@ -9,7 +9,7 @@
 
 @if (AppState.CurrentUser == null || course == null || !allowed)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>@L["NotAllowed"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
+    <div class="pg"><div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Lock" Size="Size.Large" /><p>@L["NotAllowed"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else
 {
@@ -17,14 +17,14 @@ else
         <div class="no-print"><a class="back-link" href="/teacher/course/@CourseId">@L["BackToCourse"]</a></div>
 
         <div class="pg-head mt">
-            <div class="pg-icon" style="background:var(--grad-accent)">🤖</div>
+            <div class="pg-icon"><MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /></div>
             <div>
                 <h1 class="pg-title">@L["Title"]</h1>
-                <p class="pg-sub">@course.Icon <span dir="auto">@course.Title</span> · <span class="ltr">@course.Code</span> @if (report != null) { <span>· @L["LastRun", UiFormat.Date(report.GeneratedAt)]</span> }</p>
+                <p class="pg-sub"><span dir="auto">@course.Title</span> · <span class="ltr">@course.Code</span> @if (report != null) { <span>· @L["LastRun", UiFormat.Date(report.GeneratedAt)]</span> }</p>
             </div>
             <div class="pg-actions no-print">
-                <button class="btn btn-ghost" disabled="@loading" @onclick="Run">@(loading ? L["Running"] : L["Rerun"])</button>
-                <button class="btn btn-primary" disabled="@(report == null)" @onclick="Print">@L["Print"]</button>
+                <button class="btn btn-ghost" disabled="@loading" @onclick="Run"><MudIcon Icon="@Icons.Material.Outlined.Refresh" Size="Size.Small" />@(loading ? L["Running"] : L["Rerun"])</button>
+                <button class="btn btn-primary" disabled="@(report == null)" @onclick="Print"><MudIcon Icon="@Icons.Material.Outlined.Print" Size="Size.Small" />@L["Print"]</button>
             </div>
         </div>
 
@@ -37,37 +37,24 @@ else
         }
         else if (report != null && !report.HasData)
         {
-            <div class="card empty"><span class="empty-icon">📭</span><p>@report.Sections.FirstOrDefault()?.Paragraphs.FirstOrDefault()</p></div>
+            <div class="card empty"><MudIcon Icon="@Icons.Material.Outlined.Inbox" Size="Size.Large" /><p>@report.Sections.FirstOrDefault()?.Paragraphs.FirstOrDefault()</p></div>
         }
         else if (report != null)
         {
             var ind = report.Indicators;
-            <nav class="ai-tabbar no-print" role="tablist" aria-label="@L["TabsLabel"]">
-                @for (int t = 0; t < Tabs.Length; t++)
-                {
-                    var idx = t;
-                    var count = TabCount(idx);
-                    <button role="tab" aria-selected="@(activeTab == idx ? "true" : "false")" class="ai-tab @(activeTab == idx ? "active" : "")" @onclick="() => activeTab = idx">
-                        <span class="ai-tab-icon">@Tabs[idx].Icon</span>
-                        <span class="ai-tab-label">@L[$"Tab_{Tabs[idx].Key}"]</span>
-                        @if (count.HasValue) { <span class="ai-tab-count">@count</span> }
-                    </button>
-                }
-            </nav>
-
-            <div class="ai-panel fade-up" role="tabpanel" @key="activeTab">
-            @switch (activeTab)
-            {
+            @* Shared tab style; MudTabs shows scroll buttons when the 9 tabs don't fit, so nothing is cut off. *@
+            <MudTabs @bind-ActivePanelIndex="activeTab" Elevation="0" TabPanelsClass="pt-4" aria-label="@L["TabsLabel"]">
 
                 @* ═════════════ 1. Overview ═════════════ *@
-                case 0:
+                <MudTabPanel TabContent="@TabHead(0)">
+                <div class="ai-panel">
                     <div class="ai-overview">
-                        <div class="card chs-card">
-                            <h3 class="card-title mb">💚 @L["HealthScore"]</h3>
-                            <div class="score-ring chs-ring" style="--pct:@Css(ind.ClassHealthScore);--ring-color:@ChsColor(ind.ClassHealthScore)">
+                        <div class="card chs-card tone-@ChsTone(ind.ClassHealthScore)">
+                            <h3 class="card-title mb">@L["HealthScore"]</h3>
+                            <div class="score-ring chs-ring" style="--pct:@Css(ind.ClassHealthScore)">
                                 <div><span>@Fmt(ind.ClassHealthScore)</span><small>@L["OutOf100"]</small></div>
                             </div>
-                            <div class="chs-label" style="color:@ChsColor(ind.ClassHealthScore)">@L[ChsKey(ind.ClassHealthScore)]</div>
+                            <div class="chs-label">@L[ChsKey(ind.ClassHealthScore)]</div>
                             <div class="small muted chs-formula">@L["HealthFormula"]</div>
                         </div>
                         <div class="card">
@@ -75,22 +62,24 @@ else
                         </div>
                     </div>
 
-                    <div class="kpi-grid mt">
-                        @Kpi("⚖️", "kpi-blue", $"{Fmt(ind.ParticipationWeightedAverage)}%", L["Kpi_PwAvg"])
-                        @Kpi("📏", "kpi-purple", Fmt(ind.StandardDeviation), L["Kpi_StdDev"])
-                        @Kpi("🚀", ind.LearningVelocity >= 0 ? "kpi-green" : "kpi-red", Signed(ind.LearningVelocity), L["Kpi_Velocity"])
-                        @Kpi("📈", ind.PerformanceImprovementRate >= 0 ? "kpi-green" : "kpi-red", $"{Signed(ind.PerformanceImprovementRate)}%", L["Kpi_Improvement"])
-                        @Kpi("🚨", "kpi-red", ind.AtRiskCount.ToString(), L["Kpi_AtRisk", AIAnalyticsEngine.AtRiskThreshold])
-                        @Kpi("🏆", "kpi-green", ind.ExcellentCount.ToString(), L["Kpi_Excellent", AIAnalyticsEngine.ExcellentThreshold])
-                        @Kpi("🔮", "kpi-orange", $"{Fmt(ind.PredictedNextQuizAverage)}%", L["Kpi_Predicted"])
-                        @Kpi("🎯", "kpi-blue", ind.ModelAccuracyMAE.HasValue ? Fmt(ind.ModelAccuracyMAE.Value) : "—", ind.ModelAccuracyMAE.HasValue ? L["Kpi_Mae"] : L["Kpi_MaeNeedsTwo"])
+                    <div class="kpi-grid">
+                        @Kpi(Icons.Material.Outlined.Balance, true, $"{Fmt(ind.ParticipationWeightedAverage)}%", L["Kpi_PwAvg"])
+                        @Kpi(Icons.Material.Outlined.Straighten, false, Fmt(ind.StandardDeviation), L["Kpi_StdDev"])
+                        @Kpi(Icons.Material.Outlined.Speed, false, Signed(ind.LearningVelocity), L["Kpi_Velocity"])
+                        @Kpi(Icons.Material.Outlined.TrendingUp, false, $"{Signed(ind.PerformanceImprovementRate)}%", L["Kpi_Improvement"])
+                        @Kpi(Icons.Material.Outlined.ReportProblem, false, ind.AtRiskCount.ToString(), L["Kpi_AtRisk", AIAnalyticsEngine.AtRiskThreshold])
+                        @Kpi(Icons.Material.Outlined.EmojiEvents, false, ind.ExcellentCount.ToString(), L["Kpi_Excellent", AIAnalyticsEngine.ExcellentThreshold])
+                        @Kpi(Icons.Material.Outlined.AutoGraph, true, $"{Fmt(ind.PredictedNextQuizAverage)}%", L["Kpi_Predicted"])
+                        @Kpi(Icons.Material.Outlined.TrackChanges, false, ind.ModelAccuracyMAE.HasValue ? Fmt(ind.ModelAccuracyMAE.Value) : "—", ind.ModelAccuracyMAE.HasValue ? L["Kpi_Mae"] : L["Kpi_MaeNeedsTwo"])
                     </div>
-                break;
+                </div>
+                </MudTabPanel>
 
                 @* ═════════════ 2. Clusters ═════════════ *@
-                case 1:
+                <MudTabPanel TabContent="@TabHead(1)">
+                <div class="ai-panel">
                     <div class="row mb">
-                        <span class="badge badge-purple">K-Means++ · k = @report.ClusterCount</span>
+                        <span class="badge">K-Means++ · k = @report.ClusterCount</span>
                         @if (report.ClusterCount > 1) { <span class="badge">@L["Silhouette", report.SilhouetteScore.ToString("0.00", Inv)]</span> }
                         <span class="small muted">@L["ClusterFeatures"]</span>
                     </div>
@@ -144,10 +133,12 @@ else
                         </table>
                     </div>
                     </div>
-                break;
+                </div>
+                </MudTabPanel>
 
                 @* ═════════════ 3. Recommendations ═════════════ *@
-                case 2:
+                <MudTabPanel TabContent="@TabHead(2)">
+                <div class="ai-panel">
                     <div class="row mb">
                         <input class="inp" style="max-width:280px" placeholder="@L["SearchStudent"]" dir="auto" @bind="recSearch" @bind:event="oninput" />
                         <span class="small muted">@L["RecBasis"]</span>
@@ -163,28 +154,30 @@ else
                                     <div @key="@($"{item.QuizId}-{item.QuestionIndex}")" class="rec-item">
                                         <div class="small bold" dir="auto">@item.QuestionText</div>
                                         <div class="chips" style="margin-top:6px">
-                                            <span class="chip chip-blue">📝 <span dir="auto">@item.QuizTitle</span></span>
-                                            <span class="chip chip-green">✅ <span dir="auto">@item.CorrectAnswer</span></span>
-                                            <span class="chip @(item.ClassErrorRate >= 40 ? "chip-red" : "")">👥 @L["ClassError", Fmt(item.ClassErrorRate)]</span>
-                                            @if (item.IsPredicted) { <span class="chip chip-purple">🔮 @L["Predicted", Fmt(item.PersonalError * 100)]</span> }
+                                            <span class="chip chip-blue"><MudIcon Icon="@Icons.Material.Outlined.Quiz" Size="Size.Small" /><span dir="auto">@item.QuizTitle</span></span>
+                                            <span class="chip chip-green" title="@L["CorrectAnswer"]"><MudIcon Icon="@Icons.Material.Outlined.Check" Size="Size.Small" /><span dir="auto">@item.CorrectAnswer</span></span>
+                                            <span class="chip @(item.ClassErrorRate >= 40 ? "chip-red" : "")"><MudIcon Icon="@Icons.Material.Outlined.Groups" Size="Size.Small" />@L["ClassError", Fmt(item.ClassErrorRate)]</span>
+                                            @if (item.IsPredicted) { <span class="chip"><MudIcon Icon="@Icons.Material.Outlined.AutoGraph" Size="Size.Small" />@L["Predicted", Fmt(item.PersonalError * 100)]</span> }
                                         </div>
                                     </div>
                                 }
                                 @if (rec.SimilarStudents.Any())
                                 {
-                                    <div class="small mt">👥 @L["SimilarStudents"] @for (int i = 0; i < rec.SimilarStudents.Count; i++) { @(i > 0 ? L["ListSeparator"].Value : "")<span dir="auto">@rec.SimilarStudents[i]</span> }</div>
+                                    <div class="small mt">@L["SimilarStudents"] @for (int i = 0; i < rec.SimilarStudents.Count; i++) { @(i > 0 ? L["ListSeparator"].Value : "")<span dir="auto">@rec.SimilarStudents[i]</span> }</div>
                                 }
                             </div>
                         }
                     </div>
-                break;
+                </div>
+                </MudTabPanel>
 
                 @* ═════════════ 4. Weak topic groups ═════════════ *@
-                case 3:
+                <MudTabPanel TabContent="@TabHead(3)">
+                <div class="ai-panel">
                     <p class="small muted mb">@L["WeakIntro", Fmt(AIAnalyticsEngine.WeakTopicErrorRate * 100)]</p>
                     @if (!report.WeakTopicGroups.Any())
                     {
-                        <div class="card empty"><span class="empty-icon">🎉</span><span>@L["WeakNone"]</span></div>
+                        <div class="card empty"><MudIcon Icon="@Icons.Material.Outlined.TaskAlt" Size="Size.Large" /><span>@L["WeakNone"]</span></div>
                     }
                     <div class="stack">
                         @foreach (var g in report.WeakTopicGroups)
@@ -197,17 +190,19 @@ else
                                 </div>
                                 <div class="bold mt" dir="auto">@g.QuestionText</div>
                                 <div class="pbar red mt"><span style="width:@Css(g.ClassErrorRate)%"></span></div>
-                                <div class="small muted mt">✅ @L["CorrectAnswer"] «<span dir="auto">@g.CorrectAnswer</span>» · ❌ @L["CommonWrong"] «<span dir="auto">@g.MostCommonWrongAnswer</span>»</div>
+                                <div class="small muted mt">@L["CorrectAnswer"] «<span dir="auto">@g.CorrectAnswer</span>» · @L["CommonWrong"] «<span dir="auto">@g.MostCommonWrongAnswer</span>»</div>
                                 <div class="chips mt">
                                     @foreach (var name in g.StudentNames) { <span class="chip" dir="auto">@name</span> }
                                 </div>
                             </div>
                         }
                     </div>
-                break;
+                </div>
+                </MudTabPanel>
 
                 @* ═════════════ 5. Predictions ═════════════ *@
-                case 4:
+                <MudTabPanel TabContent="@TabHead(4)">
+                <div class="ai-panel">
                     <p class="small muted mb">@L["HoltFormula"]</p>
                     <div class="table-wrap">
                         <table class="tbl">
@@ -228,20 +223,22 @@ else
                                             <div class="small muted ltr" style="text-align:center">@Fmt(p.LowerBound) – @Fmt(p.UpperBound)</div>
                                         </td>
                                         <td>@PctBar(p.ConfidencePct)</td>
-                                        <td><span class="trend trend-@TrendClass(p.Trend)"><b class="trend-arrow">@TrendArrow(p.Trend)</b> @L[$"Trend_{p.Trend}"]</span> <span class="small muted">@L["PerQuiz", Signed(p.TrendPerQuiz)]</span></td>
+                                        <td><span class="trend trend-@TrendClass(p.Trend)"><MudIcon Icon="@TrendIcon(p.Trend)" Size="Size.Small" />@L[$"Trend_{p.Trend}"]</span> <span class="small muted">@L["PerQuiz", Signed(p.TrendPerQuiz)]</span></td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
                     </div>
-                break;
+                </div>
+                </MudTabPanel>
 
                 @* ═════════════ 6. Anomalies ═════════════ *@
-                case 5:
+                <MudTabPanel TabContent="@TabHead(5)">
+                <div class="ai-panel">
                     <div class="row mb">
                         <button class="btn btn-sm @(severityFilter == null ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = null">@L["FilterAll", report.Anomalies.Count]</button>
-                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.High ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.High">🔴 @L["Severity_High"] (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.High))</button>
-                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.Medium ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.Medium">🟠 @L["Severity_Medium"] (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.Medium))</button>
+                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.High ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.High"><span class="legend-dot bad"></span>@L["Severity_High"] (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.High))</button>
+                        <button class="btn btn-sm @(severityFilter == AnomalySeverity.Medium ? "btn-primary" : "btn-ghost")" @onclick="() => severityFilter = AnomalySeverity.Medium"><span class="legend-dot mid"></span>@L["Severity_Medium"] (@report.Anomalies.Count(a => a.Severity == AnomalySeverity.Medium))</button>
                         <span class="spacer"></span>
                         @foreach (var t in report.Anomalies.GroupBy(a => a.Type))
                         {
@@ -250,7 +247,7 @@ else
                     </div>
                     @if (!report.Anomalies.Any())
                     {
-                        <div class="card empty"><span class="empty-icon">✅</span><span>@L["AnomalyNone"]</span></div>
+                        <div class="card empty"><MudIcon Icon="@Icons.Material.Outlined.VerifiedUser" Size="Size.Large" /><span>@L["AnomalyNone"]</span></div>
                     }
                     else
                     {
@@ -272,10 +269,12 @@ else
                             </table>
                         </div>
                     }
-                break;
+                </div>
+                </MudTabPanel>
 
                 @* ═════════════ 7. IRT ability ═════════════ *@
-                case 6:
+                <MudTabPanel TabContent="@TabHead(6)">
+                <div class="ai-panel">
                     <p class="small muted mb">@L["RaschFormula"]</p>
                     <div class="row mb">
                         @foreach (var tier in Enum.GetValues<AbilityTier>())
@@ -301,10 +300,12 @@ else
                             </tbody>
                         </table>
                     </div>
-                break;
+                </div>
+                </MudTabPanel>
 
                 @* ═════════════ 8. Topic mastery ═════════════ *@
-                case 7:
+                <MudTabPanel TabContent="@TabHead(7)">
+                <div class="ai-panel">
                     <div class="row mb small">
                         <span><span class="legend-dot m-high"></span> @L["Mastery_Mastered"] (≥ 80%)</span>
                         <span><span class="legend-dot m-mid"></span> @L["Mastery_Progressing"] (60–79%)</span>
@@ -313,7 +314,7 @@ else
                     </div>
                     @if (!report.Mastery.QuizTitles.Any())
                     {
-                        <div class="card empty"><span>@L["MasteryNone"]</span></div>
+                        <div class="card empty"><MudIcon Icon="@Icons.Material.Outlined.GridOff" Size="Size.Large" /><span>@L["MasteryNone"]</span></div>
                     }
                     else
                     {
@@ -341,10 +342,12 @@ else
                             </div>
                         </div>
                     }
-                break;
+                </div>
+                </MudTabPanel>
 
                 @* ═════════════ 9. Full report ═════════════ *@
-                case 8:
+                <MudTabPanel TabContent="@TabHead(8)">
+                <div class="ai-panel">
                     <article class="full-report">
                         <header class="fr-head">
                             <div>
@@ -355,19 +358,19 @@ else
                         </header>
 
                         <section class="fr-kpis">
-                            <div><b>@Fmt(ind.ClassHealthScore)</b><span>@L["HealthScore"]</span></div>
-                            <div><b>@Fmt(ind.ParticipationWeightedAverage)%</b><span>@L["Fr_PwAvg"]</span></div>
-                            <div><b>@Fmt(ind.StandardDeviation)</b><span>@L["Kpi_StdDev"]</span></div>
-                            <div><b>@Signed(ind.LearningVelocity)</b><span>@L["Fr_Velocity"]</span></div>
-                            <div><b>@Signed(ind.PerformanceImprovementRate)%</b><span>@L["Fr_Improvement"]</span></div>
-                            <div><b>@ind.AtRiskCount</b><span>@L["Fr_AtRisk"]</span></div>
-                            <div><b>@ind.ExcellentCount</b><span>@L["Fr_Excellent"]</span></div>
-                            <div><b>@Fmt(ind.PredictedNextQuizAverage)%</b><span>@L["Fr_Predicted"]</span></div>
+                            <div><b class="ltr">@Fmt(ind.ClassHealthScore)</b><span>@L["HealthScore"]</span></div>
+                            <div><b class="ltr">@Fmt(ind.ParticipationWeightedAverage)%</b><span>@L["Fr_PwAvg"]</span></div>
+                            <div><b class="ltr">@Fmt(ind.StandardDeviation)</b><span>@L["Kpi_StdDev"]</span></div>
+                            <div><b class="ltr">@Signed(ind.LearningVelocity)</b><span>@L["Fr_Velocity"]</span></div>
+                            <div><b class="ltr">@Signed(ind.PerformanceImprovementRate)%</b><span>@L["Fr_Improvement"]</span></div>
+                            <div><b class="ltr">@ind.AtRiskCount</b><span>@L["Fr_AtRisk"]</span></div>
+                            <div><b class="ltr">@ind.ExcellentCount</b><span>@L["Fr_Excellent"]</span></div>
+                            <div><b class="ltr">@Fmt(ind.PredictedNextQuizAverage)%</b><span>@L["Fr_Predicted"]</span></div>
                         </section>
 
                         @foreach (var sec in report.Sections) { @RenderSection(sec) }
 
-                        <h3 class="fr-h">🧩 @L["Fr_Clusters"]</h3>
+                        <h3 class="fr-h">@L["Fr_Clusters"]</h3>
                         <table class="tbl">
                             <thead><tr><th>@L["Col_Group"]</th><th>@L["Col_Count"]</th><th>@L["Col_Students"]</th></tr></thead>
                             <tbody>
@@ -381,7 +384,7 @@ else
 
                         @if (report.WeakTopicGroups.Any())
                         {
-                            <h3 class="fr-h">🧱 @L["Fr_Weakest"]</h3>
+                            <h3 class="fr-h">@L["Fr_Weakest"]</h3>
                             <table class="tbl">
                                 <thead><tr><th>@L["Col_Question"]</th><th>@L["Col_Quiz"]</th><th>@L["Col_ErrorRate"]</th><th>@L["Col_StudentCount"]</th></tr></thead>
                                 <tbody>
@@ -395,7 +398,7 @@ else
 
                         @if (report.Anomalies.Any(a => a.Severity == AnomalySeverity.High))
                         {
-                            <h3 class="fr-h">🚨 @L["Fr_HighAnomalies"]</h3>
+                            <h3 class="fr-h">@L["Fr_HighAnomalies"]</h3>
                             <table class="tbl">
                                 <thead><tr><th>@L["Col_Student"]</th><th>@L["Col_Type"]</th><th>@L["Col_Details"]</th></tr></thead>
                                 <tbody>
@@ -409,9 +412,9 @@ else
 
                         <footer class="fr-foot">@L["Fr_Footer"]</footer>
                     </article>
-                break;
-            }
-            </div>
+                </div>
+                </MudTabPanel>
+            </MudTabs>
         }
     </div>
 }
@@ -421,12 +424,9 @@ else
 
     private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
 
-    /// <summary>Tab icon + the suffix of its "Tab_*" resource key.</summary>
-    private static readonly (string Icon, string Key)[] Tabs =
-    {
-        ("📊", "Overview"), ("🧩", "Clusters"), ("💡", "Recommendations"), ("🧱", "WeakGroups"),
-        ("🔮", "Predictions"), ("🚨", "Anomalies"), ("🎓", "Ability"), ("🗺️", "Mastery"), ("📄", "Report")
-    };
+    /// <summary>Suffix of each tab's "Tab_*" resource key, in tab order.</summary>
+    private static readonly string[] Tabs =
+        { "Overview", "Clusters", "Recommendations", "WeakGroups", "Predictions", "Anomalies", "Ability", "Mastery", "Report" };
 
     private static readonly ClusterGroup[] Groups = Enum.GetValues<ClusterGroup>();
 
@@ -437,6 +437,13 @@ else
         3 => report.WeakTopicGroups.Count,
         5 => report.Anomalies.Count,
         _ => null
+    };
+
+    private RenderFragment TabHead(int tab) => __builder =>
+    {
+        var count = TabCount(tab);
+        <span>@L[$"Tab_{Tabs[tab]}"]</span>
+        @if (count.HasValue) { <span class="tab-count">@count</span> }
     };
 
     private CourseModel? course;
@@ -479,7 +486,7 @@ else
         var active = clusterSort == key;
         <th style="@style" aria-sort="@(active ? (clusterSortDesc ? "descending" : "ascending") : "none")">
             <button class="th-sort @(active ? "active" : "")" @onclick="() => SortClustersBy(key)">
-                @label <span class="th-arrow">@(active ? (clusterSortDesc ? "↓" : "↑") : "↕")</span>
+                @label <MudIcon Class="th-arrow" Icon="@(active ? (clusterSortDesc ? Icons.Material.Outlined.ArrowDownward : Icons.Material.Outlined.ArrowUpward) : Icons.Material.Outlined.UnfoldMore)" Size="Size.Small" />
             </button>
         </th>
     };
@@ -519,15 +526,17 @@ else
     { ClusterGroup.Excellent => "badge-green", ClusterGroup.Average => "badge-yellow", _ => "badge-red" };
     private static string TierBadge(AbilityTier tier) => tier switch
     { AbilityTier.Advanced => "badge-green", AbilityTier.AboveAverage => "badge-blue", AbilityTier.Average => "badge-orange", _ => "badge-red" };
-    private static string TrendArrow(ScoreTrend t) => t == ScoreTrend.Improving ? "↑" : t == ScoreTrend.Declining ? "↓" : "→";
+    private static string TrendIcon(ScoreTrend t) => t == ScoreTrend.Improving ? Icons.Material.Outlined.TrendingUp
+        : t == ScoreTrend.Declining ? Icons.Material.Outlined.TrendingDown : Icons.Material.Outlined.TrendingFlat;
     private static string TrendClass(ScoreTrend t) => t == ScoreTrend.Improving ? "up" : t == ScoreTrend.Declining ? "down" : "flat";
     private static string MasteryClass(double? v) => !v.HasValue ? "m-none" : v >= 80 ? "m-high" : v >= 60 ? "m-mid" : "m-low";
-    private static string ChsColor(double v) => v >= 80 ? "var(--success)" : v >= 65 ? "var(--primary)" : v >= 50 ? "var(--warning)" : "var(--danger)";
+    /// <summary>Health band → .chs-card.tone-* (ring + label colors in app.css).</summary>
+    private static string ChsTone(double v) => v >= 80 ? "good" : v >= 65 ? "ok" : v >= 50 ? "mid" : "bad";
     private static string ChsKey(double v) => v >= 80 ? "Health_Excellent" : v >= 65 ? "Health_Good" : v >= 50 ? "Health_Fair" : "Health_NeedsAction";
 
-    private static RenderFragment Kpi(string icon, string cls, string value, string label) => __builder =>
+    private static RenderFragment Kpi(string icon, bool tint, string value, string label) => __builder =>
     {
-        <div class="kpi @cls"><div class="kpi-icon">@icon</div><div><div class="kpi-val">@value</div><div class="kpi-lbl">@label</div></div></div>
+        <div class="kpi"><div class="kpi-icon @(tint ? "tint" : "")"><MudIcon Icon="@icon" Size="Size.Small" /></div><div><div class="kpi-val"><span class="ltr">@value</span></div><div class="kpi-lbl">@label</div></div></div>
     };
 
     private static RenderFragment PctBar(double pct) => __builder =>
@@ -541,7 +550,7 @@ else
     private static RenderFragment RenderSection(ReportSection s) => __builder =>
     {
         <section class="report-section">
-            <h3 class="fr-h">@s.Icon @s.Title</h3>
+            <h3 class="fr-h">@s.Title</h3>
             @foreach (var p in s.Paragraphs) { <p class="report-p">@p</p> }
             @if (s.Bullets.Any())
             {

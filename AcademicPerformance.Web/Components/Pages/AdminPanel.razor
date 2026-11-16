@@ -9,13 +9,13 @@
 
 @if (AppState.CurrentUser?.Role != UserRole.Admin)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>@L["AdminOnly"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
+    <div class="pg"><div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Lock" Size="Size.Large" /><p>@L["AdminOnly"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else
 {
     <div class="pg">
         <div class="pg-head">
-            <div class="pg-icon" style="background:var(--grad-accent)">⚙️</div>
+            <div class="pg-icon"><MudIcon Icon="@Icons.Material.Outlined.AdminPanelSettings" Size="Size.Small" /></div>
             <div>
                 <h1 class="pg-title">@L["PageTitle"]</h1>
                 <p class="pg-sub">@L["Subtitle"]</p>
@@ -26,18 +26,18 @@ else
             @* ═════════════ Overview ═════════════ *@
             <MudTabPanel Text="@L["TabOverview"]">
                 <div class="kpi-grid">
-                    <div class="kpi kpi-blue"><div class="kpi-icon">🎓</div><div><div class="kpi-val">@students.Count</div><div class="kpi-lbl">@L["KpiStudents"]</div></div></div>
-                    <div class="kpi kpi-purple"><div class="kpi-icon">👨‍🏫</div><div><div class="kpi-val">@teachers.Count</div><div class="kpi-lbl">@L["KpiTeachers"]</div></div></div>
-                    <div class="kpi kpi-green"><div class="kpi-icon">📚</div><div><div class="kpi-val">@AppState.Courses.Count</div><div class="kpi-lbl">@L["KpiCourses"]</div></div></div>
-                    <div class="kpi kpi-orange"><div class="kpi-icon">🧠</div><div><div class="kpi-val">@AppState.Quizzes.Count</div><div class="kpi-lbl">@L["KpiQuizzes"]</div></div></div>
-                    <div class="kpi kpi-red"><div class="kpi-icon">🔗</div><div><div class="kpi-val">@AppState.Enrollments.Count</div><div class="kpi-lbl">@L["KpiEnrollments"]</div></div></div>
+                    <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.School" Size="Size.Small" /></div><div><div class="kpi-val">@students.Count</div><div class="kpi-lbl">@L["KpiStudents"]</div></div></div>
+                    <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.CoPresent" Size="Size.Small" /></div><div><div class="kpi-val">@teachers.Count</div><div class="kpi-lbl">@L["KpiTeachers"]</div></div></div>
+                    <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.MenuBook" Size="Size.Small" /></div><div><div class="kpi-val">@AppState.Courses.Count</div><div class="kpi-lbl">@L["KpiCourses"]</div></div></div>
+                    <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Quiz" Size="Size.Small" /></div><div><div class="kpi-val">@AppState.Quizzes.Count</div><div class="kpi-lbl">@L["KpiQuizzes"]</div></div></div>
+                    <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.HowToReg" Size="Size.Small" /></div><div><div class="kpi-val">@AppState.Enrollments.Count</div><div class="kpi-lbl">@L["KpiEnrollments"]</div></div></div>
                 </div>
 
                 <div class="card">
                     <h3 class="card-title mb">@L["CourseSummary"]</h3>
                     @if (!courseStats.Any())
                     {
-                        <div class="empty"><span class="empty-icon">📭</span><span>@L["NoCourses"]</span></div>
+                        <div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Inbox" Size="Size.Large" /><span>@L["NoCourses"]</span></div>
                     }
                     else
                     {
@@ -48,7 +48,7 @@ else
                                     @foreach (var s in courseStats)
                                     {
                                         <tr @key="s.Course.Id">
-                                            <td class="bold">@s.Course.Icon <span dir="auto">@s.Course.Title</span></td>
+                                            <td class="bold"><span dir="auto">@s.Course.Title</span></td>
                                             <td class="ltr">@s.Course.Code</td>
                                             <td dir="auto">@AppState.GetTeacherName(s.Course.TeacherId)</td>
                                             <td class="center">@AppState.EnrolledCount(s.Course.Id)</td>
@@ -71,7 +71,7 @@ else
 
             @* ═════════════ Users ═════════════ *@
             <MudTabPanel Text="@L["TabUsers"]">
-                <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+                <div class="grid-2" style="--cols:minmax(0,1fr) minmax(0,2fr)">
                     <div class="card">
                         <h3 class="card-title mb">@L["AddUser"]</h3>
                         <div class="field"><label>@L["FullName"]</label><input class="inp" @bind="newUser.Name" dir="auto" /></div>
@@ -85,7 +85,7 @@ else
                                 <option value="@UserRole.Admin">@L["RoleAdmin"]</option>
                             </select>
                         </div>
-                        @if (userError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @userError</div> }
+                        @if (userError != "") { <div class="form-error" role="alert"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" Size="Size.Small" />@userError</div> }
                         <button class="btn btn-primary btn-block" @onclick="AddUser">@L["Add"]</button>
                     </div>
 
@@ -110,20 +110,15 @@ else
                                             <td class="bold" dir="auto">@u.Name</td>
                                             <td class="ltr">@u.Username</td>
                                             <td><span class="role-pill role-@u.Role">@RoleLabel(u.Role)</span></td>
-                                            <td class="small muted">@u.CreatedAt.ToString("yyyy/MM/dd")</td>
+                                            <td class="small muted ltr" style="text-align:start">@u.CreatedAt.ToString("yyyy/MM/dd")</td>
                                             <td style="text-align:end;white-space:nowrap">
                                                 @if (u.Id == AppState.CurrentUser.Id)
                                                 {
                                                     <span class="badge">@L["You"]</span>
                                                 }
-                                                else if (confirmDeleteUser == u.Id)
-                                                {
-                                                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteUser(u.Id)">@L["Confirm"]</button>
-                                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteUser = null">@L["Cancel"]</button>
-                                                }
                                                 else
                                                 {
-                                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["Delete"]" @onclick="() => confirmDeleteUser = u.Id">🗑</button>
+                                                    <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["DeleteNamed", u.Name]" @onclick="() => pendingDelete = new(DeleteKind.User, u.Id, u.Name)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                                                 }
                                             </td>
                                         </tr>
@@ -137,7 +132,7 @@ else
 
             @* ═════════════ Courses ═════════════ *@
             <MudTabPanel Text="@L["TabCourses"]">
-                <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+                <div class="grid-2" style="--cols:minmax(0,1fr) minmax(0,2fr)">
                     <div class="card">
                         <h3 class="card-title mb">@L["AddCourse"]</h3>
                         <div class="field"><label>@L["CourseName"]</label><input class="inp" @bind="newCourse.Title" dir="auto" /></div>
@@ -149,25 +144,7 @@ else
                                 @foreach (var t in teachers) { <option @key="t.Id" value="@t.Id" dir="auto">@t.Name</option> }
                             </select>
                         </div>
-                        <div class="field">
-                            <label>@L["Icon"]</label>
-                            <div class="row">
-                                @foreach (var ic in Icons)
-                                {
-                                    <button class="btn btn-sm @(newCourse.Icon == ic ? "btn-primary" : "btn-ghost")" style="font-size:18px" @onclick="() => newCourse.Icon = ic">@ic</button>
-                                }
-                            </div>
-                        </div>
-                        <div class="field">
-                            <label>@L["Color"]</label>
-                            <div class="row">
-                                @foreach (var c in Colors)
-                                {
-                                    <button class="chk @(newCourse.Color == c ? "on" : "")" style="background:@c;border-color:@(newCourse.Color == c ? "var(--text)" : "transparent");width:32px;height:32px" @onclick="() => newCourse.Color = c">@(newCourse.Color == c ? "✓" : "")</button>
-                                }
-                            </div>
-                        </div>
-                        @if (courseError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @courseError</div> }
+                        @if (courseError != "") { <div class="form-error" role="alert"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" Size="Size.Small" />@courseError</div> }
                         <button class="btn btn-primary btn-block" @onclick="AddCourse">@L["AddCourseButton"]</button>
                     </div>
 
@@ -175,12 +152,12 @@ else
                         <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
                             @foreach (var c in AppState.Courses)
                             {
-                                <div @key="c.Id" class="card card-hover" style="padding:0;overflow:hidden">
-                                    <div style="background:@c.Color;height:70px;display:grid;place-items:center;font-size:32px">@c.Icon</div>
-                                    <div style="padding:14px">
-                                        <div class="small muted ltr" style="text-align:start">@c.Code</div>
-                                        <div class="bold" dir="auto">@c.Title</div>
-                                        <div class="small muted">👤 <span dir="auto">@AppState.GetTeacherName(c.TeacherId)</span> · 👥 @AppState.EnrolledCount(c.Id)</div>
+                                <div @key="c.Id" class="card admin-course" style="--acc: var(--course-@(UiFormat.CourseAccent(c.Id)))">
+                                    <div class="small muted ltr" style="text-align:start">@c.Code</div>
+                                    <div class="bold" dir="auto">@c.Title</div>
+                                    <div class="admin-course-meta">
+                                        <span title="@L["Teacher"]"><MudIcon Icon="@Icons.Material.Outlined.Person" Size="Size.Small" /><span dir="auto">@AppState.GetTeacherName(c.TeacherId)</span></span>
+                                        <span title="@L["ColStudents"]"><MudIcon Icon="@Icons.Material.Outlined.Groups" Size="Size.Small" />@AppState.EnrolledCount(c.Id)</span>
                                     </div>
                                 </div>
                             }
@@ -199,7 +176,7 @@ else
                     </div>
                     @if (!students.Any() || !AppState.Courses.Any())
                     {
-                        <div class="empty"><span class="empty-icon">🔗</span><span>@L["AddStudentsCoursesFirst"]</span></div>
+                        <div class="empty"><MudIcon Icon="@Icons.Material.Outlined.HowToReg" Size="Size.Large" /><span>@L["AddStudentsCoursesFirst"]</span></div>
                     }
                     else
                     {
@@ -210,7 +187,7 @@ else
                                         <th>@L["ColStudent"]</th>
                                         @foreach (var c in AppState.Courses)
                                         {
-                                            <th @key="c.Id" class="center" title="@c.Title"><div>@c.Icon</div><div class="small ltr">@c.Code</div></th>
+                                            <th @key="c.Id" class="center ltr" title="@c.Title">@c.Code</th>
                                         }
                                         <th class="center">@L["Total"]</th>
                                     </tr>
@@ -223,7 +200,7 @@ else
                                             {
                                                 var on = AppState.IsEnrolled(s.Id, c.Id);
                                                 <td @key="c.Id" class="center">
-                                                    <button class="chk @(on ? "on" : "")" title="@c.Title" @onclick="() => AppState.ToggleEnrollment(s.Id, c.Id)">@(on ? "✓" : "")</button>
+                                                    <button type="button" class="chk @(on ? "on" : "")" title="@c.Title" role="checkbox" aria-checked="@(on ? "true" : "false")" aria-label="@($"{s.Name} — {c.Code}")" @onclick="() => AppState.ToggleEnrollment(s.Id, c.Id)">@if (on) { <MudIcon Icon="@Icons.Material.Outlined.Check" Size="Size.Small" /> }</button>
                                                 </td>
                                             }
                                             <td class="center bold">@AppState.Enrollments.Count(e => e.StudentId == s.Id)</td>
@@ -245,14 +222,14 @@ else
 
             @* ═════════════ Sections ═════════════ *@
             <MudTabPanel Text="@L["TabSections"]">
-                <div class="grid-2 mb" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+                <div class="grid-2 mb" style="--cols:minmax(0,1fr) minmax(0,2fr)">
                     <div class="card">
                         <h3 class="card-title mb">@L["AddSection"]</h3>
                         <div class="field">
                             <label>@L["Course"]</label>
                             <select class="sel" value="@newSection.CourseId" @onchange="OnSectionCourseChanged">
                                 <option value="0">@L["PickCourse"]</option>
-                                @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id" dir="auto">@c.Icon @c.Title (@c.Code)</option> }
+                                @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id" dir="auto">@c.Title (@c.Code)</option> }
                             </select>
                         </div>
                         <div class="field">
@@ -267,7 +244,7 @@ else
                             <div class="field"><label>@L["AcademicYear"]</label><input class="inp ltr" @bind="newSection.AcademicYear" placeholder="2026/2027" /></div>
                         </div>
                         <div class="field"><label>@L["SectionName"]</label><input class="inp" @bind="newSection.SectionName" placeholder="@L["SectionNamePlaceholder"]" dir="auto" /></div>
-                        @if (sectionError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @sectionError</div> }
+                        @if (sectionError != "") { <div class="form-error" role="alert"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" Size="Size.Small" />@sectionError</div> }
                         <button class="btn btn-primary btn-block" @onclick="AddSection">@L["AddSectionButton"]</button>
                     </div>
 
@@ -275,7 +252,7 @@ else
                         <h3 class="card-title mb">@L["CurrentSections", allSections.Count]</h3>
                         @if (!allSections.Any())
                         {
-                            <div class="empty"><span class="empty-icon">🏫</span><span>@L["NoSections"]</span></div>
+                            <div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Groups" Size="Size.Large" /><span>@L["NoSections"]</span></div>
                         }
                         else
                         {
@@ -287,21 +264,13 @@ else
                                         {
                                             var c = AppState.GetCourse(sec.CourseId);
                                             <tr @key="sec.Id">
-                                                <td>@c?.Icon <span dir="auto">@c?.Title</span></td>
+                                                <td><span dir="auto">@c?.Title</span></td>
                                                 <td class="bold">@sec.SectionNumber @if (!string.IsNullOrWhiteSpace(sec.SectionName)) { <text>— </text><span dir="auto">@sec.SectionName</span> }</td>
                                                 <td class="ltr small">@sec.AcademicYear</td>
                                                 <td dir="auto">@AppState.GetTeacherName(sec.TeacherId)</td>
                                                 <td class="center">@sectionCounts.GetValueOrDefault(sec.Id)</td>
                                                 <td style="text-align:end;white-space:nowrap">
-                                                    @if (confirmDeleteSection == sec.Id)
-                                                    {
-                                                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteSection(sec.Id)">@L["Confirm"]</button>
-                                                        <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteSection = null">@L["Cancel"]</button>
-                                                    }
-                                                    else
-                                                    {
-                                                        <button class="btn btn-danger btn-sm icon-btn" title="@L["Delete"]" @onclick="() => confirmDeleteSection = sec.Id">🗑</button>
-                                                    }
+                                                    <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["Delete"]" @onclick="() => pendingDelete = new(DeleteKind.Section, sec.Id, SectionTitle(sec, c))"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                                                 </td>
                                             </tr>
                                         }
@@ -318,7 +287,7 @@ else
                         <span class="spacer"></span>
                         <select class="sel" style="max-width:320px" value="@assignCourseId" @onchange="OnAssignCourseChanged">
                             <option value="0">@L["PickCourse"]</option>
-                            @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id" dir="auto">@c.Icon @c.Title</option> }
+                            @foreach (var c in AppState.Courses) { <option @key="c.Id" value="@c.Id" dir="auto">@c.Title</option> }
                         </select>
                     </div>
                     @if (assignCourseId == 0)
@@ -359,18 +328,19 @@ else
             </MudTabPanel>
         </MudTabs>
     </div>
+
+    <ConfirmDialog Open="@(pendingDelete != null)"
+                   Title="@L[pendingDelete?.Kind == DeleteKind.Section ? "DeleteSectionTitle" : "DeleteUserTitle"]"
+                   Subject="@pendingDelete?.Name"
+                   Message="@L[pendingDelete?.Kind == DeleteKind.Section ? "DeleteSectionMsg" : "DeleteUserMsg"]"
+                   ConfirmText="@L["Delete"]" CancelText="@L["Cancel"]"
+                   OnConfirm="ConfirmDelete" OnCancel="() => pendingDelete = null" />
 }
 
 @code {
     private record CourseStat(CourseModel Course, int Files, int Quizzes, double Avg);
-
-    private static readonly string[] Icons = { "📘", "🧮", "🔬", "💻", "🌍", "📜", "🎨", "⚗️", "📐", "🧬" };
-    private static readonly string[] Colors =
-    {
-        "linear-gradient(135deg,#4facfe,#00c6ff)", "linear-gradient(135deg,#667eea,#764ba2)",
-        "linear-gradient(135deg,#43e97b,#38f9d7)", "linear-gradient(135deg,#fa709a,#fee140)",
-        "linear-gradient(135deg,#f093fb,#f5576c)", "linear-gradient(135deg,#30cfd0,#330867)"
-    };
+    private enum DeleteKind { User, Section }
+    private record PendingDelete(DeleteKind Kind, int Id, string Name);
 
     private int activeTab;
     private List<AppUser> students = new(), teachers = new();
@@ -378,7 +348,7 @@ else
 
     private AppUser newUser = new() { Role = UserRole.Student };
     private string userError = "", userSearch = "", roleFilter = "", matrixSearch = "";
-    private int? confirmDeleteUser;
+    private PendingDelete? pendingDelete;
 
     private CourseModel newCourse = NewCourseModel();
 
@@ -387,7 +357,6 @@ else
     private Dictionary<int, int> sectionCounts = new();
     private Section newSection = NewSectionModel();
     private string sectionError = "";
-    private int? confirmDeleteSection;
     private int assignCourseId;
     private List<Section> assignSections = new();
     private Dictionary<int, Section> assignMap = new();
@@ -467,10 +436,14 @@ else
         }
     }
 
-    private void DeleteSection(int id)
+    private string SectionTitle(Section sec, CourseModel? c) =>
+        $"{c?.Title} — {L["SectionN", sec.SectionNumber]}{(string.IsNullOrWhiteSpace(sec.SectionName) ? "" : $" ({sec.SectionName})")}";
+
+    private void ConfirmDelete()
     {
-        AppState.DeleteSection(id);
-        confirmDeleteSection = null;
+        if (pendingDelete is { Kind: DeleteKind.User } u) AppState.DeleteUser(u.Id);
+        else if (pendingDelete is { Kind: DeleteKind.Section } sec) AppState.DeleteSection(sec.Id);
+        pendingDelete = null;
     }
 
     private void OnAssignCourseChanged(ChangeEventArgs e)
@@ -487,7 +460,8 @@ else
 
     private void Refresh() => InvokeAsync(() => { Load(); StateHasChanged(); });
 
-    private static CourseModel NewCourseModel() => new() { Icon = Icons[0], Color = Colors[0] };
+    // Icon/Color stay empty: design system v2 shows neither (course accents come from UiFormat.CourseAccent).
+    private static CourseModel NewCourseModel() => new();
 
     private string RoleLabel(UserRole r) => r switch
     { UserRole.Student => L["RoleStudent"], UserRole.Teacher => L["RoleTeacher"], _ => L["RoleAdmin"] };
@@ -502,12 +476,6 @@ else
         if (AppState.UsernameExists(newUser.Username)) { userError = L["ErrUsernameExists"]; return; }
 
         if (AppState.AddUser(newUser)) newUser = new() { Role = newUser.Role };
-    }
-
-    private void DeleteUser(int id)
-    {
-        AppState.DeleteUser(id);
-        confirmDeleteUser = null;
     }
 
     private void AddCourse()

@@ -37,5 +37,10 @@ public static class UiFormat
 
     public static string ScoreBadge(double pct) => pct >= 75 ? "badge-green" : pct >= 50 ? "badge-orange" : "badge-red";
 
-    public static string Date(DateTime d) => d.ToString("yyyy/MM/dd HH:mm");
+    /// <summary>
+    /// Date then time, wrapped in Unicode LTR isolates (LRI…PDI). Without them an Arabic (RTL) line lays the
+    /// two number runs out right-to-left and the time shows before the date. Plain text, so it also works
+    /// inside localized format strings and title attributes.
+    /// </summary>
+    public static string Date(DateTime d) => $"⁦{d:yyyy/MM/dd HH:mm}⁩";
 }

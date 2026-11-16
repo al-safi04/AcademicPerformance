@@ -9,31 +9,33 @@
 
 @if (course == null || AppState.CurrentUser == null)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔒</span><p>@L["NotFound"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
+    <div class="pg"><div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Lock" Size="Size.Large" /><p>@L["NotFound"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else
 {
     <div class="pg">
         <a class="back-link" href="/">@L["BackToCourses"]</a>
 
-        <div class="course-banner mt" style="background:@(string.IsNullOrEmpty(course.Color) ? "var(--grad-accent)" : course.Color)">
-            <span class="cb-icon">@course.Icon</span>
+        <div class="pg-head mt">
+            <div class="pg-icon"><MudIcon Icon="@Icons.Material.Outlined.MenuBook" Size="Size.Small" /></div>
             <div>
-                <h1 dir="auto">@course.Title</h1>
-                <p><span class="ltr">@course.Code</span> · @L["BannerStats", AppState.EnrolledCount(course.Id), files.Count, quizzes.Count]</p>
+                <h1 class="pg-title" dir="auto">@course.Title</h1>
+                <p class="pg-sub"><span class="ltr">@course.Code</span> · @L["BannerStats", AppState.EnrolledCount(course.Id), files.Count, quizzes.Count]</p>
             </div>
-            <a class="btn banner-btn" href="/ai/analytics/@course.Id">@L["AiAnalytics"]</a>
+            <div class="pg-actions">
+                <a class="btn btn-primary" href="/ai/analytics/@course.Id"><MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" />@L["AiAnalytics"]</a>
+            </div>
         </div>
 
         <MudTabs @bind-ActivePanelIndex="activeTab" Elevation="0" TabPanelsClass="pt-4">
             @* ═════════════ Files ═════════════ *@
             <MudTabPanel Text="@L["TabFiles"]">
-                <div class="grid-2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)">
+                <div class="grid-2" style="--cols:minmax(0,1fr) minmax(0,1.6fr)">
                     <div class="card">
                         <h3 class="card-title mb">@L["UploadFiles"]</h3>
                         <div class="dropzone mb @(uploading ? "is-busy" : "")">
-                            <InputFile OnChange="OnFilesPicked" multiple accept=".pdf,.pptx,.docx" disabled="@uploading" />
-                            <div style="font-size:32px">📤</div>
+                            <InputFile OnChange="OnFilesPicked" multiple accept=".pdf,.pptx,.docx" disabled="@uploading" aria-label="@L["DropHint"]" />
+                            <MudIcon Icon="@Icons.Material.Outlined.CloudUpload" Size="Size.Large" />
                             <div class="bold">@L["DropHint"]</div>
                             <div class="small">@L["DropTypes"]</div>
                         </div>
@@ -43,7 +45,7 @@ else
                                 @foreach (var p in pendingFiles)
                                 {
                                     <div @key="p" class="file-item upload-item @(p.Error != null ? "has-error" : p.Done ? "is-done" : "")" style="cursor:default">
-                                        <span class="file-ico">@(p.Done ? "✅" : p.Error != null ? "⚠️" : "📎")</span>
+                                        <span class="file-ico"><MudIcon Icon="@(p.Done ? Icons.Material.Outlined.CheckCircle : p.Error != null ? Icons.Material.Outlined.ErrorOutline : Icons.Material.Outlined.AttachFile)" Size="Size.Small" /></span>
                                         <div style="flex:1;min-width:0">
                                             <div class="file-name" dir="auto">@p.File.Name</div>
                                             @if (p.Error != null)
@@ -58,7 +60,7 @@ else
                                         </div>
                                         @if (!uploading && !p.Done)
                                         {
-                                            <button class="btn btn-ghost btn-sm icon-btn" @onclick="() => pendingFiles.Remove(p)">✕</button>
+                                            <button type="button" class="btn btn-ghost icon-btn" title="@L["RemoveFromList"]" aria-label="@L["RemoveFromList"]" @onclick="() => pendingFiles.Remove(p)"><MudIcon Icon="@Icons.Material.Outlined.Close" Size="Size.Small" /></button>
                                         }
                                     </div>
                                 }
@@ -78,25 +80,17 @@ else
                         <h3 class="card-title mb">@L["CourseFiles", files.Count]</h3>
                         @if (!files.Any())
                         {
-                            <div class="empty"><span class="empty-icon">📭</span><span>@L["NoFiles"]</span></div>
+                            <div class="empty"><MudIcon Icon="@Icons.Material.Outlined.FolderOpen" Size="Size.Large" /><span>@L["NoFiles"]</span></div>
                         }
                         @foreach (var f in files)
                         {
                             <div @key="f.Id" class="file-item" style="cursor:default">
-                                <span class="file-ico ft-@f.Type">@UiFormat.FileIcon(f.Type)</span>
+                                <span class="file-ico"><MudIcon Icon="@UiFormat.FileTypeIcon(f.Type)" Size="Size.Small" /></span>
                                 <div style="flex:1;min-width:0">
                                     <div class="file-name" dir="auto">@f.Name</div>
                                     <div class="file-meta"><span dir="auto">@(string.IsNullOrWhiteSpace(f.Description) ? f.Type.ToString() : f.Description)</span> · @UiFormat.Date(f.UploadedAt)@(f.HasBinary ? $" · {FormatSize(f.FileSize)}" : "")</div>
                                 </div>
-                                @if (confirmDeleteFile == f.Id)
-                                {
-                                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteFile(f.Id)">@L["ConfirmDelete"]</button>
-                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteFile = null">@L["Cancel"]</button>
-                                }
-                                else
-                                {
-                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["Delete"]" @onclick="() => confirmDeleteFile = f.Id">🗑</button>
-                                }
+                                <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["DeleteNamed", f.Name]" @onclick="() => AskDelete(DeleteKind.File, f.Id, f.Name)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                             </div>
                         }
                     </div>
@@ -110,33 +104,25 @@ else
                     <div class="row mb">
                         <h3 class="section-title" style="margin:0">@L["CourseQuizzes"]</h3>
                         <span class="spacer"></span>
-                        <button class="btn btn-primary" @onclick="OpenBuilder">@L["NewQuiz"]</button>
+                        <button class="btn btn-primary" @onclick="OpenBuilder"><MudIcon Icon="@Icons.Material.Outlined.Add" Size="Size.Small" />@L["NewQuiz"]</button>
                     </div>
                     @if (!quizzes.Any())
                     {
-                        <div class="card empty"><span class="empty-icon">🧠</span><span>@L["NoQuizzes"]</span></div>
+                        <div class="card empty"><MudIcon Icon="@Icons.Material.Outlined.Quiz" Size="Size.Large" /><span>@L["NoQuizzes"]</span></div>
                     }
                     <div class="stack">
                         @foreach (var q in quizzes)
                         {
                             var attemptsCount = attemptCounts.GetValueOrDefault(q.Id);
                             <div @key="q.Id" class="card quiz-card">
-                                <div class="kpi-icon">🧠</div>
+                                <div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Quiz" Size="Size.Small" /></div>
                                 <div style="flex:1;min-width:220px">
                                     <div class="row"><span class="card-title" dir="auto">@q.Title</span><span class="badge @q.StatusClass">@Status(q)</span></div>
                                     <div class="small muted" style="margin-top:6px">@L["QuizMeta", q.Questions.Count, q.DurationMinutes, UiFormat.Date(q.StartDate), UiFormat.Date(q.EndDate)]</div>
                                 </div>
                                 <span class="badge badge-blue">@L["Submissions", attemptsCount, AppState.EnrolledCount(course.Id)]</span>
                                 <button class="btn btn-ghost btn-sm" @onclick="() => ShowAnalytics(q.Id)">@L["Analytics"]</button>
-                                @if (confirmDeleteQuiz == q.Id)
-                                {
-                                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteQuiz(q.Id)">@L["ConfirmDeleteQuiz"]</button>
-                                    <button class="btn btn-ghost btn-sm" @onclick="() => confirmDeleteQuiz = null">@L["Cancel"]</button>
-                                }
-                                else
-                                {
-                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["Delete"]" @onclick="() => confirmDeleteQuiz = q.Id">🗑</button>
-                                }
+                                <button type="button" class="btn btn-del icon-btn" title="@L["Delete"]" aria-label="@L["DeleteNamed", q.Title]" @onclick="() => AskDelete(DeleteKind.Quiz, q.Id, q.Title)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                             </div>
                         }
                     </div>
@@ -146,8 +132,6 @@ else
                     <div class="card fade-up">
                         <div class="row mb">
                             <h3 class="card-title">@L["CreateQuiz"]</h3>
-                            <span class="spacer"></span>
-                            <button class="btn btn-ghost btn-sm" @onclick="() => showBuilder = false">@L["CancelX"]</button>
                         </div>
 
                         <div class="form-grid">
@@ -178,7 +162,7 @@ else
                                 <div class="row mb">
                                     <span class="q-num" style="margin:0">@L["QuestionN", qi + 1]</span>
                                     <span class="spacer"></span>
-                                    <button class="btn btn-danger btn-sm icon-btn" title="@L["DeleteQuestion"]" @onclick="() => RemoveQuestion(qi)">🗑</button>
+                                    <button type="button" class="btn btn-del icon-btn" title="@L["DeleteQuestion"]" aria-label="@L["DeleteQuestion"]" @onclick="() => RemoveQuestion(qi)"><MudIcon Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" /></button>
                                 </div>
                                 <input class="inp mb" @bind="qq.Text" placeholder="@L["QuestionText"]" dir="auto" />
                                 @for (int j = 0; j < qq.Options.Count; j++)
@@ -192,11 +176,12 @@ else
                                 <div class="small muted">@L["MarkCorrectHint"]</div>
                             </div>
                         }
-                        <button class="btn btn-ghost btn-block mb" @onclick="AddQuestion">@L["AddQuestion"]</button>
+                        <button class="btn btn-ghost btn-block" @onclick="AddQuestion"><MudIcon Icon="@Icons.Material.Outlined.Add" Size="Size.Small" />@L["AddQuestion"]</button>
 
-                        @if (builderError != "") { <div class="badge badge-red mb" style="font-size:13px;padding:8px 14px">⚠️ @builderError</div> }
-                        <div class="row">
-                            <button class="btn btn-primary btn-lg" @onclick="SaveQuiz">@L["SaveQuiz"]</button>
+                        <div class="qb-actions">
+                            @if (builderError != "") { <div class="form-error" role="alert" style="flex-basis:100%;margin:0"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" Size="Size.Small" />@builderError</div> }
+                            <button class="btn btn-ghost" @onclick="() => showBuilder = false">@L["CancelX"]</button>
+                            <button class="btn btn-primary" @onclick="SaveQuiz">@L["SaveQuiz"]</button>
                         </div>
                     </div>
                 }
@@ -206,7 +191,7 @@ else
             <MudTabPanel Text="@L["Analytics"]">
                 @if (!quizzes.Any())
                 {
-                    <div class="card empty"><span class="empty-icon">📊</span><span>@L["NoAnalytics"]</span></div>
+                    <div class="card empty"><MudIcon Icon="@Icons.Material.Outlined.BarChart" Size="Size.Large" /><span>@L["NoAnalytics"]</span></div>
                 }
                 else
                 {
@@ -221,17 +206,17 @@ else
                     {
                         var inv = System.Globalization.CultureInfo.InvariantCulture;
                         <div class="kpi-grid">
-                            <div class="kpi kpi-blue"><div class="kpi-icon">👥</div><div><div class="kpi-val">@analytics.ParticipationPct%</div><div class="kpi-lbl">@L["KpiParticipation", analytics.TotalAttempted, analytics.TotalEnrolled]</div></div></div>
-                            <div class="kpi kpi-green"><div class="kpi-icon">✅</div><div><div class="kpi-val">@analytics.PassRate%</div><div class="kpi-lbl">@L["KpiPassRate", analytics.PassCount, analytics.FailCount]</div></div></div>
-                            <div class="kpi kpi-purple"><div class="kpi-icon">📈</div><div><div class="kpi-val">@analytics.AverageScore%</div><div class="kpi-lbl">@L["KpiAverage"]</div></div></div>
-                            <div class="kpi kpi-orange"><div class="kpi-icon">⏱️</div><div><div class="kpi-val">@L["MinutesShort", analytics.AverageTimeMinutes]</div><div class="kpi-lbl">@L["KpiAvgTime", selectedQuiz.DurationMinutes]</div></div></div>
-                            <div class="kpi kpi-red"><div class="kpi-icon">⬇️</div><div><div class="kpi-val">@analytics.MinScore%</div><div class="kpi-lbl">@L["KpiMin"]</div></div></div>
-                            <div class="kpi kpi-green"><div class="kpi-icon">⬆️</div><div><div class="kpi-val">@analytics.MaxScore%</div><div class="kpi-lbl">@L["KpiMax"]</div></div></div>
+                            <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Groups" Size="Size.Small" /></div><div><div class="kpi-val">@analytics.ParticipationPct%</div><div class="kpi-lbl">@L["KpiParticipation", analytics.TotalAttempted, analytics.TotalEnrolled]</div></div></div>
+                            <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.TaskAlt" Size="Size.Small" /></div><div><div class="kpi-val">@analytics.PassRate%</div><div class="kpi-lbl">@L["KpiPassRate", analytics.PassCount, analytics.FailCount]</div></div></div>
+                            <div class="kpi"><div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /></div><div><div class="kpi-val">@analytics.AverageScore%</div><div class="kpi-lbl">@L["KpiAverage"]</div></div></div>
+                            <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.Timer" Size="Size.Small" /></div><div><div class="kpi-val">@L["MinutesShort", analytics.AverageTimeMinutes]</div><div class="kpi-lbl">@L["KpiAvgTime", selectedQuiz.DurationMinutes]</div></div></div>
+                            <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.ArrowDownward" Size="Size.Small" /></div><div><div class="kpi-val">@analytics.MinScore%</div><div class="kpi-lbl">@L["KpiMin"]</div></div></div>
+                            <div class="kpi"><div class="kpi-icon"><MudIcon Icon="@Icons.Material.Outlined.ArrowUpward" Size="Size.Small" /></div><div><div class="kpi-val">@analytics.MaxScore%</div><div class="kpi-lbl">@L["KpiMax"]</div></div></div>
                         </div>
 
                         @if (analytics.TotalAttempted == 0)
                         {
-                            <div class="card empty mb"><span class="empty-icon">⏳</span><span>@L["NoSubmissions"]</span></div>
+                            <div class="card empty mb"><MudIcon Icon="@Icons.Material.Outlined.HourglassEmpty" Size="Size.Large" /><span>@L["NoSubmissions"]</span></div>
                         }
                         else
                         {
@@ -320,7 +305,7 @@ else
                                         {
                                             var open = expandedStudentId == row.Id;
                                             <tr @key="row.Id" class="clickable @(open ? "row-open" : "")" @onclick="() => ToggleStudent(row.Id)">
-                                                <td class="bold">@(open ? "▾" : "▸") <span dir="auto">@row.Name</span> @SectionBadge(row.Id)</td>
+                                                <td class="bold"><span class="row-toggle @(open ? "open" : "")" aria-hidden="true"><MudIcon Icon="@Icons.Material.Outlined.ChevronRight" Size="Size.Small" /></span> <span dir="auto">@row.Name</span> @SectionBadge(row.Id)</td>
                                                 @if (row.Attempt is { } a)
                                                 {
                                                     var usedPct = Math.Min(100, a.TimeSpentMinutes / Math.Max(1, selectedQuiz.DurationMinutes) * 100);
@@ -331,8 +316,8 @@ else
                                                             <span class="badge @UiFormat.ScoreBadge(a.Percentage)">@a.Percentage%</span>
                                                         </div>
                                                     </td>
-                                                    <td class="small">@a.StartedAt.ToString("HH:mm:ss")</td>
-                                                    <td class="small">@a.SubmittedAt.ToString("HH:mm:ss")</td>
+                                                    <td class="small" style="white-space:nowrap">@UiFormat.Date(a.StartedAt)</td>
+                                                    <td class="small" style="white-space:nowrap">@UiFormat.Date(a.SubmittedAt)</td>
                                                     <td>
                                                         <div class="row" style="flex-wrap:nowrap">
                                                             <div class="pbar @(usedPct > 90 ? "red" : usedPct > 60 ? "orange" : "")" style="flex:1"><span style="width:@usedPct.ToString("0", inv)%"></span></div>
@@ -394,7 +379,7 @@ else
                     <span class="spacer"></span>
                     @foreach (var sec in sections)
                     {
-                        <span @key="sec.Id" class="badge badge-purple">@L["SectionN", sec.SectionNumber]@if (!string.IsNullOrWhiteSpace(sec.SectionName)) { <text> — </text><span dir="auto">@sec.SectionName</span> } · @L["StudentsN", sectionMap.Count(m => m.Value.Id == sec.Id)]</span>
+                        <span @key="sec.Id" class="badge badge-blue">@L["SectionN", sec.SectionNumber]@if (!string.IsNullOrWhiteSpace(sec.SectionName)) { <text> — </text><span dir="auto">@sec.SectionName</span> } · @L["StudentsN", sectionMap.Count(m => m.Value.Id == sec.Id)]</span>
                     }
                     @if (!sections.Any()) { <span class="small muted">@L["NoSections"]</span> }
                 </div>
@@ -417,6 +402,13 @@ else
             </MudTabPanel>
         </MudTabs>
     </div>
+
+    <ConfirmDialog Open="@(pendingDelete != null)"
+                   Title="@L[pendingDelete?.Kind == DeleteKind.Quiz ? "DeleteQuizTitle" : "DeleteFileTitle"]"
+                   Subject="@pendingDelete?.Name"
+                   Message="@L[pendingDelete?.Kind == DeleteKind.Quiz ? "DeleteQuizMsg" : "DeleteFileMsg"]"
+                   ConfirmText="@L["Delete"]" CancelText="@L["Cancel"]"
+                   OnConfirm="ConfirmDelete" OnCancel="() => pendingDelete = null" />
 }
 
 @code {
@@ -432,6 +424,8 @@ else
     private record RosterRow(int Id, string Name, string Username, int Attempts, double? Avg);
     private record StudentRow(int Id, string Name, QuizAttempt? Attempt);
     private record HistoryRow(string QuizTitle, QuizAttempt Attempt);
+    private enum DeleteKind { File, Quiz }
+    private record PendingDelete(DeleteKind Kind, int Id, string Name);
 
     private CourseModel? course;
     private List<CourseFile> files = new();
@@ -448,14 +442,13 @@ else
     private Dictionary<int, Section> sectionMap = new();
     private List<QuizAttempt> courseAttempts = new();
     private Dictionary<int, int> attemptCounts = new();
-    private int? confirmDeleteFile;
+    private PendingDelete? pendingDelete;
 
     // quizzes
     private bool showBuilder;
     private Quiz newQuiz = new();
     private Dictionary<int, int> correctIdx = new();
     private string builderError = "";
-    private int? confirmDeleteQuiz;
 
     // analytics
     private int selectedQuizId;
@@ -550,7 +543,7 @@ else
     {
         if (sectionMap.TryGetValue(studentId, out var sec))
         {
-            <span class="badge badge-purple" title="@sec.SectionName @sec.AcademicYear">@L["SectionN", sec.SectionNumber]</span>
+            <span class="badge badge-blue" title="@sec.SectionName @sec.AcademicYear">@L["SectionN", sec.SectionNumber]</span>
         }
         else
         {
@@ -572,10 +565,13 @@ else
             .ToList();
     }
 
-    private void DeleteFile(int id)
+    private void AskDelete(DeleteKind kind, int id, string name) => pendingDelete = new(kind, id, name);
+
+    private void ConfirmDelete()
     {
-        AppState.DeleteFile(CourseId, id);
-        confirmDeleteFile = null;
+        if (pendingDelete is { Kind: DeleteKind.File } f) AppState.DeleteFile(CourseId, f.Id);
+        else if (pendingDelete is { Kind: DeleteKind.Quiz } q) AppState.DeleteQuiz(q.Id);
+        pendingDelete = null;
     }
 
     private static string FormatSize(long b) => b switch
@@ -642,12 +638,6 @@ else
             if (!correctIdx.TryGetValue(i, out var c) || string.IsNullOrWhiteSpace(q.Options[c])) return L["ErrPickCorrect", i + 1];
         }
         return "";
-    }
-
-    private void DeleteQuiz(int id)
-    {
-        AppState.DeleteQuiz(id);
-        confirmDeleteQuiz = null;
     }
 
     // ── Analytics ──

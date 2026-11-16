@@ -28,16 +28,16 @@
     <value>→ موادي</value>
   </data>
   <data name="BannerStats" xml:space="preserve">
-    <value>👥 {0} طالب · 📄 {1} ملف · 🧠 {2} اختبار</value>
+    <value>{0} طالب · {1} ملف · {2} اختبار</value>
   </data>
   <data name="AiAnalytics" xml:space="preserve">
-    <value>🤖 التحليل الذكي</value>
+    <value>التحليل الذكي</value>
   </data>
   <data name="TabFiles" xml:space="preserve">
-    <value>📁 الملفات</value>
+    <value>الملفات</value>
   </data>
   <data name="UploadFiles" xml:space="preserve">
-    <value>⬆️ رفع ملفات</value>
+    <value>رفع ملفات</value>
   </data>
   <data name="DropHint" xml:space="preserve">
     <value>اسحب الملفات هنا أو انقر للاختيار</value>
@@ -52,7 +52,7 @@
     <value>وصف قصير يظهر للطلاب</value>
   </data>
   <data name="Uploading" xml:space="preserve">
-    <value>⏳ جاري الرفع...</value>
+    <value>جاري الرفع...</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>رفع</value>
@@ -61,13 +61,10 @@
     <value>رفع ({0})</value>
   </data>
   <data name="CourseFiles" xml:space="preserve">
-    <value>📚 ملفات المادة ({0})</value>
+    <value>ملفات المادة ({0})</value>
   </data>
   <data name="NoFiles" xml:space="preserve">
     <value>لم يتم رفع ملفات بعد</value>
-  </data>
-  <data name="ConfirmDelete" xml:space="preserve">
-    <value>تأكيد الحذف</value>
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>إلغاء</value>
@@ -82,28 +79,25 @@
     <value>تعذّر قراءة الملف: {0}</value>
   </data>
   <data name="TabQuizzes" xml:space="preserve">
-    <value>🧠 الاختبارات</value>
+    <value>الاختبارات</value>
   </data>
   <data name="CourseQuizzes" xml:space="preserve">
     <value>اختبارات المادة</value>
   </data>
   <data name="NewQuiz" xml:space="preserve">
-    <value>➕ اختبار جديد</value>
+    <value>اختبار جديد</value>
   </data>
   <data name="NoQuizzes" xml:space="preserve">
     <value>لا توجد اختبارات بعد</value>
   </data>
   <data name="QuizMeta" xml:space="preserve">
-    <value>❓ {0} سؤال · ⏱️ {1} دقيقة · 📅 {2} ← {3}</value>
+    <value>{0} سؤال · {1} دقيقة · {2} ← {3}</value>
   </data>
   <data name="Submissions" xml:space="preserve">
-    <value>👥 {0} / {1} سلّموا</value>
+    <value>{0} / {1} سلّموا</value>
   </data>
   <data name="Analytics" xml:space="preserve">
-    <value>📊 التحليلات</value>
-  </data>
-  <data name="ConfirmDeleteQuiz" xml:space="preserve">
-    <value>تأكيد حذف الاختبار ومحاولاته</value>
+    <value>التحليلات</value>
   </data>
   <data name="StatusActive" xml:space="preserve">
     <value>نشط الآن</value>
@@ -115,10 +109,10 @@
     <value>انتهى</value>
   </data>
   <data name="CreateQuiz" xml:space="preserve">
-    <value>➕ إنشاء اختبار جديد</value>
+    <value>إنشاء اختبار جديد</value>
   </data>
   <data name="CancelX" xml:space="preserve">
-    <value>✕ إلغاء</value>
+    <value>إلغاء</value>
   </data>
   <data name="QuizTitle" xml:space="preserve">
     <value>عنوان الاختبار</value>
@@ -154,13 +148,13 @@
     <value>الخيار {0}</value>
   </data>
   <data name="MarkCorrectHint" xml:space="preserve">
-    <value>🔘 حدّد الخيار الصحيح بالدائرة</value>
+    <value>حدّد الخيار الصحيح بالدائرة</value>
   </data>
   <data name="AddQuestion" xml:space="preserve">
-    <value>➕ إضافة سؤال</value>
+    <value>إضافة سؤال</value>
   </data>
   <data name="SaveQuiz" xml:space="preserve">
-    <value>💾 حفظ الاختبار</value>
+    <value>حفظ الاختبار</value>
   </data>
   <data name="ErrTitle" xml:space="preserve">
     <value>أدخل عنوان الاختبار</value>
@@ -217,16 +211,16 @@
     <value>لم يسلّم أي طالب هذا الاختبار بعد</value>
   </data>
   <data name="GradeDistribution" xml:space="preserve">
-    <value>🎓 توزيع الدرجات</value>
+    <value>توزيع الدرجات</value>
   </data>
   <data name="GradeBarTitle" xml:space="preserve">
     <value>{0}: {1} طالب ({2}%)</value>
   </data>
   <data name="Hardest" xml:space="preserve">
-    <value>🔥 أصعب سؤال — {0}% أجابوا صحيحاً</value>
+    <value>أصعب سؤال — {0}% أجابوا صحيحاً</value>
   </data>
   <data name="Easiest" xml:space="preserve">
-    <value>⭐ أسهل سؤال — {0}% أجابوا صحيحاً</value>
+    <value>أسهل سؤال — {0}% أجابوا صحيحاً</value>
   </data>
   <data name="QShort" xml:space="preserve">
     <value>س{0}:</value>
@@ -241,7 +235,7 @@
     <value>{0} طالب</value>
   </data>
   <data name="QuestionDifficulty" xml:space="preserve">
-    <value>❓ صعوبة الأسئلة</value>
+    <value>صعوبة الأسئلة</value>
   </data>
   <data name="HardestFirst" xml:space="preserve">
     <value>(من الأصعب إلى الأسهل)</value>
@@ -259,7 +253,7 @@
     <value>الخطأ الأكثر شيوعاً</value>
   </data>
   <data name="StudentResults" xml:space="preserve">
-    <value>👥 نتائج الطلاب</value>
+    <value>نتائج الطلاب</value>
   </data>
   <data name="ClickStudentHint" xml:space="preserve">
     <value>(انقر على طالب لعرض سجل محاولاته)</value>
@@ -289,7 +283,7 @@
     <value>لم يسلّم بعد</value>
   </data>
   <data name="AttemptHistory" xml:space="preserve">
-    <value>📜 سجل المحاولات في هذه المادة</value>
+    <value>سجل المحاولات في هذه المادة</value>
   </data>
   <data name="NoAttempts" xml:space="preserve">
     <value>لا توجد محاولات بعد</value>
@@ -304,7 +298,7 @@
     <value>المتوسط:</value>
   </data>
   <data name="TabStudents" xml:space="preserve">
-    <value>👥 الطلاب</value>
+    <value>الطلاب</value>
   </data>
   <data name="CourseStudents" xml:space="preserve">
     <value>طلاب المادة ({0})</value>
@@ -335,5 +329,23 @@
   </data>
   <data name="TimeMinutes" xml:space="preserve">
     <value>{0} دقيقة</value>
+  </data>
+  <data name="RemoveFromList" xml:space="preserve">
+    <value>إزالة من القائمة</value>
+  </data>
+  <data name="DeleteNamed" xml:space="preserve">
+    <value>حذف {0}</value>
+  </data>
+  <data name="DeleteFileTitle" xml:space="preserve">
+    <value>حذف هذا الملف؟</value>
+  </data>
+  <data name="DeleteFileMsg" xml:space="preserve">
+    <value>سيُحذف الملف نهائياً ولن يظهر للطلاب بعد الآن.</value>
+  </data>
+  <data name="DeleteQuizTitle" xml:space="preserve">
+    <value>حذف هذا الاختبار؟</value>
+  </data>
+  <data name="DeleteQuizMsg" xml:space="preserve">
+    <value>سيُحذف الاختبار وجميع محاولات الطلاب فيه نهائياً.</value>
   </data>
 </root>

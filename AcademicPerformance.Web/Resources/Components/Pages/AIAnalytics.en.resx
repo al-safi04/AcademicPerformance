@@ -31,13 +31,13 @@
     <value>last run {0}</value>
   </data>
   <data name="Running" xml:space="preserve">
-    <value>⏳ Analyzing...</value>
+    <value>Analyzing...</value>
   </data>
   <data name="Rerun" xml:space="preserve">
-    <value>🔄 Run again</value>
+    <value>Run again</value>
   </data>
   <data name="Print" xml:space="preserve">
-    <value>🖨️ Print report</value>
+    <value>Print report</value>
   </data>
   <data name="RunningAlgorithms" xml:space="preserve">
     <value>Running the seven algorithms...</value>
@@ -217,7 +217,7 @@
     <value>Students</value>
   </data>
   <data name="SearchStudent" xml:space="preserve">
-    <value>🔎 Search for a student</value>
+    <value>Search for a student</value>
   </data>
   <data name="RecBasis" xml:space="preserve">
     <value>Based on the error matrix and cosine similarity between students</value>

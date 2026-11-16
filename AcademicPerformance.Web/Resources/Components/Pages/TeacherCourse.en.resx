@@ -28,16 +28,16 @@
     <value>← My courses</value>
   </data>
   <data name="BannerStats" xml:space="preserve">
-    <value>👥 {0} students · 📄 {1} files · 🧠 {2} quizzes</value>
+    <value>{0} students · {1} files · {2} quizzes</value>
   </data>
   <data name="AiAnalytics" xml:space="preserve">
-    <value>🤖 AI analytics</value>
+    <value>AI analytics</value>
   </data>
   <data name="TabFiles" xml:space="preserve">
-    <value>📁 Files</value>
+    <value>Files</value>
   </data>
   <data name="UploadFiles" xml:space="preserve">
-    <value>⬆️ Upload files</value>
+    <value>Upload files</value>
   </data>
   <data name="DropHint" xml:space="preserve">
     <value>Drag files here or click to choose</value>
@@ -52,7 +52,7 @@
     <value>A short description shown to students</value>
   </data>
   <data name="Uploading" xml:space="preserve">
-    <value>⏳ Uploading...</value>
+    <value>Uploading...</value>
   </data>
   <data name="Upload" xml:space="preserve">
     <value>Upload</value>
@@ -61,13 +61,10 @@
     <value>Upload ({0})</value>
   </data>
   <data name="CourseFiles" xml:space="preserve">
-    <value>📚 Course files ({0})</value>
+    <value>Course files ({0})</value>
   </data>
   <data name="NoFiles" xml:space="preserve">
     <value>No files uploaded yet</value>
-  </data>
-  <data name="ConfirmDelete" xml:space="preserve">
-    <value>Confirm delete</value>
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
@@ -82,28 +79,25 @@
     <value>Could not read the file: {0}</value>
   </data>
   <data name="TabQuizzes" xml:space="preserve">
-    <value>🧠 Quizzes</value>
+    <value>Quizzes</value>
   </data>
   <data name="CourseQuizzes" xml:space="preserve">
     <value>Course quizzes</value>
   </data>
   <data name="NewQuiz" xml:space="preserve">
-    <value>➕ New quiz</value>
+    <value>New quiz</value>
   </data>
   <data name="NoQuizzes" xml:space="preserve">
     <value>No quizzes yet</value>
   </data>
   <data name="QuizMeta" xml:space="preserve">
-    <value>❓ {0} questions · ⏱️ {1} min · 📅 {2} → {3}</value>
+    <value>{0} questions · {1} min · {2} → {3}</value>
   </data>
   <data name="Submissions" xml:space="preserve">
-    <value>👥 {0} / {1} submitted</value>
+    <value>{0} / {1} submitted</value>
   </data>
   <data name="Analytics" xml:space="preserve">
-    <value>📊 Analytics</value>
-  </data>
-  <data name="ConfirmDeleteQuiz" xml:space="preserve">
-    <value>Confirm deleting the quiz and its attempts</value>
+    <value>Analytics</value>
   </data>
   <data name="StatusActive" xml:space="preserve">
     <value>Active now</value>
@@ -115,10 +109,10 @@
     <value>Ended</value>
   </data>
   <data name="CreateQuiz" xml:space="preserve">
-    <value>➕ Create a new quiz</value>
+    <value>Create a new quiz</value>
   </data>
   <data name="CancelX" xml:space="preserve">
-    <value>✕ Cancel</value>
+    <value>Cancel</value>
   </data>
   <data name="QuizTitle" xml:space="preserve">
     <value>Quiz title</value>
@@ -154,13 +148,13 @@
     <value>Option {0}</value>
   </data>
   <data name="MarkCorrectHint" xml:space="preserve">
-    <value>🔘 Mark the correct option with the circle</value>
+    <value>Mark the correct option with the circle</value>
   </data>
   <data name="AddQuestion" xml:space="preserve">
-    <value>➕ Add question</value>
+    <value>Add question</value>
   </data>
   <data name="SaveQuiz" xml:space="preserve">
-    <value>💾 Save quiz</value>
+    <value>Save quiz</value>
   </data>
   <data name="ErrTitle" xml:space="preserve">
     <value>Enter the quiz title</value>
@@ -217,16 +211,16 @@
     <value>No student has submitted this quiz yet</value>
   </data>
   <data name="GradeDistribution" xml:space="preserve">
-    <value>🎓 Grade distribution</value>
+    <value>Grade distribution</value>
   </data>
   <data name="GradeBarTitle" xml:space="preserve">
     <value>{0}: {1} students ({2}%)</value>
   </data>
   <data name="Hardest" xml:space="preserve">
-    <value>🔥 Hardest question — {0}% answered correctly</value>
+    <value>Hardest question — {0}% answered correctly</value>
   </data>
   <data name="Easiest" xml:space="preserve">
-    <value>⭐ Easiest question — {0}% answered correctly</value>
+    <value>Easiest question — {0}% answered correctly</value>
   </data>
   <data name="QShort" xml:space="preserve">
     <value>Q{0}:</value>
@@ -241,7 +235,7 @@
     <value>{0} students</value>
   </data>
   <data name="QuestionDifficulty" xml:space="preserve">
-    <value>❓ Question difficulty</value>
+    <value>Question difficulty</value>
   </data>
   <data name="HardestFirst" xml:space="preserve">
     <value>(hardest to easiest)</value>
@@ -259,7 +253,7 @@
     <value>Most common wrong answer</value>
   </data>
   <data name="StudentResults" xml:space="preserve">
-    <value>👥 Student results</value>
+    <value>Student results</value>
   </data>
   <data name="ClickStudentHint" xml:space="preserve">
     <value>(click a student to see their attempts)</value>
@@ -289,7 +283,7 @@
     <value>Not submitted yet</value>
   </data>
   <data name="AttemptHistory" xml:space="preserve">
-    <value>📜 Attempts in this course</value>
+    <value>Attempts in this course</value>
   </data>
   <data name="NoAttempts" xml:space="preserve">
     <value>No attempts yet</value>
@@ -304,7 +298,7 @@
     <value>Average:</value>
   </data>
   <data name="TabStudents" xml:space="preserve">
-    <value>👥 Students</value>
+    <value>Students</value>
   </data>
   <data name="CourseStudents" xml:space="preserve">
     <value>Course students ({0})</value>
@@ -335,5 +329,23 @@
   </data>
   <data name="TimeMinutes" xml:space="preserve">
     <value>{0} min</value>
+  </data>
+  <data name="RemoveFromList" xml:space="preserve">
+    <value>Remove from list</value>
+  </data>
+  <data name="DeleteNamed" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
+  <data name="DeleteFileTitle" xml:space="preserve">
+    <value>Delete this file?</value>
+  </data>
+  <data name="DeleteFileMsg" xml:space="preserve">
+    <value>The file is deleted permanently and students will no longer see it.</value>
+  </data>
+  <data name="DeleteQuizTitle" xml:space="preserve">
+    <value>Delete this quiz?</value>
+  </data>
+  <data name="DeleteQuizMsg" xml:space="preserve">
+    <value>The quiz and all student attempts on it are deleted permanently.</value>
   </data>
 </root>

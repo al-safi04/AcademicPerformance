@@ -1,0 +1,54 @@
+@* Modal confirmation for destructive actions (plain HTML; no MudDialogProvider in the layout).
+   Focus starts on Cancel, Escape or a click outside cancels. Texts come from the calling page's .resx. *@
+@if (Open)
+{
+    <div class="confirm-overlay" @onclick="Cancel">
+        <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg"
+             @onclick:stopPropagation="true" @onkeydown="OnKeyDown">
+            <h2 id="confirm-title" class="confirm-title">@Title</h2>
+            @if (!string.IsNullOrEmpty(Subject))
+            {
+                <p class="confirm-subject" dir="auto">@Subject</p>
+            }
+            <p id="confirm-msg" class="confirm-msg">@Message</p>
+            <div class="confirm-actions">
+                <button type="button" class="btn btn-ghost" @ref="cancelButton" @onclick="Cancel">@CancelText</button>
+                <button type="button" class="btn btn-danger-solid" @onclick="Confirm">@ConfirmText</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public string Title { get; set; } = "";
+    /// <summary>The item being deleted (file, quiz, user...), shown on its own line in its own direction.</summary>
+    [Parameter] public string? Subject { get; set; }
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public string ConfirmText { get; set; } = "";
+    [Parameter] public string CancelText { get; set; } = "";
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private ElementReference cancelButton;
+    private bool wasOpen, focusPending;
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !wasOpen) focusPending = true;
+        wasOpen = Open;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusPending) return;
+        focusPending = false;
+        try { await cancelButton.FocusAsync(); }
+        catch (JSException) { }   // the circuit may be gone; focus is only a convenience
+    }
+
+    private Task Cancel() => OnCancel.InvokeAsync();
+    private Task Confirm() => OnConfirm.InvokeAsync();
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Escape" ? Cancel() : Task.CompletedTask;
+}
