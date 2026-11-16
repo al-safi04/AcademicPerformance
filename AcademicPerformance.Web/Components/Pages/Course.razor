@@ -13,24 +13,30 @@
 
 @if (course == null || AppState.CurrentUser == null)
 {
-    <div class="pg"><div class="empty"><span class="empty-icon">🔍</span><p>@L["NotFound"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
+    <div class="pg"><div class="empty"><MudIcon Icon="@Icons.Material.Outlined.SearchOff" Size="Size.Large" /><p>@L["NotFound"]</p><a class="btn btn-ghost" href="/">@L["BackHome"]</a></div></div>
 }
 else
 {
     <div class="pg pg-wide">
         <a class="back-link" href="/">@L["BackToCourses"]</a>
 
-        <div class="course-banner mt" style="background:@(string.IsNullOrEmpty(course.Color) ? "var(--grad-primary)" : course.Color)">
-            <span class="cb-icon">@course.Icon</span>
+        <div class="pg-head mt">
+            <div class="pg-icon"><MudIcon Icon="@Icons.Material.Outlined.MenuBook" Size="Size.Small" /></div>
             <div>
-                <h1 dir="auto">@course.Title</h1>
-                <p><span class="ltr">@course.Code</span> · 👤 <span dir="auto">@AppState.GetTeacherName(course.TeacherId)</span></p>
+                <h1 class="pg-title" dir="auto">@course.Title</h1>
+                <p class="pg-sub"><span class="ltr">@course.Code</span> · <span dir="auto">@AppState.GetTeacherName(course.TeacherId)</span></p>
             </div>
         </div>
 
         <MudTabs @bind-ActivePanelIndex="activeTab" Elevation="0" TabPanelsClass="pt-4">
             <MudTabPanel Text="@L["TabContent", files.Count]">
-                <div class="panels" @ref="panelsRef">
+                @* Narrow screens show one panel at a time (CSS); desktop shows all three and hides these tabs. *@
+                <div class="tabbar panel-tabs" role="tablist" aria-label="@L["SectionsLabel"]">
+                    <button type="button" role="tab" class="tab @(mobileTab == MobileTab.Files ? "active" : "")" aria-selected="@(mobileTab == MobileTab.Files ? "true" : "false")" @onclick="() => mobileTab = MobileTab.Files">@L["Files"]</button>
+                    <button type="button" role="tab" class="tab @(mobileTab == MobileTab.Viewer ? "active" : "")" aria-selected="@(mobileTab == MobileTab.Viewer ? "true" : "false")" @onclick="() => mobileTab = MobileTab.Viewer">@L["TabViewer"]</button>
+                    <button type="button" role="tab" class="tab @(mobileTab == MobileTab.Ai ? "active" : "")" aria-selected="@(mobileTab == MobileTab.Ai ? "true" : "false")" @onclick="() => mobileTab = MobileTab.Ai">@L["TabAssistant"]</button>
+                </div>
+                <div class="panels show-@mobileTab.ToString().ToLowerInvariant()" @ref="panelsRef">
                     @* ── Files ── *@
                     <section class="panel panel-files">
                         <div class="panel-head">@L["Files"]</div>
@@ -38,17 +44,18 @@ else
                             <input class="inp mb" placeholder="@L["Search"]" @bind="fileSearch" @bind:event="oninput" />
                             @if (!FilteredFiles.Any())
                             {
-                                <div class="empty"><span class="empty-icon">📭</span><span class="small">@L["NoFiles"]</span></div>
+                                <div class="empty"><MudIcon Icon="@Icons.Material.Outlined.FolderOpen" Size="Size.Large" /><span class="small">@L["NoFiles"]</span></div>
                             }
                             @foreach (var f in FilteredFiles)
                             {
-                                <div @key="f.Id" class="file-item @(selectedFile?.Id == f.Id ? "active" : "")" @onclick="() => SelectFile(f)">
-                                    <span class="file-ico ft-@f.Type">@UiFormat.FileIcon(f.Type)</span>
-                                    <div style="min-width:0">
-                                        <div class="file-name" dir="auto">@f.Name</div>
-                                        <div class="file-meta">@f.Type · @f.UploadedAt.ToString("yyyy/MM/dd")</div>
-                                    </div>
-                                </div>
+                                var isSelected = selectedFile?.Id == f.Id;
+                                <button type="button" @key="f.Id" class="file-item @(isSelected ? "active" : "")" aria-pressed="@(isSelected ? "true" : "false")" @onclick="() => SelectFile(f)">
+                                    <span class="file-ico"><MudIcon Icon="@UiFormat.FileTypeIcon(f.Type)" Size="Size.Small" /></span>
+                                    <span class="file-text">
+                                        <span class="file-name" dir="auto">@f.Name</span>
+                                        <span class="file-meta">@f.Type · @f.UploadedAt.ToString("yyyy/MM/dd")</span>
+                                    </span>
+                                </button>
                             }
                         </div>
                     </section>
@@ -61,7 +68,7 @@ else
                         <div class="panel-body" style="background:var(--surface-2)">
                             @if (selectedFile == null)
                             {
-                                <div class="empty"><span class="empty-icon">👈</span><p>@L["PickFile"]</p></div>
+                                <div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Description" Size="Size.Large" /><p>@L["PickFile"]</p></div>
                             }
                             else
                             {
@@ -79,7 +86,7 @@ else
                                     </div>
                                     @if (selectedFile.Type != FileType.PDF && paras.Count == 0)
                                     {
-                                        <div class="empty"><span class="empty-icon">📄</span><p>@L["NoText"]</p></div>
+                                        <div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Description" Size="Size.Large" /><p>@L["NoText"]</p></div>
                                     }
                                 }
 
@@ -91,8 +98,8 @@ else
 
                                     case FileType.PDF:
                                         var pages = paras.Chunk(2).ToList();
-                                        <div class="viewer-bar viewer-pdf">
-                                            <span>📕 <span dir="auto">@selectedFile.Name</span></span><span class="spacer"></span><span>@L["PagesCount", pages.Count]</span>
+                                        <div class="viewer-bar">
+                                            <MudIcon Icon="@UiFormat.FileTypeIcon(selectedFile.Type)" Size="Size.Small" /><span dir="auto">@selectedFile.Name</span><span class="spacer"></span><span>@L["PagesCount", pages.Count]</span>
                                         </div>
                                         <div class="pdf-doc fade-up" @key="selectedFile.Id" dir="auto">
                                             @for (int p = 0; p < pages.Count; p++)
@@ -112,14 +119,14 @@ else
                                         break;
 
                                     case FileType.PPT:
-                                        <div class="viewer-bar viewer-ppt">
-                                            <span>📙 <span dir="auto">@selectedFile.Name</span></span><span class="spacer"></span><span>@L["SlidesCount", paras.Count]</span>
+                                        <div class="viewer-bar">
+                                            <MudIcon Icon="@UiFormat.FileTypeIcon(selectedFile.Type)" Size="Size.Small" /><span dir="auto">@selectedFile.Name</span><span class="spacer"></span><span>@L["SlidesCount", paras.Count]</span>
                                         </div>
                                         <div class="slides fade-up" @key="selectedFile.Id" dir="auto">
                                             @for (int i = 0; i < paras.Count; i++)
                                             {
                                                 var slide = Slide(paras[i]);
-                                                <section class="slide" style="--slide-accent:@(string.IsNullOrEmpty(course.Color) ? "var(--grad-primary)" : course.Color)">
+                                                <section class="slide" style="--slide-accent:var(--course-@UiFormat.CourseAccent(course.Id))">
                                                     <div class="slide-band"></div>
                                                     <span class="slide-num">@(i + 1) / @paras.Count</span>
                                                     <h3 class="slide-title">@slide.Title</h3>
@@ -137,7 +144,7 @@ else
 
                                     case FileType.Word:
                                         <div class="word-chrome fade-up" @key="selectedFile.Id">
-                                            <div class="word-titlebar"><span>📘 <span dir="auto">@selectedFile.Name</span></span><span class="spacer"></span><span>Word</span></div>
+                                            <div class="word-titlebar"><MudIcon Icon="@UiFormat.FileTypeIcon(selectedFile.Type)" Size="Size.Small" /><span dir="auto">@selectedFile.Name</span><span class="spacer"></span><span>Word</span></div>
                                             <div class="word-ribbon"><span>@L["WordFile"]</span><span class="on">@L["WordHome"]</span><span>@L["WordInsert"]</span><span>@L["WordLayout"]</span><span>@L["WordReview"]</span><span>@L["WordView"]</span></div>
                                             <div class="word-canvas">
                                                 <article class="word-page" dir="auto">
@@ -154,7 +161,7 @@ else
                                     default:
                                         <article class="doc-page fade-up" dir="auto">
                                             <div class="row mb">
-                                                <span class="file-ico ft-@selectedFile.Type">@UiFormat.FileIcon(selectedFile.Type)</span>
+                                                <span class="file-ico"><MudIcon Icon="@UiFormat.FileTypeIcon(selectedFile.Type)" Size="Size.Small" /></span>
                                                 <h2 style="margin:0">@selectedFile.Name</h2>
                                             </div>
                                             @if (!string.IsNullOrWhiteSpace(selectedFile.Description)) { <p class="muted">@selectedFile.Description</p> }
@@ -174,21 +181,21 @@ else
                     <section class="panel panel-ai">
                         <div class="panel-head">@L["Assistant"]</div>
                         <div class="panel-body">
-                            <div class="ai-modes">
-                                <button class="ai-mode @(aiMode == AiMode.Summary ? "active" : "")" @onclick="() => SetMode(AiMode.Summary)">@L["ModeSummary"]</button>
-                                <button class="ai-mode @(aiMode == AiMode.Explain ? "active" : "")" @onclick="() => SetMode(AiMode.Explain)">@L["ModeExplain"]</button>
-                                <button class="ai-mode @(aiMode == AiMode.Practice ? "active" : "")" @onclick="() => SetMode(AiMode.Practice)">@L["ModePractice"]</button>
-                                <button class="ai-mode @(aiMode == AiMode.Chat ? "active" : "")" @onclick="() => SetMode(AiMode.Chat)">@L["ModeChat"]</button>
+                            <div class="seg" role="tablist" aria-label="@L["AiModesLabel"]">
+                                @foreach (var (mode, label) in AiModes)
+                                {
+                                    <button type="button" role="tab" class="seg-btn @(aiMode == mode ? "active" : "")" aria-selected="@(aiMode == mode ? "true" : "false")" @onclick="() => SetMode(mode)">@L[label]</button>
+                                }
                             </div>
-                            <div class="ai-status @(AI.IsConfigured ? "on" : "")">@(AI.IsConfigured ? L["AiOnline"] : L["AiOffline"])</div>
+                            <div class="ai-status">@(AI.IsConfigured ? L["AiOnline"] : L["AiOffline"])</div>
 
                             @if (selectedFile == null)
                             {
-                                <div class="empty"><span class="empty-icon">🤖</span><span class="small">@L["PickFileFirst"]</span></div>
+                                <div class="empty"><MudIcon Icon="@Icons.Material.Outlined.SmartToy" Size="Size.Large" /><span class="small">@L["PickFileFirst"]</span></div>
                             }
                             else if (aiMode == AiMode.Summary)
                             {
-                                <button class="btn btn-accent btn-block mb" disabled="@aiBusy" @onclick="GenerateSummary">@(aiBusy ? L["Summarizing"] : L["Summarize"])</button>
+                                <button class="btn btn-primary btn-block mb" disabled="@aiBusy" @onclick="GenerateSummary">@(aiBusy ? L["Summarizing"] : L["Summarize"])</button>
                                 @AiOutputBlock
                             }
                             else if (aiMode == AiMode.Explain)
@@ -197,7 +204,7 @@ else
                                     <label>@L["ExplainLabel"]</label>
                                     <input class="inp" placeholder="@L["ExplainPlaceholder"]" dir="auto" @bind="explainTopic" @bind:event="oninput" />
                                 </div>
-                                <button class="btn btn-accent btn-block mb" disabled="@aiBusy" @onclick="GenerateExplanation">@(aiBusy ? L["Explaining"] : L["ExplainButton"])</button>
+                                <button class="btn btn-primary btn-block mb" disabled="@aiBusy" @onclick="GenerateExplanation">@(aiBusy ? L["Explaining"] : L["ExplainButton"])</button>
                                 @AiOutputBlock
                             }
                             else if (aiMode == AiMode.Chat)
@@ -206,16 +213,17 @@ else
                                     @if (!chat.Any()) { <div class="small muted" style="text-align:center;padding:12px">@L["ChatEmpty"]</div> }
                                     @foreach (var m in chat)
                                     {
-                                        <div class="chat-msg @(m.FromUser ? "user" : "bot")" dir="auto">@m.Text</div>
+                                        @if (m.FromUser) { <div class="chat-msg user" dir="auto">@m.Text</div> }
+                                        else { <div class="chat-msg bot md" dir="auto">@m.Html</div> }
                                     }
                                     @if (aiBusy) { <div class="chat-msg bot typing" aria-live="polite">@L["Typing"]<span class="typing-dots"><i></i><i></i><i></i></span></div> }
                                 </div>
                                 @SlowNotice
                                 @AiErrorBlock
                                 <div class="row" style="flex-wrap:nowrap">
-                                    @if (chat.Any()) { <button class="btn btn-ghost btn-sm icon-btn" title="@L["NewChat"]" disabled="@aiBusy" @onclick="ClearChat">🗑</button> }
+                                    @if (chat.Any()) { <button class="btn btn-ghost btn-sm icon-btn" title="@L["NewChat"]" disabled="@aiBusy" aria-label="@L["NewChat"]" @onclick="ClearChat"><MudIcon Icon="@Icons.Material.Outlined.DeleteOutline" Size="Size.Small" /></button> }
                                     <input class="inp" placeholder="@L["ChatPlaceholder"]" dir="auto" @bind="chatInput" @bind:event="oninput" @onkeydown="OnChatKey" disabled="@aiBusy" />
-                                    <button class="btn btn-accent" disabled="@(aiBusy || string.IsNullOrWhiteSpace(chatInput))" @onclick="SendChat">@L["Send"]</button>
+                                    <button class="btn btn-primary" disabled="@(aiBusy || string.IsNullOrWhiteSpace(chatInput))" @onclick="SendChat">@L["Send"]</button>
                                 </div>
                             }
                             else
@@ -232,16 +240,16 @@ else
                                         @foreach (var n in QuestionCounts) { <option value="@n">@L["QuestionsN", n]</option> }
                                     </select>
                                 </div>
-                                <button class="btn btn-accent btn-block mb" disabled="@aiBusy" @onclick="GeneratePractice">@(aiBusy ? L["Generating"] : practice.Any() ? L["NewQuestions"] : L["GeneratePractice"])</button>
+                                <button class="btn btn-primary btn-block mb" disabled="@aiBusy" @onclick="GeneratePractice">@(aiBusy ? L["Generating"] : practice.Any() ? L["NewQuestions"] : L["GeneratePractice"])</button>
                                 @AiErrorBlock
                                 @if (aiBusy)
                                 {
-                                    <div class="ai-loading"><MudProgressCircular Indeterminate="true" Color="Color.Secondary" /><span>@L["CreatingN", practiceCount]</span></div>
+                                    <div class="ai-loading"><MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Small" /><span>@L["CreatingN", practiceCount]</span></div>
                                     @SlowNotice
                                 }
                                 else if (practice.Any())
                                 {
-                                    <div class="badge badge-purple mb">@L["PracticeOnly"]</div>
+                                    <div class="badge mb">@L["PracticeOnly"]</div>
                                     @for (int i = 0; i < practice.Count; i++)
                                     {
                                         var idx = i;
@@ -249,12 +257,12 @@ else
                                         <div class="q-card" style="padding:14px">
                                             <div class="q-num">@L["QuestionN", idx + 1]</div>
                                             <div class="q-text" style="font-size:14px" dir="auto">@q.Text</div>
-                                            <div class="opts" dir="auto">
+                                            <div class="opts">
                                                 @foreach (var o in q.Options)
                                                 {
                                                     var opt = o;
                                                     <button class="opt @PracticeOptClass(idx, opt)" disabled="@practiceChecked" @onclick="() => practiceAnswers[idx] = opt">
-                                                        <span class="opt-mark">@(practiceAnswers.GetValueOrDefault(idx) == opt ? "✓" : "")</span>@opt
+                                                        <span class="opt-mark">@if (practiceAnswers.GetValueOrDefault(idx) == opt) { <MudIcon Icon="@Icons.Material.Outlined.Check" Size="Size.Small" /> }</span><span class="opt-text" dir="auto">@opt</span>
                                                     </button>
                                                 }
                                             </div>
@@ -283,7 +291,7 @@ else
             <MudTabPanel Text="@L["TabQuizzes", quizzes.Count]">
                 @if (!quizzes.Any())
                 {
-                    <div class="empty"><span class="empty-icon">🧠</span><p>@L["NoQuizzes"]</p></div>
+                    <div class="empty"><MudIcon Icon="@Icons.Material.Outlined.Quiz" Size="Size.Large" /><p>@L["NoQuizzes"]</p></div>
                 }
                 <div class="stack">
                     @foreach (var q in quizzes)
@@ -291,7 +299,7 @@ else
                         var attempt = attempts.GetValueOrDefault(q.Id);
                         <div @key="q.Id" class="card fade-up">
                             <div class="quiz-card">
-                                <div class="kpi-icon">🧠</div>
+                                <div class="kpi-icon tint"><MudIcon Icon="@Icons.Material.Outlined.Quiz" Size="Size.Small" /></div>
                                 <div style="flex:1;min-width:200px">
                                     <div class="row">
                                         <span class="card-title" dir="auto">@q.Title</span>
@@ -349,14 +357,18 @@ else
                                     {
                                         var qq = q.Questions[i];
                                         var mine = attempt.Answers.GetValueOrDefault(i);
+                                        var right = mine == qq.CorrectAnswer;
                                         <div class="q-card" style="padding:14px">
-                                            <div class="q-num">@L["QuestionN", i + 1] @(mine == qq.CorrectAnswer ? "✅" : "❌")</div>
+                                            <div class="q-num">@L["QuestionN", i + 1] <MudIcon Class="@($"q-result {(right ? "correct" : "wrong")}")" Icon="@(right ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.Cancel)" Size="Size.Small" /></div>
                                             <div class="q-text" style="font-size:14px" dir="auto">@qq.Text</div>
-                                            <div class="opts" dir="auto">
+                                            <div class="opts">
                                                 @foreach (var o in qq.Options)
                                                 {
                                                     <div class="opt @(o == qq.CorrectAnswer ? "correct" : o == mine ? "wrong" : "")">
-                                                        <span class="opt-mark">@(o == qq.CorrectAnswer ? "✓" : o == mine ? "✗" : "")</span>@o
+                                                        <span class="opt-mark">
+                                                            @if (o == qq.CorrectAnswer) { <MudIcon Icon="@Icons.Material.Outlined.Check" Size="Size.Small" /> }
+                                                            else if (o == mine) { <MudIcon Icon="@Icons.Material.Outlined.Close" Size="Size.Small" /> }
+                                                        </span><span class="opt-text" dir="auto">@o</span>
                                                     </div>
                                                 }
                                             </div>
@@ -377,7 +389,15 @@ else
     [Parameter] public int CourseId { get; set; }
 
     private enum AiMode { Summary, Explain, Practice, Chat }
-    private record ChatMessage(bool FromUser, string Text);
+    private enum MobileTab { Files, Viewer, Ai }
+    private static readonly (AiMode Mode, string Label)[] AiModes =
+        { (AiMode.Summary, "ModeSummary"), (AiMode.Explain, "ModeExplain"), (AiMode.Practice, "ModePractice"), (AiMode.Chat, "ModeChat") };
+
+    private record ChatMessage(bool FromUser, string Text)
+    {
+        // Rendered once per message, not on every keystroke in the chat box.
+        public MarkupString Html { get; } = FromUser ? default : (MarkupString)MarkdownRenderer.ToSafeHtml(Text);
+    }
 
     private class PracticeQuestion
     {
@@ -393,6 +413,7 @@ else
     private CourseFile? selectedFile;
     private string fileSearch = "";
     private int activeTab;
+    private MobileTab mobileTab = MobileTab.Files;
     private int? reviewQuizId;
     private ElementReference panelsRef;
     private System.Threading.Timer? ticker;
@@ -400,6 +421,7 @@ else
     private AiMode aiMode = AiMode.Summary;
     private bool aiBusy;
     private string aiOutput = "", explainTopic = "";
+    private (string Source, MarkupString Html) aiOutputHtml;
     private List<PracticeQuestion> practice = new();
     private Dictionary<int, string> practiceAnswers = new();
     private bool practiceChecked;
@@ -472,6 +494,7 @@ else
     private void SelectFile(CourseFile f)
     {
         selectedFile = f;
+        mobileTab = MobileTab.Viewer;   // only visible on narrow screens
         aiOutput = "";
         practice.Clear();
         practiceAnswers.Clear();
@@ -628,7 +651,7 @@ else
         if (aiError != "" && !aiBusy)
         {
             <div class="ai-error" role="alert">
-                <span>⚠️ @aiError</span>
+                <span class="row" style="gap:6px;flex-wrap:nowrap"><MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" Size="Size.Small" />@aiError</span>
                 @if (retryAction != null) { <button class="btn btn-sm btn-danger" @onclick="retryAction">@L["Retry"]</button> }
             </div>
         }
@@ -638,7 +661,7 @@ else
     {
         if (aiBusy)
         {
-            <div class="ai-loading"><MudProgressCircular Indeterminate="true" Color="Color.Secondary" /><span>@L["Thinking"]</span></div>
+            <div class="ai-loading"><MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Small" /><span>@L["Thinking"]</span></div>
             @SlowNotice
         }
         else if (aiError != "")
@@ -647,9 +670,19 @@ else
         }
         else if (aiOutput != "")
         {
-            <div class="ai-out fade-up" dir="auto">@aiOutput</div>
+            <div class="ai-out md fade-up" dir="auto">@AiOutputHtml</div>
         }
     };
+
+    /// <summary>Sanitized HTML of the current answer, re-rendered only when the answer changes.</summary>
+    private MarkupString AiOutputHtml
+    {
+        get
+        {
+            if (aiOutputHtml.Source != aiOutput) aiOutputHtml = (aiOutput, (MarkupString)MarkdownRenderer.ToSafeHtml(aiOutput));
+            return aiOutputHtml.Html;
+        }
+    }
 
     private Task GenerateSummary() => RunAI(
         ct => AI.SummarizeAsync(UserKey, FileText(), selectedFile!.Name, UiLanguage, ct), LocalSummary, r => aiOutput = r, GenerateSummary);

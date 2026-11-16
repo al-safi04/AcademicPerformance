@@ -120,4 +120,10 @@
   <data name="QuestionCount" xml:space="preserve">
     <value>{0} سؤال</value>
   </data>
+  <data name="RecentAttempts" xml:space="preserve">
+    <value>آخر المحاولات</value>
+  </data>
+  <data name="ViewAll" xml:space="preserve">
+    <value>عرض الكل</value>
+  </data>
 </root>

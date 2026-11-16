@@ -70,13 +70,21 @@ else
                 </div>
             }
 
+            @* Dashboard: only the latest attempts; the full history lives on the quizzes page. *@
+            var history = rows.OrderByDescending(r => r.Attempt.SubmittedAt);
             <div class="card">
-                <h3 class="card-title mb">@L["History"]</h3>
+                <div class="card-head">
+                    <h3 class="card-title">@(QuizzesFirst ? L["History"] : L["RecentAttempts"])</h3>
+                    @if (!QuizzesFirst)
+                    {
+                        <a class="btn btn-ghost btn-sm" style="margin-inline-start:auto" href="/student/quizzes">@L["ViewAll"]</a>
+                    }
+                </div>
                 <div class="table-wrap">
                     <table class="tbl">
                         <thead><tr><th>@L["ColQuiz"]</th><th>@L["ColCourse"]</th><th>@L["ColScore"]</th><th>@L["ColPercent"]</th><th>@L["ColDate"]</th><th>@L["ColDuration"]</th><th></th></tr></thead>
                         <tbody>
-                            @foreach (var r in rows.OrderByDescending(r => r.Attempt.SubmittedAt))
+                            @foreach (var r in QuizzesFirst ? history : history.Take(RecentCount))
                             {
                                 var a = r.Attempt;
                                 <tr @key="r.Attempt.Id">
@@ -99,6 +107,7 @@ else
 
 @code {
     private record Row(QuizAttempt Attempt, string QuizTitle, string CourseTitle);
+    private const int RecentCount = 3;
 
     private List<CourseModel> courses = new();
     private List<Row> rows = new();

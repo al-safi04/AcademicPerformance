@@ -20,6 +20,18 @@ public static class UiFormat
         _ => "📄"
     };
 
+    /// <summary>Outlined Material icon for a file type (design system v2: no emoji).</summary>
+    public static string FileTypeIcon(FileType t) => t switch
+    {
+        FileType.PDF => MudBlazor.Icons.Material.Outlined.PictureAsPdf,
+        FileType.PPT => MudBlazor.Icons.Material.Outlined.Slideshow,
+        FileType.Word => MudBlazor.Icons.Material.Outlined.Description,
+        _ => MudBlazor.Icons.Material.Outlined.InsertDriveFile
+    };
+
+    /// <summary>Index into the restrained --course-1..6 palette in app.css, stable per course.</summary>
+    public static int CourseAccent(int courseId) => Math.Abs(courseId) % 6 + 1;
+
     /// <summary>CSS class for a percentage: good / mid / bad.</summary>
     public static string ScoreClass(double pct) => pct >= 75 ? "good" : pct >= 50 ? "mid" : "bad";
 

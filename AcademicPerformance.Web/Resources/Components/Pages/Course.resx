@@ -25,13 +25,13 @@
     <value>→ مقرراتي</value>
   </data>
   <data name="TabContent" xml:space="preserve">
-    <value>📚 المحتوى ({0})</value>
+    <value>المحتوى ({0})</value>
   </data>
   <data name="Files" xml:space="preserve">
-    <value>📁 الملفات</value>
+    <value>الملفات</value>
   </data>
   <data name="Search" xml:space="preserve">
-    <value>🔎 بحث...</value>
+    <value>بحث...</value>
   </data>
   <data name="NoFiles" xml:space="preserve">
     <value>لا توجد ملفات</value>
@@ -40,7 +40,7 @@
     <value>اسحب لتغيير الحجم</value>
   </data>
   <data name="Viewer" xml:space="preserve">
-    <value>👁️ عارض الملف</value>
+    <value>عارض الملف</value>
   </data>
   <data name="PickFile" xml:space="preserve">
     <value>اختر ملفاً من القائمة لعرضه</value>
@@ -49,10 +49,10 @@
     <value>رُفع في {0} · بواسطة {1}</value>
   </data>
   <data name="Original" xml:space="preserve">
-    <value>📎 الملف الأصلي · {0}</value>
+    <value>الملف الأصلي · {0}</value>
   </data>
   <data name="Download" xml:space="preserve">
-    <value>⬇️ تنزيل</value>
+    <value>تنزيل</value>
   </data>
   <data name="NoText" xml:space="preserve">
     <value>تعذّر استخراج نص من هذا الملف. يمكنك تنزيله وفتحه مباشرة.</value>
@@ -91,34 +91,34 @@
     <value>العربية (السعودية)</value>
   </data>
   <data name="Assistant" xml:space="preserve">
-    <value>🤖 المساعد الذكي</value>
+    <value>المساعد الذكي</value>
   </data>
   <data name="ModeSummary" xml:space="preserve">
-    <value>📝 ملخص</value>
+    <value>ملخص</value>
   </data>
   <data name="ModeExplain" xml:space="preserve">
-    <value>💡 شرح</value>
+    <value>شرح</value>
   </data>
   <data name="ModePractice" xml:space="preserve">
-    <value>🎯 تدريب</value>
+    <value>تدريب</value>
   </data>
   <data name="ModeChat" xml:space="preserve">
-    <value>💬 محادثة</value>
+    <value>محادثة</value>
   </data>
   <data name="AiOnline" xml:space="preserve">
-    <value>🟢 متصل بنموذج DeepSeek عبر OpenRouter</value>
+    <value>متصل بنموذج DeepSeek عبر OpenRouter</value>
   </data>
   <data name="AiOffline" xml:space="preserve">
-    <value>⚪ وضع محلي — لم يُضبط مفتاح OpenRouter</value>
+    <value>وضع محلي — لم يُضبط مفتاح OpenRouter</value>
   </data>
   <data name="PickFileFirst" xml:space="preserve">
     <value>اختر ملفاً أولاً</value>
   </data>
   <data name="Summarizing" xml:space="preserve">
-    <value>⏳ جاري التلخيص...</value>
+    <value>جاري التلخيص...</value>
   </data>
   <data name="Summarize" xml:space="preserve">
-    <value>✨ لخّص الملف</value>
+    <value>لخّص الملف</value>
   </data>
   <data name="ExplainLabel" xml:space="preserve">
     <value>ما الذي تريد شرحه؟ (اختياري)</value>
@@ -127,13 +127,13 @@
     <value>مثال: المفهوم الأساسي</value>
   </data>
   <data name="Explaining" xml:space="preserve">
-    <value>⏳ جاري الشرح...</value>
+    <value>جاري الشرح...</value>
   </data>
   <data name="ExplainButton" xml:space="preserve">
-    <value>💡 اشرح لي</value>
+    <value>اشرح لي</value>
   </data>
   <data name="ChatEmpty" xml:space="preserve">
-    <value>اسأل أي سؤال عن محتوى هذا الملف 👇</value>
+    <value>اسأل أي سؤال عن محتوى هذا الملف</value>
   </data>
   <data name="Typing" xml:space="preserve">
     <value>AI يكتب</value>
@@ -169,13 +169,13 @@
     <value>{0} أسئلة</value>
   </data>
   <data name="Generating" xml:space="preserve">
-    <value>⏳ جاري التوليد...</value>
+    <value>جاري التوليد...</value>
   </data>
   <data name="NewQuestions" xml:space="preserve">
-    <value>🔄 أسئلة جديدة</value>
+    <value>أسئلة جديدة</value>
   </data>
   <data name="GeneratePractice" xml:space="preserve">
-    <value>🎯 ولّد اختبار تدريبي</value>
+    <value>ولّد اختبار تدريبي</value>
   </data>
   <data name="CreatingN" xml:space="preserve">
     <value>يتم إنشاء {0} أسئلة...</value>
@@ -187,28 +187,28 @@
     <value>سؤال {0}</value>
   </data>
   <data name="CheckAnswers" xml:space="preserve">
-    <value>✔️ تحقق من إجاباتي</value>
+    <value>تحقق من إجاباتي</value>
   </data>
   <data name="Excellent" xml:space="preserve">
-    <value>ممتاز! 🎉</value>
+    <value>ممتاز!</value>
   </data>
   <data name="ReviewRed" xml:space="preserve">
     <value>راجع الإجابات المظللة بالأحمر</value>
   </data>
   <data name="AiNote" xml:space="preserve">
-    <value>⚠️ مخرجات المساعد مولّدة آلياً من نص الملف وقد تحتوي على أخطاء.</value>
+    <value>مخرجات المساعد مولّدة آلياً من نص الملف وقد تحتوي على أخطاء.</value>
   </data>
   <data name="TabQuizzes" xml:space="preserve">
-    <value>🧠 الاختبارات ({0})</value>
+    <value>الاختبارات ({0})</value>
   </data>
   <data name="NoQuizzes" xml:space="preserve">
     <value>لا توجد اختبارات لهذه المادة بعد</value>
   </data>
   <data name="Submitted" xml:space="preserve">
-    <value>✓ تم التسليم</value>
+    <value>تم التسليم</value>
   </data>
   <data name="QuizMeta" xml:space="preserve">
-    <value>❓ {0} سؤال · ⏱️ {1} دقيقة · 📅 {2} ← {3}</value>
+    <value>{0} سؤال · {1} دقيقة · {2} ← {3}</value>
   </data>
   <data name="StartsIn" xml:space="preserve">
     <value>يبدأ خلال</value>
@@ -217,22 +217,22 @@
     <value>ينتهي خلال</value>
   </data>
   <data name="HideReview" xml:space="preserve">
-    <value>▲ إخفاء المراجعة</value>
+    <value>إخفاء المراجعة</value>
   </data>
   <data name="ReviewAnswers" xml:space="preserve">
-    <value>📋 مراجعة الإجابات</value>
+    <value>مراجعة الإجابات</value>
   </data>
   <data name="StartQuiz" xml:space="preserve">
-    <value>▶ ابدأ الاختبار</value>
+    <value>ابدأ الاختبار</value>
   </data>
   <data name="WaitingRoom" xml:space="preserve">
-    <value>🚪 قاعة الانتظار</value>
+    <value>قاعة الانتظار</value>
   </data>
   <data name="Missed" xml:space="preserve">
     <value>لم تشارك</value>
   </data>
   <data name="ReviewMeta" xml:space="preserve">
-    <value>⏱️ الوقت المستغرق: {0} · سُلّم في {1}</value>
+    <value>الوقت المستغرق: {0} · سُلّم في {1}</value>
   </data>
   <data name="TimeSeconds" xml:space="preserve">
     <value>{0}ث</value>
@@ -265,13 +265,13 @@
     <value>المساعد الذكي: {0}</value>
   </data>
   <data name="SlowNotice" xml:space="preserve">
-    <value>⏳ الرد يستغرق وقتاً أطول من المعتاد (أكثر من 30 ثانية)...</value>
+    <value>الرد يستغرق وقتاً أطول من المعتاد (أكثر من 30 ثانية)...</value>
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
   <data name="Retry" xml:space="preserve">
-    <value>🔄 إعادة المحاولة</value>
+    <value>إعادة المحاولة</value>
   </data>
   <data name="Thinking" xml:space="preserve">
     <value>يفكر المساعد...</value>
@@ -313,22 +313,22 @@
     <value>، </value>
   </data>
   <data name="LocalSummaryTitle" xml:space="preserve">
-    <value>📄 ملخص: {0}</value>
+    <value>ملخص: {0}</value>
   </data>
   <data name="LocalKeyPoints" xml:space="preserve">
     <value>أهم النقاط:</value>
   </data>
   <data name="LocalKeywords" xml:space="preserve">
-    <value>🔑 كلمات مفتاحية: {0}</value>
+    <value>كلمات مفتاحية: {0}</value>
   </data>
   <data name="LocalLength" xml:space="preserve">
-    <value>📏 طول النص: {0} كلمة</value>
+    <value>طول النص: {0} كلمة</value>
   </data>
   <data name="LocalExplainGeneral" xml:space="preserve">
-    <value>💡 شرح عام للملف:</value>
+    <value>شرح عام للملف:</value>
   </data>
   <data name="LocalExplainTopic" xml:space="preserve">
-    <value>💡 شرح «{0}»:</value>
+    <value>شرح «{0}»:</value>
   </data>
   <data name="LocalFileSays" xml:space="preserve">
     <value>ما يذكره الملف:</value>
@@ -350,5 +350,17 @@
   </data>
   <data name="LocalWhichCourse" xml:space="preserve">
     <value>إلى أي مادة ينتمي هذا الملف؟</value>
+  </data>
+  <data name="SectionsLabel" xml:space="preserve">
+    <value>أقسام المقرر</value>
+  </data>
+  <data name="AiModesLabel" xml:space="preserve">
+    <value>وضع المساعد</value>
+  </data>
+  <data name="TabViewer" xml:space="preserve">
+    <value>العارض</value>
+  </data>
+  <data name="TabAssistant" xml:space="preserve">
+    <value>المساعد</value>
   </data>
 </root>

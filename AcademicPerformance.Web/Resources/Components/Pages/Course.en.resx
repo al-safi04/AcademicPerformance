@@ -25,13 +25,13 @@
     <value>← My courses</value>
   </data>
   <data name="TabContent" xml:space="preserve">
-    <value>📚 Content ({0})</value>
+    <value>Content ({0})</value>
   </data>
   <data name="Files" xml:space="preserve">
-    <value>📁 Files</value>
+    <value>Files</value>
   </data>
   <data name="Search" xml:space="preserve">
-    <value>🔎 Search...</value>
+    <value>Search...</value>
   </data>
   <data name="NoFiles" xml:space="preserve">
     <value>No files</value>
@@ -40,7 +40,7 @@
     <value>Drag to resize</value>
   </data>
   <data name="Viewer" xml:space="preserve">
-    <value>👁️ File viewer</value>
+    <value>File viewer</value>
   </data>
   <data name="PickFile" xml:space="preserve">
     <value>Choose a file from the list to view it</value>
@@ -49,10 +49,10 @@
     <value>Uploaded {0} · by {1}</value>
   </data>
   <data name="Original" xml:space="preserve">
-    <value>📎 Original file · {0}</value>
+    <value>Original file · {0}</value>
   </data>
   <data name="Download" xml:space="preserve">
-    <value>⬇️ Download</value>
+    <value>Download</value>
   </data>
   <data name="NoText" xml:space="preserve">
     <value>Could not extract text from this file. You can download it and open it directly.</value>
@@ -91,34 +91,34 @@
     <value>Arabic (Saudi Arabia)</value>
   </data>
   <data name="Assistant" xml:space="preserve">
-    <value>🤖 AI assistant</value>
+    <value>AI assistant</value>
   </data>
   <data name="ModeSummary" xml:space="preserve">
-    <value>📝 Summary</value>
+    <value>Summary</value>
   </data>
   <data name="ModeExplain" xml:space="preserve">
-    <value>💡 Explain</value>
+    <value>Explain</value>
   </data>
   <data name="ModePractice" xml:space="preserve">
-    <value>🎯 Practice</value>
+    <value>Practice</value>
   </data>
   <data name="ModeChat" xml:space="preserve">
-    <value>💬 Chat</value>
+    <value>Chat</value>
   </data>
   <data name="AiOnline" xml:space="preserve">
-    <value>🟢 Connected to DeepSeek via OpenRouter</value>
+    <value>Connected to DeepSeek via OpenRouter</value>
   </data>
   <data name="AiOffline" xml:space="preserve">
-    <value>⚪ Local mode — no OpenRouter key set</value>
+    <value>Local mode — no OpenRouter key set</value>
   </data>
   <data name="PickFileFirst" xml:space="preserve">
     <value>Choose a file first</value>
   </data>
   <data name="Summarizing" xml:space="preserve">
-    <value>⏳ Summarizing...</value>
+    <value>Summarizing...</value>
   </data>
   <data name="Summarize" xml:space="preserve">
-    <value>✨ Summarize the file</value>
+    <value>Summarize the file</value>
   </data>
   <data name="ExplainLabel" xml:space="preserve">
     <value>What should be explained? (optional)</value>
@@ -127,13 +127,13 @@
     <value>e.g. the main concept</value>
   </data>
   <data name="Explaining" xml:space="preserve">
-    <value>⏳ Explaining...</value>
+    <value>Explaining...</value>
   </data>
   <data name="ExplainButton" xml:space="preserve">
-    <value>💡 Explain it</value>
+    <value>Explain it</value>
   </data>
   <data name="ChatEmpty" xml:space="preserve">
-    <value>Ask anything about this file 👇</value>
+    <value>Ask anything about this file</value>
   </data>
   <data name="Typing" xml:space="preserve">
     <value>AI is typing</value>
@@ -169,13 +169,13 @@
     <value>{0} questions</value>
   </data>
   <data name="Generating" xml:space="preserve">
-    <value>⏳ Generating...</value>
+    <value>Generating...</value>
   </data>
   <data name="NewQuestions" xml:space="preserve">
-    <value>🔄 New questions</value>
+    <value>New questions</value>
   </data>
   <data name="GeneratePractice" xml:space="preserve">
-    <value>🎯 Generate a practice quiz</value>
+    <value>Generate a practice quiz</value>
   </data>
   <data name="CreatingN" xml:space="preserve">
     <value>Creating {0} questions...</value>
@@ -187,28 +187,28 @@
     <value>Question {0}</value>
   </data>
   <data name="CheckAnswers" xml:space="preserve">
-    <value>✔️ Check my answers</value>
+    <value>Check my answers</value>
   </data>
   <data name="Excellent" xml:space="preserve">
-    <value>Excellent! 🎉</value>
+    <value>Excellent!</value>
   </data>
   <data name="ReviewRed" xml:space="preserve">
     <value>Review the answers highlighted in red</value>
   </data>
   <data name="AiNote" xml:space="preserve">
-    <value>⚠️ The assistant's output is generated automatically from the file text and may contain mistakes.</value>
+    <value>The assistant's output is generated automatically from the file text and may contain mistakes.</value>
   </data>
   <data name="TabQuizzes" xml:space="preserve">
-    <value>🧠 Quizzes ({0})</value>
+    <value>Quizzes ({0})</value>
   </data>
   <data name="NoQuizzes" xml:space="preserve">
     <value>No quizzes for this course yet</value>
   </data>
   <data name="Submitted" xml:space="preserve">
-    <value>✓ Submitted</value>
+    <value>Submitted</value>
   </data>
   <data name="QuizMeta" xml:space="preserve">
-    <value>❓ {0} questions · ⏱️ {1} min · 📅 {2} → {3}</value>
+    <value>{0} questions · {1} min · {2} → {3}</value>
   </data>
   <data name="StartsIn" xml:space="preserve">
     <value>Starts in</value>
@@ -217,22 +217,22 @@
     <value>Ends in</value>
   </data>
   <data name="HideReview" xml:space="preserve">
-    <value>▲ Hide review</value>
+    <value>Hide review</value>
   </data>
   <data name="ReviewAnswers" xml:space="preserve">
-    <value>📋 Review answers</value>
+    <value>Review answers</value>
   </data>
   <data name="StartQuiz" xml:space="preserve">
-    <value>▶ Start quiz</value>
+    <value>Start quiz</value>
   </data>
   <data name="WaitingRoom" xml:space="preserve">
-    <value>🚪 Waiting room</value>
+    <value>Waiting room</value>
   </data>
   <data name="Missed" xml:space="preserve">
     <value>Missed</value>
   </data>
   <data name="ReviewMeta" xml:space="preserve">
-    <value>⏱️ Time spent: {0} · submitted {1}</value>
+    <value>Time spent: {0} · submitted {1}</value>
   </data>
   <data name="TimeSeconds" xml:space="preserve">
     <value>{0}s</value>
@@ -265,13 +265,13 @@
     <value>AI assistant: {0}</value>
   </data>
   <data name="SlowNotice" xml:space="preserve">
-    <value>⏳ The reply is taking longer than usual (over 30 seconds)...</value>
+    <value>The reply is taking longer than usual (over 30 seconds)...</value>
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
   <data name="Retry" xml:space="preserve">
-    <value>🔄 Retry</value>
+    <value>Retry</value>
   </data>
   <data name="Thinking" xml:space="preserve">
     <value>The assistant is thinking...</value>
@@ -313,22 +313,22 @@
     <value>, </value>
   </data>
   <data name="LocalSummaryTitle" xml:space="preserve">
-    <value>📄 Summary: {0}</value>
+    <value>Summary: {0}</value>
   </data>
   <data name="LocalKeyPoints" xml:space="preserve">
     <value>Key points:</value>
   </data>
   <data name="LocalKeywords" xml:space="preserve">
-    <value>🔑 Keywords: {0}</value>
+    <value>Keywords: {0}</value>
   </data>
   <data name="LocalLength" xml:space="preserve">
-    <value>📏 Text length: {0} words</value>
+    <value>Text length: {0} words</value>
   </data>
   <data name="LocalExplainGeneral" xml:space="preserve">
-    <value>💡 General explanation of the file:</value>
+    <value>General explanation of the file:</value>
   </data>
   <data name="LocalExplainTopic" xml:space="preserve">
-    <value>💡 Explanation of "{0}":</value>
+    <value>Explanation of "{0}":</value>
   </data>
   <data name="LocalFileSays" xml:space="preserve">
     <value>What the file says:</value>
@@ -350,5 +350,17 @@
   </data>
   <data name="LocalWhichCourse" xml:space="preserve">
     <value>Which course does this file belong to?</value>
+  </data>
+  <data name="SectionsLabel" xml:space="preserve">
+    <value>Course sections</value>
+  </data>
+  <data name="AiModesLabel" xml:space="preserve">
+    <value>Assistant mode</value>
+  </data>
+  <data name="TabViewer" xml:space="preserve">
+    <value>Viewer</value>
+  </data>
+  <data name="TabAssistant" xml:space="preserve">
+    <value>Assistant</value>
   </data>
 </root>

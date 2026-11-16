@@ -48,7 +48,7 @@ else
                     var route = AppState.CurrentUser.Role == UserRole.Teacher
                         ? $"/teacher/course/{c.Id}" : $"/course/{c.Id}";
 
-                    <a href="@route" class="cc" style="--acc: var(--course-@(CourseAccent(c.Id)))" @key="c.Id">
+                    <a href="@route" class="cc" style="--acc: var(--course-@(UiFormat.CourseAccent(c.Id)))" @key="c.Id">
                         <span class="cc-code">@c.Code</span>
                         <h2 class="cc-title" dir="auto">@c.Title</h2>
                         <p class="cc-meta">
@@ -120,9 +120,6 @@ else
 
     private string PageTitle() => AppState.CurrentUser?.Role switch
     { UserRole.Student=>L["TitleStudent"], UserRole.Teacher=>L["TitleTeacher"], _=>L["TitleAdmin"] };
-
-    // Index into the restrained --course-1..6 palette in app.css, stable per course.
-    private static int CourseAccent(int courseId) => Math.Abs(courseId) % 6 + 1;
 
     private void Load()
     {
