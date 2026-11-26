@@ -15,6 +15,9 @@
   <data name="Welcome" xml:space="preserve">
     <value>أهلاً {0}!</value>
   </data>
+  <data name="SessionExpired" xml:space="preserve">
+    <value>انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى</value>
+  </data>
   <data name="CourseAdminOnly" xml:space="preserve">
     <value>إضافة المواد للمدير فقط</value>
   </data>

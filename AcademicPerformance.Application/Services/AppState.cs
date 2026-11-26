@@ -194,6 +194,20 @@ public class AppState
     public void Logout() { CurrentUser = null; SessionIssuedAtUtc = null; InvalidateCache(); Notify_State(); }
 
     /// <summary>
+    /// Logs out with a toast when the session is older than <see cref="SessionLifetime"/>; true when it did.
+    /// Called on every navigation, so an open tab can't outlive the limit that <see cref="RestoreUser"/> applies.
+    /// </summary>
+    public bool EndSessionIfExpired() => EndSessionIfExpired(DateTime.UtcNow);
+
+    public bool EndSessionIfExpired(DateTime utcNow)
+    {
+        if (CurrentUser == null || SessionIssuedAtUtc is not { } issued || utcNow - issued <= SessionLifetime) return false;
+        Logout();
+        Notify(Msg("SessionExpired"), "warning");
+        return true;
+    }
+
+    /// <summary>
     /// Restores a session (e.g. after a page refresh) without a password or welcome toast.
     /// Returns false, leaving the user logged out, when the session is older than <see cref="SessionLifetime"/>.
     /// </summary>

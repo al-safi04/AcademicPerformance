@@ -66,6 +66,15 @@ else
 
     protected override void OnInitialized() => AppState.OnThemeChange += OnThemeChanged;
 
+    // Runs on every navigation (new Body): an expired session ends here, not only when it is restored after a refresh.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!AppState.EndSessionIfExpired()) return;
+        try { await Session.ClearAsync(); }
+        catch (JSDisconnectedException) { }
+        Nav.NavigateTo("/login");
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;

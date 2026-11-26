@@ -213,6 +213,22 @@ public class AppStateTests : IDisposable
     }
 
     [Fact]
+    public void EndSessionIfExpired_InAnOpenTab_LogsOutWithAMessageOnlyAfterTheLifetime()
+    {
+        var state = LoggedIn("student");
+        var issued = state.SessionIssuedAtUtc!.Value;
+
+        state.EndSessionIfExpired(issued + AppState.SessionLifetime).Should().BeFalse();
+        state.CurrentUser.Should().NotBeNull();
+
+        CaptureToast(state, () => state.EndSessionIfExpired(issued + AppState.SessionLifetime + TimeSpan.FromSeconds(1)).Should().BeTrue())
+            .Should().Be("انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى");
+        state.CurrentUser.Should().BeNull();
+        state.SessionIssuedAtUtc.Should().BeNull();
+        state.EndSessionIfExpired(DateTime.MaxValue).Should().BeFalse();   // already logged out
+    }
+
+    [Fact]
     public void Logout_ClearsUserAndSessionTime()
     {
         var state = LoggedIn("student");
