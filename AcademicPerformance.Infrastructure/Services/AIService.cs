@@ -48,13 +48,19 @@ public enum AILanguage { Arabic, English }
 /// <summary>
 /// Course-file assistant backed by OpenRouter. Configuration:
 /// OpenRouter:ApiKey (keep in user secrets / environment, never in appsettings.json),
-/// OpenRouter:Model (default deepseek/deepseek-chat), OpenRouter:BaseUrl (default https://openrouter.ai/api/v1).
+/// OpenRouter:Model (default <see cref="DefaultModel"/>), OpenRouter:BaseUrl (default https://openrouter.ai/api/v1).
 /// Every method accepts a CancellationToken so the UI can enforce its own time limit, and a userKey that is
 /// checked against <see cref="IAiRateLimiter"/> before anything is sent (one user action = one request,
 /// even when a quiz is generated as several batches).
 /// </summary>
 public class AIService
 {
+    /// <summary>
+    /// A free OpenRouter model (no credit needed; free models have daily request limits, which surface as
+    /// <see cref="AIErrorKind.ProviderRateLimit"/>). Gemma handles Arabic well and answers without a long reasoning phase.
+    /// </summary>
+    public const string DefaultModel = "google/gemma-4-31b-it:free";
+
     public static readonly string[] Difficulties = { "سهل", "متوسط", "صعب", "مختلط" };
 
     private const int MaxContentChars = 12_000;
@@ -93,7 +99,7 @@ public class AIService
         _http = http;
         _limiter = limiter;
         _apiKey = config["OpenRouter:ApiKey"] ?? "";
-        _model = string.IsNullOrWhiteSpace(config["OpenRouter:Model"]) ? "deepseek/deepseek-chat" : config["OpenRouter:Model"]!;
+        _model = string.IsNullOrWhiteSpace(config["OpenRouter:Model"]) ? DefaultModel : config["OpenRouter:Model"]!.Trim();
         var baseUrl = string.IsNullOrWhiteSpace(config["OpenRouter:BaseUrl"]) ? "https://openrouter.ai/api/v1" : config["OpenRouter:BaseUrl"]!;
         _endpoint = baseUrl.TrimEnd('/') + "/chat/completions";
     }

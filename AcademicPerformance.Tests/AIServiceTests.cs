@@ -16,8 +16,9 @@ public class AIServiceTests
     private readonly List<JsonElement> _sentMessages = new();
     private HttpStatusCode _status = HttpStatusCode.OK;
     private string _reply = "ok";
+    private string? _sentModel;
 
-    private AIService CreateService(bool allowed = true)
+    private AIService CreateService(bool allowed = true, string? model = null)
     {
         var handler = new Mock<HttpMessageHandler>();
         handler.Protected()
@@ -25,6 +26,7 @@ public class AIServiceTests
             .Returns(async (HttpRequestMessage req, CancellationToken ct) =>
             {
                 using var body = JsonDocument.Parse(await req.Content!.ReadAsStringAsync(ct));
+                _sentModel = body.RootElement.GetProperty("model").GetString();
                 _sentMessages.AddRange(body.RootElement.GetProperty("messages").EnumerateArray().Select(m => m.Clone()));
                 var json = JsonSerializer.Serialize(new { choices = new[] { new { message = new { content = _reply } } } });
                 return new HttpResponseMessage(_status) { Content = new StringContent(json) };
@@ -35,7 +37,7 @@ public class AIServiceTests
         limiter.Setup(l => l.TryAcquire(It.IsAny<string>(), out wait)).Returns(allowed);
 
         var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["OpenRouter:ApiKey"] = "test-key" }).Build();
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["OpenRouter:ApiKey"] = "test-key", ["OpenRouter:Model"] = model }).Build();
         return new AIService(config, new HttpClient(handler.Object), limiter.Object);
     }
 
@@ -50,6 +52,18 @@ public class AIServiceTests
         "explain" => ai.ExplainAsync("1", FileText, "lecture.pdf", lang, "الخوارزمية"),
         _ => ai.ChatAsync("1", "ما هي الخوارزمية؟", FileText, "lecture.pdf", lang)
     };
+
+    [Theory]
+    [InlineData(null, AIService.DefaultModel)]
+    [InlineData("  ", AIService.DefaultModel)]
+    [InlineData("deepseek/deepseek-chat", "deepseek/deepseek-chat")]
+    public async Task Model_ComesFromConfig_OrDefaultsToTheFreeModel(string? configured, string expected)
+    {
+        await Run(CreateService(model: configured), "summary", AILanguage.Arabic);
+
+        _sentModel.Should().Be(expected);
+        AIService.DefaultModel.Should().EndWith(":free");
+    }
 
     [Theory]
     [MemberData(nameof(Actions))]

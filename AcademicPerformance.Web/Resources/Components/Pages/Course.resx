@@ -106,7 +106,7 @@
     <value>محادثة</value>
   </data>
   <data name="AiOnline" xml:space="preserve">
-    <value>متصل بنموذج DeepSeek عبر OpenRouter</value>
+    <value>متصل بالمساعد الذكي عبر OpenRouter</value>
   </data>
   <data name="AiOffline" xml:space="preserve">
     <value>وضع محلي — لم يُضبط مفتاح OpenRouter</value>
