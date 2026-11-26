@@ -5,6 +5,8 @@
 @inject NavigationManager Nav
 @inject UserSession Session
 @inject IStringLocalizer<Login> L
+@inject IConfiguration Config
+@inject IWebHostEnvironment Env
 
 <PageTitle>@L["PageTitle"]</PageTitle>
 
@@ -39,6 +41,8 @@
             <button type="button" class="btn btn-primary btn-block btn-login" @onclick="DoLogin">@L["SignIn"]</button>
         </div>
 
+        @if (DemoMode.IsEnabled(Config, Env.IsDevelopment()))
+        {
         <div class="demo-section">
             <button type="button" class="demo-toggle" @onclick="()=>showDemo=!showDemo" aria-expanded="@(showDemo ? "true" : "false")">
                 <span>@L["DemoAccounts"]</span>
@@ -62,6 +66,7 @@
                 </div>
             }
         </div>
+        }
     </div>
 </div>
 
