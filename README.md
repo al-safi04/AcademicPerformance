@@ -1,294 +1,209 @@
-<div align="center">
+# Academic Performance Platform
 
-# 🎓 Academic Performance Platform
+A university learning management system with built-in learning analytics and an AI study assistant, built with Blazor Server and Clean Architecture.
 
-**An AI-powered learning management and academic analytics platform for universities, built with Blazor and Clean Architecture.**
+<p dir="rtl">منصة جامعية لإدارة التعلّم وتحليل الأداء الأكاديمي، بواجهة عربية أولاً ومساعد دراسي بالذكاء الاصطناعي.</p>
 
-![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-14-239120?style=for-the-badge&logo=csharp&logoColor=white)
-![Blazor](https://img.shields.io/badge/Blazor-Server-512BD4?style=for-the-badge&logo=blazor&logoColor=white)
-![MudBlazor](https://img.shields.io/badge/MudBlazor-9.11-594AE2?style=for-the-badge&logo=blazor&logoColor=white)
-![EF Core](https://img.shields.io/badge/EF%20Core-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![SQL Server](https://img.shields.io/badge/SQL%20Server-LocalDB-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
-![OpenRouter](https://img.shields.io/badge/AI-OpenRouter-6566F1?style=for-the-badge&logo=openai&logoColor=white)
-![xUnit](https://img.shields.io/badge/Tested%20with-xUnit-5E1F87?style=for-the-badge&logo=xunit&logoColor=white)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+[![CI](https://github.com/al-safi04/AcademicPerformance/actions/workflows/ci.yml/badge.svg)](https://github.com/al-safi04/AcademicPerformance/actions/workflows/ci.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-[Features](#-features) •
-[Architecture](#-architecture) •
-[Getting Started](#-getting-started) •
-[Demo Credentials](#-demo-credentials) •
-[Screenshots](#-screenshots)
+## Screenshots
 
-</div>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.png" alt="Course list"><br><sub>Course list (student)</sub></td>
+    <td width="50%"><img src="docs/screenshots/course-viewer.png" alt="Course viewer and AI assistant"><br><sub>Course viewer and AI assistant</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/student-dashboard.png" alt="Student dashboard"><br><sub>Student dashboard</sub></td>
+    <td><img src="docs/screenshots/take-quiz.png" alt="Timed quiz"><br><sub>Timed quiz</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/teacher-course.png" alt="Teacher course management"><br><sub>Teacher course management</sub></td>
+    <td><img src="docs/screenshots/ai-analytics.png" alt="Learning analytics"><br><sub>Learning analytics</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-panel.png" alt="Admin panel"><br><sub>Admin panel</sub></td>
+    <td><img src="docs/screenshots/login.png" alt="Login"><br><sub>Login</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/dark-mode.png" alt="Dark mode"><br><sub>Dark mode</sub></td>
+    <td align="center"><img src="docs/screenshots/course-mobile.png" alt="Course page on a phone" width="45%"><br><sub>Course page on a phone</sub></td>
+  </tr>
+</table>
 
----
+## Features
 
-## 📖 About
+### Students
+- Course list and a personal dashboard with active and upcoming quizzes and a score-over-time chart.
+- In-browser viewer for course files: PDF, Word (.docx) and PowerPoint (.pptx).
+- Timed quizzes with a waiting room, countdown, server-side deadline and auto-submit. Answers are saved as drafts while the quiz is open.
+- Quiz history. Correct answers are shown only after the quiz closes.
+- Course announcements, with important items highlighted.
 
-**Academic Performance** is a university platform that connects **students**, **teachers**, and **administrators** in one place. Teachers share course material and run timed quizzes. Students study, take quizzes, and track their progress. An AI assistant helps everyone get more out of the course content.
+### Teachers
+- Upload course material; text is extracted from PDF, DOCX and PPTX for viewing and for the AI assistant. Uploads are validated by type, size and real file content.
+- Quiz builder with start and end dates, duration and question editing.
+- Per-quiz results, student roster by section, grade distribution and question difficulty.
+- Course announcements.
+- Learning analytics report for each course (see below).
 
-What sets it apart is the **built-in learning analytics engine**. It's written in plain C# with no ML libraries, and it turns raw quiz results into useful insights: student clustering, grade prediction, anomaly detection, and per-topic mastery, all presented as an Arabic report.
+### Administrators
+- User management for students, teachers and admins.
+- Course management with a summary of students, files, quizzes and average score per course.
+- Sections, and an enrollment matrix for assigning students to courses.
 
-The interface is **Arabic-first (RTL)**, with an **English** toggle and **light and dark themes**.
+## AI assistant
 
----
+The assistant works on the file the student has open:
 
-## ✨ Features
+- **Summary** of the file.
+- **Explain** the whole file or a specific topic in it.
+- **Practice quiz** generated from the file, with selectable difficulty and question count (larger quizzes are generated in parallel batches).
+- **Chat with the file** (retrieval-augmented): the file is split into passages, the passages that best match the question are retrieved by keyword overlap on normalized Arabic/English text, and only those are sent to the model with the conversation history.
 
-### 👨‍🎓 For Students
-- 📊 **Personal dashboard** with active and upcoming quizzes and a performance-over-time chart
-- 📚 **In-browser course viewer** for PDF, Word (`.docx`) and PowerPoint (`.pptx`) files
-- ⏱️ **Timed quizzes** with a waiting room, countdown, auto-submit, and answer review once results are published
-- 🕘 **Quiz history** with scores and feedback
-- 📢 **Course announcements** with important-item highlighting
+Summaries, explanations and chat answers follow the UI language; practice quizzes follow the document's language. Answers are rendered as Markdown with raw HTML disabled and the output sanitized.
 
-### 👩‍🏫 For Teachers
-- 📁 **File management**: upload course material and extract its text automatically
-- 🧠 **Quiz builder**: schedule quizzes with start and end dates, a duration, and controlled publishing of results
-- 👥 **Student roster and results** for each course and section
-- 📈 **Course analytics**: grade distribution and question difficulty
-- 📢 **Announcements** to course students
+**Model.** Requests go through [OpenRouter](https://openrouter.ai), so any model it offers can be used. The model is set in `OpenRouter:Model` in `appsettings.json` (default: `google/gemma-4-31b-it:free`, a free model that handles Arabic well). Free models have daily limits and shared capacity that the provider may rate-limit; any paid model id works as well.
 
-### 🛡️ For Administrators
-- 👥 **User management** for students, teachers, and admins
-- 📚 **Course management** and an overview summary
-- 🏫 **Sections**: create sections and assign students to them
-- 🔗 **Enrollment matrix** to manage student–course enrollment at a glance
+**Local fallback mode.** Without an API key the app still runs: the assistant uses built-in local generators (extractive summary, keyword-based explanation, simple practice questions) and says "local mode" in the panel. If a key is set but a request fails (no credit, provider rate limit, timeout), the panel says the AI service is unavailable and shows the local result instead.
 
-### 🤖 AI Assistant (OpenRouter)
-- 📝 **Summarize** any course file
-- 💡 **Explain** a file or a specific topic in it
-- ❓ **Generate quizzes** from course content, with selectable difficulty, created in parallel batches
-- 💬 **Chat with a file**: conversational Q&A based on the document's content
+**Limits.** Each user is limited to 20 AI requests per 10 minutes (`AiRateLimit` in `appsettings.json`). Leaving the page cancels a pending request.
 
-### 🔬 Smart Analytics Engine
-Seven deterministic algorithms, implemented from scratch:
+**Privacy.** When AI features are used, the content of the selected file and the student's questions are sent to OpenRouter and the configured model provider. Without an API key, nothing is sent.
 
-| Algorithm | Purpose |
-|---|---|
-| **K-Means clustering** | Groups students by performance profile |
-| **Collaborative filtering** | Finds students with similar mistakes and forms weak-topic groups |
-| **Predictive grade model** | Holt's linear trend forecasting, back-tested against real scores |
-| **Anomaly detection** | Flags sudden drops and unusual patterns, with a risk level |
-| **Rasch 1PL model** | Estimates student ability and question difficulty |
-| **Topic mastery** | Measures how well the class understands each topic |
-| **Report generator** | Produces a readable Arabic report with a class health index |
+## Learning analytics
 
-### 🔐 Security
-- **BCrypt** password hashing, with automatic rehashing of old hashes
-- **Token-protected file delivery**: files are served only with a valid access token that expires after 30 minutes
-- **Per-circuit session state**: each user gets an isolated session
-- API keys are kept in **User Secrets** or environment variables, never in source control
+The analytics engine is plain C# with no ML libraries, and its output is deterministic:
 
----
+- **K-Means clustering** groups students by performance profile (KMeans++ initialization, k chosen by silhouette score).
+- **Collaborative filtering** finds students with similar mistakes and forms weak-topic study groups.
+- **Holt linear trend forecasting** predicts each student's next score, back-tested against real results.
+- **Anomaly detection** flags sudden drops or spikes, very fast submissions, near-identical answer sets and low participation, with a severity level.
+- **Rasch 1PL model** estimates student ability and question difficulty on the same scale.
+- **Topic mastery** measures how well the class understands each topic.
+- **Report generator** writes a readable report (Arabic or English) with a class health index and recommendations.
 
-## 🏛️ Architecture
+## Tech stack and architecture
 
-The solution follows **Clean Architecture**. Dependencies point inward, and the domain has no external dependencies.
+- .NET 10, C# 14, ASP.NET Core, Blazor Server (interactive server rendering)
+- MudBlazor and custom CSS
+- Entity Framework Core 10 on SQL Server (LocalDB for development)
+- OpenRouter for AI; Markdig and HtmlSanitizer for rendering AI answers
+- BCrypt for password hashing
+- xUnit, Moq and FluentAssertions for tests
 
-```
-┌───────────────────────────────────────────────────────────────────┐
-│                     🌐 AcademicPerformance.Web                    │
-│      Blazor Server UI · MudBlazor · Razor Components · DI setup   │
-│              Pages · Layout · UserSession · FileAccessTokens      │
-└──────────────────┬──────────────────────────────┬─────────────────┘
-                   │                              │
-                   ▼                              ▼
-┌──────────────────────────────────┐  ┌─────────────────────────────┐
-│  ⚙️ AcademicPerformance.         │  │  🗄️ AcademicPerformance.    │
-│        Application               │  │        Infrastructure       │
-│                                  │  │                             │
-│  • AppState (use cases)          │  │  • AppDbContext (EF Core)   │
-│  • AIAnalyticsEngine             │  │  • Repositories             │
-│  • DTOs                          │  │  • Migrations & SeedData    │
-│                                  │  │  • BCryptPasswordHasher     │
-│                                  │  │  • AIService (OpenRouter)   │
-│                                  │  │  • DocumentTextExtractor    │
-└──────────────────┬───────────────┘  └──────────────┬──────────────┘
-                   │                                 │
-                   │      implements interfaces      │
-                   ▼                                 ▼
-        ┌─────────────────────────────────────────────────────┐
-        │             🧩 AcademicPerformance.Domain           │
-        │                                                     │
-        │   Entities · Enums · Repository & Service Interfaces│
-        │              (no external dependencies)             │
-        └─────────────────────────────────────────────────────┘
-
-        ┌─────────────────────────────────────────────────────┐
-        │             🧪 AcademicPerformance.Tests            │
-        │       xUnit · Moq · FluentAssertions · coverlet     │
-        │         → tests the Application layer               │
-        └─────────────────────────────────────────────────────┘
-```
-
-### 📂 Project Structure
+The solution follows Clean Architecture; dependencies point inward:
 
 ```
-AcademicPerformance/
-├── AcademicPerformance.Domain/          # Entities, enums, interfaces
-├── AcademicPerformance.Application/     # Business logic, analytics engine, DTOs
-├── AcademicPerformance.Infrastructure/  # EF Core, repositories, AI & security services
-├── AcademicPerformance.Web/             # Blazor Server front end
-├── AcademicPerformance.Tests/           # Unit tests
-└── AcademicPerformance.slnx             # Solution file
+AcademicPerformance.Web             Blazor UI, DI composition root, file endpoint, per-circuit session
+        |
+        +--> AcademicPerformance.Application      use cases (AppState), analytics engine, DTOs
+        |            |
+        +--> AcademicPerformance.Infrastructure   EF Core, repositories, migrations, seed data,
+        |            |                            BCrypt, OpenRouter client, text extraction
+        |            v
+        +--> AcademicPerformance.Domain           entities, enums, repository/service interfaces
+                                                  (no external dependencies)
+
+AcademicPerformance.Tests           unit tests (Application layer, AI prompts, localization, Markdown)
 ```
 
----
+Repositories are singletons that create a short-lived `DbContext` per call through `IDbContextFactory`; per-user state lives in scoped (per-circuit) services.
 
-## 🚀 Getting Started
+## Getting started
 
 ### Prerequisites
 
-| Tool | Version |
-|---|---|
-| [.NET SDK](https://dotnet.microsoft.com/download) | 10.0 or later |
-| SQL Server **LocalDB** (included with Visual Studio) or any SQL Server instance | 2019+ |
-| [Visual Studio 2026](https://visualstudio.microsoft.com/) / Rider / VS Code | *optional* |
-| [OpenRouter API key](https://openrouter.ai/keys) | *optional, for AI features* |
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- SQL Server LocalDB (installed with Visual Studio), or any SQL Server instance
+- Optional: an [OpenRouter API key](https://openrouter.ai/keys) for the AI features
 
-### 1️⃣ Clone the repository
+### Clone
 
 ```bash
 git clone https://github.com/al-safi04/AcademicPerformance.git
 cd AcademicPerformance
 ```
 
-### 2️⃣ Configure the database
+### Create the database
 
-The default connection string in `AcademicPerformance.Web/appsettings.json` uses LocalDB:
-
-```json
-"ConnectionStrings": {
-  "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=AcademicPerformanceWebDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True"
-}
-```
-
-To use a different SQL Server instance, change it there or override it with User Secrets.
-
-### 3️⃣ Apply migrations
+The connection string in `AcademicPerformance.Web/appsettings.json` points to LocalDB. Apply the migrations, which also load the demo data (6 courses, 30 students, 4 teachers, files, quizzes, attempts and sections):
 
 ```bash
-dotnet tool install --global dotnet-ef   # if not installed already
+dotnet tool install --global dotnet-ef   # once
 dotnet ef database update --project AcademicPerformance.Infrastructure --startup-project AcademicPerformance.Web
 ```
 
-This creates the database and loads it with demo data: 6 courses, 30 students, 4 teachers, files, quizzes, attempts, and sections.
+### Set the OpenRouter key (optional)
 
-### 4️⃣ (Optional) Enable the AI assistant
-
-Store your OpenRouter key with **User Secrets**. Never put it in `appsettings.json`:
+Keep the key in user secrets, never in `appsettings.json`:
 
 ```bash
 cd AcademicPerformance.Web
-dotnet user-secrets set "OpenRouter:ApiKey" "your-openrouter-api-key"
+dotnet user-secrets set "OpenRouter:ApiKey" "<your-openrouter-key>"
+cd ..
 ```
 
-Optional settings (defaults shown):
+ASP.NET Core loads user secrets only in the Development environment. Both launch profiles and Visual Studio set `ASPNETCORE_ENVIRONMENT=Development`, so a normal `dotnet run` picks the key up. Running the published build directly (Production) needs the key as the environment variable `OpenRouter__ApiKey`; otherwise the assistant runs in local fallback mode.
 
-```bash
-dotnet user-secrets set "OpenRouter:Model"   "deepseek/deepseek-chat"
-dotnet user-secrets set "OpenRouter:BaseUrl" "https://openrouter.ai/api/v1"
-```
-
-> 💡 Without a key, the app works normally and only the AI assistant features are turned off.
-
-### 5️⃣ Run the app
+### Run
 
 ```bash
 dotnet run --project AcademicPerformance.Web
 ```
 
-Then open **https://localhost:7041** (or **http://localhost:5247**).
+Open http://localhost:5247 (or https://localhost:7041 with the `https` profile).
 
-### 🧪 Run the tests
+### Demo accounts
+
+All seeded accounts use the password `123`:
+
+| Role | Username |
+|---|---|
+| Admin | `admin` |
+| Teacher | `teacher`, `teacher2`, `teacher3`, `teacher4` |
+| Student | `student`, `s001` … `s030` |
+
+The login page lists these accounts only when `"DemoMode": true` is set; by default it is on in Development and off otherwise. The demo accounts are for local use only and should be removed before any real deployment.
+
+## Testing
 
 ```bash
 dotnet test
 ```
 
----
+157 unit tests cover the Application layer (use cases, quiz rules, analytics engine, rate limits, upload validation), the AI service prompts, Web localization resources and Markdown sanitizing (including XSS payloads). Tests use mocked repositories and need neither a database nor an API key. GitHub Actions builds the solution in Release with warnings as errors and runs the tests on every push and pull request to `master`.
 
-## 🔑 Demo Credentials
+## Security
 
-All seeded accounts use the password **`123`**.
+- Passwords hashed with BCrypt; minimum length, account lockout and a per-client limit on failed logins.
+- Sessions expire after 8 hours, checked on every navigation.
+- Course files are served only through 30-minute access tokens.
+- Uploads are checked by type, size and actual content (PDF signature, Office ZIP structure).
+- Quiz deadlines are enforced on the server; late submissions are graded from the answers saved before the deadline.
+- Correct answers stay hidden until the quiz closes.
+- AI answers are rendered from Markdown with raw HTML disabled and then sanitized.
+- Security headers: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `frame-ancestors`, `Permissions-Policy`; HSTS outside Development.
+- Secrets are kept in user secrets or environment variables, never in the repository.
 
-| Role | Username | Name |
-|---|---|---|
-| 🛡️ Admin | `admin` | System administrator |
-| 👩‍🏫 Teacher | `teacher` | Dr. Ahmed |
-| 👩‍🏫 Teacher | `teacher2` · `teacher3` · `teacher4` | Additional teachers |
-| 👨‍🎓 Student | `student` | Sara |
-| 👨‍🎓 Student | `s001` … `s030` | 30 seeded students with quiz history |
+## Performance
 
-> ⚠️ These accounts are for **local demos only**. Change or remove them before any real deployment.
+Measured on a test database with 501 students, 20 courses, 2,082 enrollments and 5,000 quiz attempts: server-side work per page is about 16–44 ms with 5–12 queries, and the analytics page about 72 ms for a course with 112 students. The number of queries does not grow with the data (no N+1). All reads use `AsNoTracking`, aggregates are computed in SQL, and every foreign key and filter column is indexed. The analytics engine runs in memory and is roughly O(n²) in students: about 0.1 s for 112 students and 1.2–1.5 s for 500 students with 20 quizzes.
 
----
+## Known limitations
 
-## 📸 Screenshots
+- The Content Security Policy only sets `frame-ancestors 'self'` (no `script-src`, `object-src` or `base-uri`).
+- Some read methods in the service layer rely on the page's access check instead of checking permissions themselves.
+- File access tokens are bearer tokens and are not bound to the user.
+- Login limits, AI rate limits and quiz drafts are kept in memory, so the app is meant to run on a single server. Behind a reverse proxy, forwarded headers must be configured for the per-client login limit to see the real IP.
+- The analytics report is computed on each visit and is not cached.
 
-| Login | My Courses |
-|:---:|:---:|
-| ![Login](docs/screenshots/login.png) | ![My Courses](docs/screenshots/home.png) |
+## Bilingual UI and themes
 
-| Student Dashboard | Course Viewer & AI Assistant |
-|:---:|:---:|
-| ![Student Dashboard](docs/screenshots/student-dashboard.png) | ![Course Viewer](docs/screenshots/course-viewer.png) |
+The interface is Arabic-first with right-to-left layout, and can be switched to English with a left-to-right layout. All UI text comes from resource files; mixed Arabic/English text is wrapped in Unicode bidi isolates so names, codes and numbers display correctly in both directions. Light and dark themes are available on every page, and wide tables turn into cards on phones.
 
-| Taking a Quiz | Teacher Course Management |
-|:---:|:---:|
-| ![Quiz](docs/screenshots/take-quiz.png) | ![Teacher Course](docs/screenshots/teacher-course.png) |
+## License
 
-| AI Analytics Report | Admin Panel |
-|:---:|:---:|
-| ![AI Analytics](docs/screenshots/ai-analytics.png) | ![Admin Panel](docs/screenshots/admin-panel.png) |
-
-<div align="center">
-
-**Dark Mode**
-
-<img src="docs/screenshots/dark-mode.png" alt="Dark Mode" width="49%">
-
-</div>
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Front end** | Blazor Server (Interactive Server rendering), MudBlazor, custom CSS, JS interop |
-| **Back end** | ASP.NET Core 10, C# |
-| **Data** | Entity Framework Core 10, SQL Server / LocalDB |
-| **AI** | OpenRouter API (default model: DeepSeek Chat) |
-| **Security** | BCrypt.Net-Next, token-based file access |
-| **Testing** | xUnit, Moq, FluentAssertions, coverlet |
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m "Add amazing feature"`
-4. Push the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
-
----
-
-<div align="center">
-
-Made with ❤️ by **Abd Alrhman Safi**
-
-⭐ If you find this project useful, consider giving it a star!
-
-</div>
+Released under the [MIT License](LICENSE).
