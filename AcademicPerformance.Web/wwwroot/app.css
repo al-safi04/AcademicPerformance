@@ -260,6 +260,8 @@ main { flex: 1; min-width: 0; }
 .pg-icon { width: 44px; height: 44px; border-radius: var(--radius); display: grid; place-items: center; font-size: 22px; background: var(--primary-soft); color: var(--primary-text); flex-shrink: 0; }
 .pg-title { font-size: 24px; font-weight: 800; margin: 0; color: var(--text); }
 .pg-sub { font-size: 13px; color: var(--text-muted); margin: 2px 0 0; }
+/* "·" between items: own padding, because Razor drops plain spaces next to @if blocks and Cairo's space is narrow. */
+.sep { padding-inline: .45em; }
 .pg-actions { margin-inline-start: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .back-link { color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 700; }
 .back-link:hover { color: var(--primary); }
@@ -802,16 +804,17 @@ body.dark, .dark {
 .m-none { background: var(--surface-3) !important; color: var(--text-muted) !important; }
 .legend-dot.m-high, .legend-dot.m-mid, .legend-dot.m-low, .legend-dot.m-none { border: 1px solid var(--border); }
 
-.full-report { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px 36px; max-width: 980px; margin: 0 auto; }
+.full-report { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px 36px; max-width: 980px; margin: 0 auto; font-size: 15px; line-height: 1.9; box-shadow: var(--shadow); }
 .fr-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; border-bottom: 3px double var(--border-strong); padding-bottom: 14px; margin-bottom: 18px; }
 .fr-head h2 { margin: 0 0 4px; font-size: 22px; }
 .fr-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
 .fr-kpis > div { border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
 .fr-kpis b { font-size: 20px; }
-.fr-kpis span { font-size: 11px; color: var(--text-muted); }
+.fr-kpis span { font-size: 13px; color: var(--text-muted); }
 .full-report .fr-h { margin-top: 22px; }
-.full-report .tbl { border: 1px solid var(--border); }
-.fr-foot { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); }
+.full-report .tbl { border: 1px solid var(--border); font-size: 14px; }
+.full-report .small { font-size: 13px; }
+.fr-foot { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
 
 @media (max-width: 900px) {
     .ai-overview { grid-template-columns: 1fr; }
@@ -829,6 +832,10 @@ body.dark, .dark {
     .ai-page .pg-head { margin-bottom: 8px; }
     .tbl th, .tbl td { color: #000 !important; }
     .report-section, .tbl tr { break-inside: avoid; }
+    /* Paper sizes in points: print only, the screen keeps the px sizes above. */
+    .full-report { font-size: 11pt; line-height: 1.8; box-shadow: none; }
+    .full-report .tbl { font-size: 10pt; }
+    .full-report .small, .fr-kpis span, .fr-foot { font-size: 9pt; }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -900,10 +907,8 @@ body.dark, .dark {
 /* The full report is a document: always white paper with dark text, in both themes */
 .full-report {
     background: #fff !important; color: #1f2937 !important; border-color: #e5e7eb !important;
-    font-family: 'Amiri', 'Traditional Arabic', 'Noto Naskh Arabic', var(--font);
-    font-size: 16px; line-height: 2; box-shadow: var(--shadow);
 }
-.full-report h2, .full-report .fr-h { font-family: var(--font); color: #111827; }
+.full-report h2, .full-report .fr-h { color: #111827; }
 .full-report .report-p, .full-report .report-list { color: #374151; text-align: justify; }
 .full-report .fr-kpis > div { border-color: #e5e7eb; background: #f9fafb; }
 .full-report .fr-kpis span, .full-report .fr-foot, .full-report .small { color: #6b7280; }

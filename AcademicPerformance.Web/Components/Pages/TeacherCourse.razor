@@ -20,7 +20,7 @@ else
             <div class="pg-icon"><MudIcon Icon="@Icons.Material.Outlined.MenuBook" Size="Size.Small" /></div>
             <div>
                 <h1 class="pg-title" dir="auto">@course.Title</h1>
-                <p class="pg-sub"><span class="ltr">@course.Code</span> · @L["BannerStats", AppState.EnrolledCount(course.Id), files.Count, quizzes.Count]</p>
+                <p class="pg-sub"><span class="ltr">@course.Code</span><span class="sep">·</span>@L["BannerStats", AppState.EnrolledCount(course.Id), files.Count, quizzes.Count]</p>
             </div>
             <div class="pg-actions">
                 <a class="btn btn-primary" href="/ai/analytics/@course.Id"><MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" />@L["AiAnalytics"]</a>

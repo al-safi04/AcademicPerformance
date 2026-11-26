@@ -17,7 +17,7 @@ else if (phase == Phase.Lobby)
         <div class="lobby card fade-up">
             <div class="pg-icon" style="margin:0 auto"><MudIcon Icon="@Icons.Material.Outlined.HourglassEmpty" Size="Size.Small" /></div>
             <h1 class="pg-title mt">@L["WaitingRoom"]</h1>
-            <p class="pg-sub"><span dir="auto">@quiz.Title</span> · <span dir="auto">@course.Title</span></p>
+            <p class="pg-sub"><span dir="auto">@quiz.Title</span><span class="sep">·</span><span dir="auto">@course.Title</span></p>
             <div class="lobby-clock">@UiFormat.Countdown(quiz.StartDate - DateTime.Now)</div>
             <p class="muted small">@L["AutoStart", UiFormat.Date(quiz.StartDate)]</p>
             <div class="row mt" style="justify-content:center">
