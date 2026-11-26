@@ -111,6 +111,12 @@
   <data name="AiOffline" xml:space="preserve">
     <value>وضع محلي — لم يُضبط مفتاح OpenRouter</value>
   </data>
+  <data name="AiFallbackSummary" xml:space="preserve">
+    <value>خدمة الذكاء الاصطناعي غير متاحة حالياً — يُعرض ملخص محلي</value>
+  </data>
+  <data name="AiFallback" xml:space="preserve">
+    <value>خدمة الذكاء الاصطناعي غير متاحة حالياً — تُعرض نتيجة محلية</value>
+  </data>
   <data name="PickFileFirst" xml:space="preserve">
     <value>اختر ملفاً أولاً</value>
   </data>

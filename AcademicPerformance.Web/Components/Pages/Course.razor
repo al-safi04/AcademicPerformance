@@ -187,7 +187,7 @@ else
                                     <button type="button" role="tab" class="seg-btn @(aiMode == mode ? "active" : "")" aria-selected="@(aiMode == mode ? "true" : "false")" @onclick="() => SetMode(mode)">@L[label]</button>
                                 }
                             </div>
-                            <div class="ai-status">@(AI.IsConfigured ? L["AiOnline"] : L["AiOffline"])</div>
+                            <div class="ai-status" role="status">@AiStatus</div>
 
                             @if (selectedFile == null)
                             {
@@ -442,6 +442,8 @@ else
     private bool aiSlow;
     private CancellationTokenSource? aiCts;
     private bool aiCancelledByUser;
+    // The key is set but the last call failed, so the output is the local fallback.
+    private bool aiFallback;
     private string chatInput = "";
     private readonly Dictionary<int, string> fileTokens = new();
 
@@ -507,6 +509,7 @@ else
         chat.Clear();
         aiError = "";
         retryAction = null;
+        aiFallback = false;
     }
 
     /// <summary>URL of the uploaded original, carrying a short-lived access token (issued once per file).</summary>
@@ -533,7 +536,7 @@ else
     private static int WordCount(string text) =>
         text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
 
-    private void SetMode(AiMode m) { aiMode = m; aiOutput = ""; aiError = ""; retryAction = null; }
+    private void SetMode(AiMode m) { aiMode = m; aiOutput = ""; aiError = ""; retryAction = null; aiFallback = false; }
     private void ToggleReview(int quizId)
     {
         reviewQuizId = reviewQuizId == quizId ? null : quizId;
@@ -546,8 +549,9 @@ else
 
     /// <summary>
     /// Calls OpenRouter when configured (local generators otherwise). After 30 seconds a "slow reply" notice with
-    /// a cancel button appears; the request is cut at 60 seconds. On failure a localized error with a retry button
-    /// replaces the output. Results are dropped if the student switched to another file while waiting.
+    /// a cancel button appears; the request is cut at 60 seconds. If the service fails (no credit, provider rate limit,
+    /// timeout, ...) the local result is shown and the status line says so. A user cancel or the per-user AI limit
+    /// shows a localized error with a retry button instead. Results are dropped if the student switched files meanwhile.
     /// </summary>
     private async Task RunAI<T>(Func<CancellationToken, Task<T>> remote, Func<T> local, Action<T> apply, Func<Task> retry)
     {
@@ -558,6 +562,7 @@ else
         aiCancelledByUser = false;
         aiError = "";
         retryAction = null;
+        aiFallback = false;
         StateHasChanged();
         using var cts = new CancellationTokenSource(AiHardLimit);
         aiCts = cts;
@@ -571,6 +576,12 @@ else
                 result = await remote(cts.Token);
             }
             if (selectedFile == file) apply(result);
+        }
+        catch (AIServiceException ex) when (!aiCancelledByUser && ex is not AIRateLimitException)
+        {
+            if (selectedFile != file) return;
+            apply(local());
+            aiFallback = true;
         }
         catch (AIServiceException ex)
         {
@@ -586,6 +597,11 @@ else
             aiCts = null;
         }
     }
+
+    private string AiStatus =>
+        !AI.IsConfigured ? L["AiOffline"]
+        : aiFallback ? L[aiMode == AiMode.Summary ? "AiFallbackSummary" : "AiFallback"]
+        : L["AiOnline"];
 
     // AI calls are rate-limited per user id inside AIService.
     private string UserKey => AppState.CurrentUser?.Id.ToString() ?? "";

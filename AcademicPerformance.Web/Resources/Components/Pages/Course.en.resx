@@ -111,6 +111,12 @@
   <data name="AiOffline" xml:space="preserve">
     <value>Local mode — no OpenRouter key set</value>
   </data>
+  <data name="AiFallbackSummary" xml:space="preserve">
+    <value>AI service unavailable right now — showing a local summary</value>
+  </data>
+  <data name="AiFallback" xml:space="preserve">
+    <value>AI service unavailable right now — showing a local result</value>
+  </data>
   <data name="PickFileFirst" xml:space="preserve">
     <value>Choose a file first</value>
   </data>
