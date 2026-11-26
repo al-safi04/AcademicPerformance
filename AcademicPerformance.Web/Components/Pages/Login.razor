@@ -107,7 +107,9 @@
 
         if (!AppState.Login(username.Trim(), password))
         {
-            errorMsg = AppState.LoginLockoutRemaining(username) is { } left
+            errorMsg = AppState.ClientLockoutRemaining() is { } clientLeft
+                ? L["ClientLockedOut", Math.Ceiling(clientLeft.TotalMinutes)]
+                : AppState.LoginLockoutRemaining(username) is { } left
                 ? L["LockedOut", Math.Ceiling(left.TotalMinutes)]
                 : L["InvalidCredentials"];
             return;

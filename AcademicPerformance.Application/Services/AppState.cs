@@ -26,6 +26,7 @@ public class AppState
     private readonly ISectionRepository _sections;
     private readonly IDocumentTextExtractor _extractor;
     private readonly LoginThrottle _throttle;
+    private readonly ClientLoginThrottle? _clientThrottle;
     private readonly ILogger<AppState> _log;
 
     // Registered as Scoped: one instance per Blazor circuit (i.e. per browser tab / user session).
@@ -42,7 +43,8 @@ public class AppState
         ISectionRepository sections,
         IDocumentTextExtractor extractor,
         LoginThrottle throttle,
-        ILogger<AppState>? log = null)
+        ILogger<AppState>? log = null,
+        ClientLoginThrottle? clientThrottle = null)
     {
         _users = users;
         _courses = courses;
@@ -55,10 +57,14 @@ public class AppState
         _sections = sections;
         _extractor = extractor;
         _throttle = throttle;
+        _clientThrottle = clientThrottle;
         _log = log ?? NullLogger<AppState>.Instance;
     }
 
     public AppUser? CurrentUser { get; private set; }
+
+    /// <summary>The client's IP address, set once per circuit by the Web layer; null skips the per-client login limit.</summary>
+    public string? ClientKey { get; set; }
 
     /// <summary>A stored session older than this counts as logged out when it is restored.</summary>
     public static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(8);
@@ -156,6 +162,7 @@ public class AppState
     {
         if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password)) return false;
         if (username.Length > MaxUsernameLength) return false;
+        if (ClientLockoutRemaining() != null) return false;
         if (_throttle.LockoutRemaining(username) != null) return false;
 
         var user = _users.GetByUsername(username.Trim());
@@ -164,6 +171,7 @@ public class AppState
         if (user == null || !passwordOk)
         {
             _throttle.RegisterFailure(username);
+            if (ClientKey != null) _clientThrottle?.RegisterFailure(ClientKey);
             return false;
         }
         _throttle.Reset(username);
@@ -179,6 +187,9 @@ public class AppState
     /// <summary>Time left before this username may try to log in again, or null when it is not locked.</summary>
     public TimeSpan? LoginLockoutRemaining(string username) =>
         string.IsNullOrWhiteSpace(username) ? null : _throttle.LockoutRemaining(username);
+
+    /// <summary>Time left before this client may try to log in again (too many failures across any usernames), or null.</summary>
+    public TimeSpan? ClientLockoutRemaining() => ClientKey == null ? null : _clientThrottle?.LockoutRemaining(ClientKey);
 
     public void Logout() { CurrentUser = null; SessionIssuedAtUtc = null; InvalidateCache(); Notify_State(); }
 

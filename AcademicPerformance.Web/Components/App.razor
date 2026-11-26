@@ -23,7 +23,7 @@
         <span class="boot-spinner" aria-hidden="true"></span>
         <span class="boot-text">@(IsArabic ? "جارٍ التحميل…" : "Loading…")</span>
     </div>
-    <Routes @rendermode="PageRenderMode" />
+    <Routes @rendermode="PageRenderMode" ClientIp="@HttpContext.Connection.RemoteIpAddress?.ToString()" />
     <ReconnectModal />
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
     <script src="js/theme.js"></script>

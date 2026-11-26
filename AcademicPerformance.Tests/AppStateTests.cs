@@ -23,6 +23,8 @@ public class AppStateTests : IDisposable
     private readonly Mock<IDocumentTextExtractor> _extractor = new();
     private readonly TestClock _clock = new();
     private readonly LoginThrottle _throttle;
+    private readonly ClientLoginThrottle _clientThrottle;
+    private const int ClientMaxFailures = 8;
 
     private readonly AppUser _admin = new() { Id = 1, Name = "مدير", Username = "admin", Password = "HASH", Role = UserRole.Admin };
     private readonly AppUser _teacher = new() { Id = 2, Name = "معلم", Username = "teacher", Password = "HASH", Role = UserRole.Teacher };
@@ -36,6 +38,7 @@ public class AppStateTests : IDisposable
     public AppStateTests()
     {
         _throttle = new LoginThrottle(_clock);
+        _clientThrottle = new ClientLoginThrottle(ClientMaxFailures, TimeSpan.FromMinutes(15), _clock);
         _users.Setup(r => r.GetAll()).Returns(() => new List<AppUser> { _admin, _teacher, _student });
         _users.Setup(r => r.GetByUsername("admin")).Returns(_admin);
         _users.Setup(r => r.GetByUsername("student")).Returns(_student);
@@ -51,7 +54,15 @@ public class AppStateTests : IDisposable
 
     private AppState CreateState() => new(
         _users.Object, _courses.Object, _files.Object, _enrollments.Object, _quizzes.Object, _attempts.Object,
-        _announcements.Object, _hasher.Object, _sections.Object, _extractor.Object, _throttle);
+        _announcements.Object, _hasher.Object, _sections.Object, _extractor.Object, _throttle, clientThrottle: _clientThrottle);
+
+    private AppState FromClient(string ip) { var s = CreateState(); s.ClientKey = ip; return s; }
+
+    /// <summary>One wrong password per username, across many usernames (password spraying).</summary>
+    private void Spray(string ip, int count)
+    {
+        for (int i = 0; i < count; i++) FromClient(ip).Login($"user{i}", "wrong").Should().BeFalse();
+    }
 
     private AppState LoggedIn(string username)
     {
@@ -583,6 +594,48 @@ public class AppStateTests : IDisposable
         LoggedIn("admin").AddQuiz(quiz).Should().BeTrue();
 
         _quizzes.Verify(r => r.Add(It.Is<Quiz>(q => q.CreatedById == _admin.Id)), Times.Once);
+    }
+
+    // ── Per-client login limit (password spraying across usernames) ──
+
+    [Fact]
+    public void Login_AfterTooManyFailuresFromOneClient_IsRefusedForEveryUsername()
+    {
+        Spray("10.0.0.1", ClientMaxFailures);
+
+        var state = FromClient("10.0.0.1");
+        state.Login("student", "123").Should().BeFalse();   // right password, still blocked
+        state.ClientLockoutRemaining().Should().NotBeNull();
+        state.LoginLockoutRemaining("student").Should().BeNull();   // no single username was locked
+        _hasher.Verify(h => h.Verify("123", It.IsAny<string>()), Times.Never);   // no BCrypt work while blocked
+    }
+
+    [Fact]
+    public void ClientLimit_DoesNotAffectOtherClients_AndExpires()
+    {
+        Spray("10.0.0.2", ClientMaxFailures);
+
+        FromClient("10.0.0.3").Login("student", "123").Should().BeTrue();
+        _clock.Advance(TimeSpan.FromMinutes(15) + TimeSpan.FromSeconds(1));
+        FromClient("10.0.0.2").Login("student", "123").Should().BeTrue();
+    }
+
+    [Fact]
+    public void ClientLimit_BelowTheThreshold_AllowsLogin()
+    {
+        Spray("10.0.0.4", ClientMaxFailures - 1);
+
+        var state = FromClient("10.0.0.4");
+        state.ClientLockoutRemaining().Should().BeNull();
+        state.Login("student", "123").Should().BeTrue();
+    }
+
+    [Fact]
+    public void ClientLimit_WithoutAClientKey_IsNotApplied()
+    {
+        for (int i = 0; i < ClientMaxFailures + 2; i++) CreateState().Login($"user{i}", "wrong").Should().BeFalse();
+
+        CreateState().Login("student", "123").Should().BeTrue();
     }
 
     // ── Answer review: correct answers only after the quiz closes ──

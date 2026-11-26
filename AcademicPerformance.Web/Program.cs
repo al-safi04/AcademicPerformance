@@ -34,6 +34,10 @@ builder.Services.AddSingleton<ISectionRepository, SectionRepository>();
 builder.Services.AddSingleton<IDocumentTextExtractor, DocumentTextExtractor>();
 // Failed-login counters must be shared by all circuits, or a new tab would reset them.
 builder.Services.AddSingleton<LoginThrottle>();
+// Failed logins per client IP across all usernames (stops one password being sprayed over many accounts).
+var loginLimit = builder.Configuration.GetSection("LoginLimit");
+builder.Services.AddSingleton(new ClientLoginThrottle(
+    loginLimit.GetValue("MaxFailuresPerClient", 20), TimeSpan.FromMinutes(loginLimit.GetValue("LockoutMinutes", 15.0))));
 
 // ── AI assistant (OpenRouter) and file delivery ──
 // AI requests per user, shared by all of that user's tabs (cost control).

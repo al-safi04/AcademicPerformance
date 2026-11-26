@@ -57,4 +57,7 @@
   <data name="LockedOut" xml:space="preserve">
     <value>تم إيقاف تسجيل الدخول لهذا الحساب مؤقتاً بسبب محاولات فاشلة متكررة. الوقت المتبقي: {0} دقيقة.</value>
   </data>
+  <data name="ClientLockedOut" xml:space="preserve">
+    <value>محاولات دخول فاشلة كثيرة من هذا الجهاز. حاول مرة أخرى بعد {0} دقيقة.</value>
+  </data>
 </root>

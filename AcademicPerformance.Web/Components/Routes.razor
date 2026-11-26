@@ -4,3 +4,12 @@
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    /// <summary>The client's IP from the initial HTTP request (HttpContext is not available in the interactive circuit).</summary>
+    [Parameter] public string? ClientIp { get; set; }
+
+    [Inject] private AppState AppState { get; set; } = default!;
+
+    protected override void OnInitialized() => AppState.ClientKey = ClientIp;
+}

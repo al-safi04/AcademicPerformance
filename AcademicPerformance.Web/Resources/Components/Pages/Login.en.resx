@@ -57,4 +57,7 @@
   <data name="LockedOut" xml:space="preserve">
     <value>Too many failed login attempts. This account is temporarily locked; try again in {0} min.</value>
   </data>
+  <data name="ClientLockedOut" xml:space="preserve">
+    <value>Too many failed login attempts from this device. Try again in {0} min.</value>
+  </data>
 </root>
