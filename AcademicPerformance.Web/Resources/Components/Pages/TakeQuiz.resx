@@ -108,6 +108,9 @@
   <data name="NotAnswered" xml:space="preserve">
     <value>لم تتم الإجابة</value>
   </data>
+  <data name="ReviewAfterClose" xml:space="preserve">
+    <value>تظهر الإجابات الصحيحة بعد إغلاق الاختبار ({0}).</value>
+  </data>
   <data name="MyDashboard" xml:space="preserve">
     <value>لوحتي</value>
   </data>

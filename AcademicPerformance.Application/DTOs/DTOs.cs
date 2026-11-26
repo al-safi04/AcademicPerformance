@@ -39,3 +39,6 @@ public class AppNotification
     public string Message { get; set; } = "";
     public string Type { get; set; } = "success";
 }
+
+/// <summary>One question of a student's answer review: the options, the correct answer and what the student chose (null = not answered).</summary>
+public record AnswerReview(string Text, List<string> Options, string CorrectAnswer, string? MyAnswer);

@@ -108,6 +108,9 @@
   <data name="NotAnswered" xml:space="preserve">
     <value>Not answered</value>
   </data>
+  <data name="ReviewAfterClose" xml:space="preserve">
+    <value>Correct answers appear after the quiz closes ({0}).</value>
+  </data>
   <data name="MyDashboard" xml:space="preserve">
     <value>My dashboard</value>
   </data>

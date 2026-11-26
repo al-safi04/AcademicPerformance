@@ -353,10 +353,14 @@ else
                             {
                                 <div class="mt">
                                     <div class="small muted mb">@L["ReviewMeta", TimeSpent(attempt), UiFormat.Date(attempt.SubmittedAt)]</div>
-                                    @for (int i = 0; i < q.Questions.Count; i++)
+                                    @if (review == null)
                                     {
-                                        var qq = q.Questions[i];
-                                        var mine = attempt.Answers.GetValueOrDefault(i);
+                                        <div class="small muted">@L["ReviewAfterClose", UiFormat.Date(AppState.AnswersVisibleFrom(q))]</div>
+                                    }
+                                    else for (int i = 0; i < review.Count; i++)
+                                    {
+                                        var qq = review[i];
+                                        var mine = qq.MyAnswer;
                                         var right = mine == qq.CorrectAnswer;
                                         <div class="q-card" style="padding:14px">
                                             <div class="q-num">@L["QuestionN", i + 1] <MudIcon Class="@($"q-result {(right ? "correct" : "wrong")}")" Icon="@(right ? Icons.Material.Outlined.CheckCircle : Icons.Material.Outlined.Cancel)" Size="Size.Small" /></div>
@@ -415,6 +419,7 @@ else
     private int activeTab;
     private MobileTab mobileTab = MobileTab.Files;
     private int? reviewQuizId;
+    private List<AnswerReview>? review;
     private ElementReference panelsRef;
     private System.Threading.Timer? ticker;
 
@@ -529,7 +534,11 @@ else
         text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
 
     private void SetMode(AiMode m) { aiMode = m; aiOutput = ""; aiError = ""; retryAction = null; }
-    private void ToggleReview(int quizId) => reviewQuizId = reviewQuizId == quizId ? null : quizId;
+    private void ToggleReview(int quizId)
+    {
+        reviewQuizId = reviewQuizId == quizId ? null : quizId;
+        review = reviewQuizId is int id ? AppState.GetAnswerReview(id) : null;   // null while the quiz is still open
+    }
 
     // ── AI assistant ──
 

@@ -585,6 +585,62 @@ public class AppStateTests : IDisposable
         _quizzes.Verify(r => r.Add(It.Is<Quiz>(q => q.CreatedById == _admin.Id)), Times.Once);
     }
 
+    // ── Answer review: correct answers only after the quiz closes ──
+
+    private AppState StudentWithAttempt(Quiz quiz)
+    {
+        var state = StudentReadyFor(quiz);
+        _attempts.Setup(r => r.Get(quiz.Id, _student.Id)).Returns(new QuizAttempt
+        {
+            QuizId = quiz.Id, StudentId = _student.Id, Answers = new() { [0] = "A", [1] = "B" }
+        });
+        return state;
+    }
+
+    [Fact]
+    public void GetAnswerReview_WhileTheQuizIsOpen_IsHidden()
+    {
+        var quiz = ActiveQuiz(id: 45);
+
+        StudentWithAttempt(quiz).GetAnswerReview(quiz.Id).Should().BeNull();
+    }
+
+    [Fact]
+    public void GetAnswerReview_DuringTheLateSubmitGrace_IsHidden()
+    {
+        var quiz = ActiveQuiz(id: 46);
+        quiz.EndDate = DateTime.Now.AddSeconds(-30);   // closed, but late auto-submits are still accepted
+
+        StudentWithAttempt(quiz).GetAnswerReview(quiz.Id).Should().BeNull();
+    }
+
+    [Fact]
+    public void GetAnswerReview_AfterTheQuizCloses_ShowsCorrectAndChosenAnswers()
+    {
+        var quiz = ActiveQuiz(id: 47);
+        quiz.StartDate = DateTime.Now.AddHours(-3);
+        quiz.EndDate = DateTime.Now.AddHours(-1);
+
+        var review = StudentWithAttempt(quiz).GetAnswerReview(quiz.Id);
+
+        review.Should().HaveCount(4);
+        review!.Select(r => r.CorrectAnswer).Should().AllBe("A");
+        review.Select(r => r.MyAnswer).Should().Equal("A", "B", null, null);
+    }
+
+    [Fact]
+    public void GetAnswerReview_WithoutAnAttemptOrForNonStudents_IsHidden()
+    {
+        var quiz = ActiveQuiz(id: 48);
+        quiz.StartDate = DateTime.Now.AddHours(-3);
+        quiz.EndDate = DateTime.Now.AddHours(-1);
+        _quizzes.Setup(r => r.GetById(quiz.Id)).Returns(quiz);
+
+        LoggedIn("student").GetAnswerReview(quiz.Id).Should().BeNull();   // no attempt
+        LoggedIn("admin").GetAnswerReview(quiz.Id).Should().BeNull();
+        CreateState().GetAnswerReview(quiz.Id).Should().BeNull();         // logged out
+    }
+
     // ── Localized messages (Resources/AppStateMessages*.resx, picked by the UI culture) ──
 
     private string? CaptureToast(AppState state, Action act)

@@ -496,6 +496,27 @@ public class AppState
         return true;
     }
 
+    /// <summary>
+    /// When students may see the correct answers: after the quiz window and its late-submit grace, so a student who
+    /// finished early can't hand the answer key to classmates who can still submit.
+    /// </summary>
+    public static DateTime AnswersVisibleFrom(Quiz quiz) => quiz.EndDate + SubmitGrace;
+
+    /// <summary>
+    /// The current student's per-question review, or null while the quiz is still open (they see only their score),
+    /// when they have no attempt, or for non-students.
+    /// </summary>
+    public List<AnswerReview>? GetAnswerReview(int quizId)
+    {
+        if (CurrentUser?.Role != UserRole.Student) return null;
+        var quiz = GetQuiz(quizId);
+        if (quiz == null || DateTime.Now <= AnswersVisibleFrom(quiz)) return null;
+        var attempt = GetAttempt(quizId, CurrentUser.Id);
+        if (attempt == null) return null;
+        return quiz.Questions.Select((q, i) =>
+            new AnswerReview(q.Text, q.Options, q.CorrectAnswer, attempt.Answers.GetValueOrDefault(i))).ToList();
+    }
+
     public double GetClassAverage(int quizId)
     {
         var atts = _attempts.GetForQuiz(quizId);

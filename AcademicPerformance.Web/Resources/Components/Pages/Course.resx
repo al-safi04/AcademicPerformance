@@ -243,6 +243,9 @@
   <data name="NotAnswered" xml:space="preserve">
     <value>لم تتم الإجابة على هذا السؤال</value>
   </data>
+  <data name="ReviewAfterClose" xml:space="preserve">
+    <value>تظهر الإجابات الصحيحة بعد إغلاق الاختبار ({0}).</value>
+  </data>
   <data name="StatusActive" xml:space="preserve">
     <value>نشط الآن</value>
   </data>

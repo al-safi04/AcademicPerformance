@@ -243,6 +243,9 @@
   <data name="NotAnswered" xml:space="preserve">
     <value>This question was not answered</value>
   </data>
+  <data name="ReviewAfterClose" xml:space="preserve">
+    <value>Correct answers appear after the quiz closes ({0}).</value>
+  </data>
   <data name="StatusActive" xml:space="preserve">
     <value>Active now</value>
   </data>
