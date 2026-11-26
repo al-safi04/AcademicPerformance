@@ -835,5 +835,9 @@ else
     {
         AppState.OnChange -= Refresh;
         ticker?.Dispose();
+        // Leaving the page (or closing the tab) stops a pending AI request: nobody will see the answer and the
+        // provider still bills for it. Marked as a user cancel so no error toast follows the user to the next page.
+        aiCancelledByUser = true;
+        aiCts?.Cancel();
     }
 }
