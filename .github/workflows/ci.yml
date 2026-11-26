@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore AcademicPerformance.slnx
+
+      # Unit tests use mocked repositories: no database or OpenRouter key is needed.
+      - name: Build
+        run: dotnet build AcademicPerformance.slnx --configuration Release --no-restore -warnaserror
+
+      - name: Test
+        run: dotnet test AcademicPerformance.slnx --configuration Release --no-build --verbosity normal
